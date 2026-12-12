@@ -3,6 +3,7 @@ import json
 import math
 import os
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -201,6 +202,32 @@ def run_end(version, port):
         server.stop()
 
 
+def run_spawn_and_commands(version, port):
+    ok = True
+    for seed in ("1", "22", "333"):
+        config = {"preset": "extreme", "debug": {"logging": False}}
+        server = new_server(version, f"verify-{version}-spawn", config, port, seed=seed)
+        server.start()
+        try:
+            time.sleep(5)
+            moved = [l for l in server.lines if "spawn safety" in l]
+            inspect = server.text("randomchunks inspect")
+            print(f"[{version}] seed {seed}: {moved[-1][-70:] if moved else 'no spawn line'} | {inspect.splitlines()[1] if inspect else ''}")
+            ok &= "assigned:" in inspect and not any(c in inspect for c in ("category void", "category water",
+                                                       "category lava", "category tnt"))
+            if seed == "1":
+                for command in ("randomchunks help", "randomchunks status", "randomchunks locate lava",
+                                "randomchunks locate diamond_block 20", "randomchunks locate nonsense",
+                                "randomchunks stats", "randomchunks preset balanced", "randomchunks reload",
+                                "randomchunks preset bogus", "randomchunks disable", "randomchunks enable"):
+                    print(f"  > {command}")
+                    for line in server.command(command)[:4]:
+                        print("     ", line[:150])
+        finally:
+            server.stop()
+    return ok
+
+
 if __name__ == "__main__":
     version = sys.argv[1]
     which = sys.argv[2:] or ["overworld", "forced", "end"]
@@ -209,5 +236,7 @@ if __name__ == "__main__":
         run_overworld(version, base)
     if "forced" in which:
         run_forced(version, base + 1)
+    if "spawn" in which:
+        print("spawn safe and commands ran:", run_spawn_and_commands(version, base + 3))
     if "end" in which:
         print("end towers intact:", run_end(version, base + 2))

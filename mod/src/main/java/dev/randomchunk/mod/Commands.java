@@ -59,7 +59,7 @@ final class Commands {
         root.then(literal("inspect")
                 .executes(Commands::inspect));
         root.then(literal("locate")
-                .then(argument("what", Args.word())
+                .then(argument("what", Args.string())
                         .suggests(Args.suggestions(Commands::suggestMaterials))
                         .executes(c -> locate(c, -1))
                         .then(argument("radius", IntegerArgumentType.integer(1, 1024))
@@ -81,7 +81,8 @@ final class Commands {
             return suggest(categories, builder);
         }
         return suggest(Stream.concat(categories,
-                runtime.generation().catalog().candidates().stream().map(Material::id)), builder);
+                runtime.generation().catalog().candidates().stream().map(m -> m.id().startsWith("minecraft:")
+                        ? m.id().substring(10) : '"' + m.id() + '"')), builder);
     }
 
     private static ServerRuntime runtime() throws CommandSyntaxException {
