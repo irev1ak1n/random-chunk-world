@@ -20,7 +20,7 @@ re-processed, and a chunk generated before the change keeps the material it was 
 | `whitelist`, `blacklist` | `[]` | Block ids or `#tags`. The whitelist limits ordinary materials; water, lava, void and TNT are controlled by their category weights only. The blacklist can remove any block. |
 | `replaceNaturalFluids` | `true` | Vanilla water and lava (oceans, lava lakes) become the chunk material too. |
 | `voidChunks.removeBedrock` | `true` | Void chunks also remove bedrock, so they open into the void. |
-| `fluids.mode` | `"natural"` | `natural`: every exposed generated fluid block may start flowing. `controlled`: at most `updateBudgetPerChunk` of them. `contained`: none, fluids wait until something disturbs them. |
+| `fluids.mode` | `"auto"` | `auto`: `controlled` for the extreme preset, `natural` for the others. `natural`: every exposed generated fluid block may start flowing. `controlled`: at most `updateBudgetPerChunk` of them. `contained`: none, fluids wait until something disturbs them. Set `natural` to keep full flow with the extreme preset (generation is much slower). |
 | `fluids.updateBudgetPerChunk` | `1024` | Used by `controlled`. |
 | `fluids.waterInNether` | `true` | Allow water chunks in the Nether. |
 | `tnt.maxPrimedPerDimension` | `2000` | Lit TNT above this number in one dimension fizzles. `0` turns the limit off. |

@@ -2,10 +2,12 @@
 
 - Only 1.21.11 and 26.3 are supported, and neither has been played by a human yet.
 - The category weights in the presets are first guesses, not tuned by play testing.
-- `fluids.mode: contained` only stops the mod from scheduling flow. Vanilla updates at chunk borders can
-  still start a flow, so fluids leak a little across edges. No barriers are built.
-- Natural fluid flow, concrete powder meeting water and water meeting lava all change blocks after
-  generation. This is vanilla physics, but it means a chunk's saved contents drift from what was generated.
+- `fluids.mode: contained` drops vanilla's queued fluid ticks and post-processing marks for the chunk, so
+  generated fluids stay put until a player or a neighbouring block change disturbs them. No barriers are
+  built. `controlled` lets up to `updateBudgetPerChunk` blocks per chunk flow, so a little spills over edges.
+- Vanilla physics changes blocks after generation: fluids flowing, concrete powder meeting water, water
+  meeting lava, covered grass and mycelium turning to dirt, copper weathering. A chunk's saved contents
+  therefore drift from what was generated. Restarting does not regenerate anything; chunks keep their mark.
 - Existing chunks are never changed, and changing the configuration or seed gives a new layout only for
   chunks generated afterwards, so old and new areas can disagree.
 - Entity chunks (shulker, slime, creeper, zombie chunks) are not implemented.

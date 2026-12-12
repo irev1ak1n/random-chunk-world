@@ -28,7 +28,7 @@ On a dedicated server nothing is needed on the client.
 | Kind | Behaviour |
 |---|---|
 | Ordinary block | Stone, logs, ores, wool, concrete, glass, ice, slime, obsidian, Nether and End blocks... |
-| Water / lava | Real source blocks in the shape of the terrain; they start flowing after generation. Water works in the Nether. |
+| Water / lava | Real source blocks in the shape of the terrain. Flow depends on `fluids.mode`: the default `auto` lets them flow freely except with the extreme preset, which limits it. Water works in the Nether. |
 | Void | All terrain removed, bedrock too by default (`voidChunks.removeBedrock`). |
 | TNT | Ordinary TNT. A cap on lit TNT per dimension keeps chain reactions from freezing the server. |
 | Sand, gravel, concrete powder | Written without updates, so nothing falls until disturbed. |

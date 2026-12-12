@@ -50,7 +50,14 @@ def reaction(name, mark):
     """Fluids that flowed in from a neighbour, and what they turn into on contact."""
     if name in FLUIDS or name in ("minecraft:obsidian", "minecraft:cobblestone", "minecraft:stone", "minecraft:basalt"):
         return True
-    return mark and mark.endswith("_concrete_powder") and name == mark.replace("_powder", "")
+    if mark and mark.endswith("_concrete_powder") and name == mark.replace("_powder", ""):
+        return True
+    # Random ticks: covered grass and mycelium turn to dirt, copper weathers.
+    if name == "minecraft:dirt" and mark in ("minecraft:grass_block", "minecraft:mycelium", "minecraft:podzol"):
+        return True
+    if mark in ("minecraft:grass_block", "minecraft:mycelium") and name == mark:
+        return True
+    return "copper" in name and "copper" in (mark or "")
 
 
 def check_one_material(chunks, label):
