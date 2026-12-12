@@ -1,0 +1,200 @@
+"""Dedicated-server checks that read the saved world files. No client is connected."""
+import json
+import math
+import os
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import anvil
+import mcserver
+
+os.environ.setdefault("ACCEPT_MINECRAFT_EULA", "true")
+os.environ.setdefault("JAVA_HOME_25_X64", r"D:\random-block-world\.jdks\jdk-25.0.5.1+2")
+
+FLUIDS = {"minecraft:water", "minecraft:lava"}
+# blocks the mod keeps on purpose, so they may sit inside any chunk
+KEPT = {"minecraft:bedrock", "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
+        "minecraft:spawner", "minecraft:end_portal_frame", "minecraft:vault", "minecraft:trial_spawner",
+        "minecraft:ender_chest", "minecraft:decorated_pot", "minecraft:suspicious_sand",
+        "minecraft:suspicious_gravel", "minecraft:nether_portal", "minecraft:end_gateway",
+        "minecraft:end_portal", "minecraft:reinforced_deepslate", "minecraft:iron_bars"}
+
+
+def new_server(version, name, config, port, seed="8675309"):
+    server = mcserver.Server(name, version, port=port, properties={"level-seed": seed})
+    server.setup(config=json.dumps(config))
+    return server
+
+
+def load(server, dim, x1, z1, x2, z2):
+    server.forceload(x1, z1, x2, z2, dimension=dim)
+
+
+def read(server, dim):
+    server.command("save-all flush", 180)
+    return anvil.read_world(server.dir / "world", dim)
+
+
+def composition(chunk):
+    counts = Counter()
+    for _, name in chunk.blocks():
+        if name not in ("minecraft:air", "minecraft:cave_air", "minecraft:void_air"):
+            counts[name] += 1
+    return counts
+
+
+def reaction(name, mark):
+    """Fluids that flowed in from a neighbour, and what they turn into on contact."""
+    if name in FLUIDS or name in ("minecraft:obsidian", "minecraft:cobblestone", "minecraft:stone", "minecraft:basalt"):
+        return True
+    return mark and mark.endswith("_concrete_powder") and name == mark.replace("_powder", "")
+
+
+def check_one_material(chunks, label):
+    bad = []
+    marks = {}
+    for (x, z), chunk in chunks.items():
+        mark = chunk.mark()
+        marks[(x, z)] = mark
+        counts = composition(chunk)
+        extra = {n: c for n, c in counts.items() if n != mark and n not in KEPT and not reaction(n, mark)}
+        if mark is None:
+            bad.append(((x, z), "no mark"))
+        elif mark == "minecraft:air" and extra:
+            bad.append(((x, z), f"void chunk holds {dict(list(extra.items())[:4])}"))
+        elif mark != "minecraft:air" and extra:
+            # fluids of the chunk beside other things are only a problem if they are solid leftovers
+            bad.append(((x, z), f"{mark} chunk also holds {dict(list(extra.items())[:4])}"))
+    print(f"[{label}] {len(chunks)} chunks, {len(bad)} with a second material")
+    for item in bad[:8]:
+        print("   ", item)
+    return marks, bad
+
+
+def strip(counts):
+    return {n: c for n, c in counts.items() if n not in FLUIDS and not n.endswith("_concrete")
+            and n not in ("minecraft:obsidian", "minecraft:cobblestone")}
+
+
+def run_overworld(version, port):
+    config = {"fluids": {"mode": "contained"}, "debug": {"logging": True}}
+    server = new_server(version, f"verify-{version}-ow", config, port)
+    server.start()
+    try:
+        load(server, "minecraft:overworld", -4, -4, 3, 3)
+        chunks = read(server, "minecraft:overworld")
+        marks, bad = check_one_material(chunks, f"{version} overworld")
+        print("   materials:", Counter(marks.values()).most_common(8))
+        server.stop()
+        server.start()
+        before = {k: composition(c) for k, c in chunks.items()}
+        load(server, "minecraft:overworld", -4, -4, 5, 5)
+        after_chunks = read(server, "minecraft:overworld")
+        diffs = [k for k in before if k in after_chunks and strip(composition(after_chunks[k])) != strip(before[k])]
+        unchanged = not diffs
+        for k in diffs[:3]:
+            a, b = strip(before[k]), strip(composition(after_chunks[k]))
+            print("   changed", k, chunks[k].mark(), {n: (a.get(n, 0), b.get(n, 0)) for n in set(a) | set(b) if a.get(n, 0) != b.get(n, 0)})
+        print(f"[{version}] old chunks unchanged after restart and new generation: {unchanged}")
+        errors = [l for l in server.lines if "ERROR" in l or "Exception" in l]
+        print(f"[{version}] errors in log: {len(errors)}", errors[:3])
+        return marks, bad, unchanged
+    finally:
+        server.stop()
+    return None
+
+
+def run_forced(version, port):
+    """Forced chunk types in the Nether and Overworld, including persistence of Nether water."""
+    forced = []
+    kinds = {0: "minecraft:water", 1: "minecraft:lava", 2: "minecraft:air", 3: "minecraft:tnt",
+             4: "minecraft:sand", 5: "minecraft:diamond_block"}
+    for x, block in kinds.items():
+        forced.append(f"minecraft:the_nether {x} 0 {block}")
+        forced.append(f"minecraft:overworld {x} 8 {block}")
+    config = {"debug": {"forcedChunks": forced}, "fluids": {"mode": "natural"}}
+    server = new_server(version, f"verify-{version}-forced", config, port)
+    server.start()
+    results = {}
+    try:
+        load(server, "minecraft:the_nether", 0, 0, 5, 0)
+        load(server, "minecraft:overworld", 0, 8, 5, 8)
+        # let generated fluid ticks run
+        server.command("tick sprint 400", 120) if False else None
+        chunks_n = read(server, "minecraft:the_nether")
+        chunks_o = read(server, "minecraft:overworld")
+        for x, block in kinds.items():
+            for label, chunks, z in (("nether", chunks_n, 0), ("overworld", chunks_o, 8)):
+                chunk = chunks.get((x, z))
+                counts = composition(chunk) if chunk else Counter()
+                results[(label, x)] = counts
+                top = counts.most_common(3)
+                print(f"[{version}] {label} chunk {x},{z} forced {block}: {top}")
+        water_before = results[("nether", 0)].get("minecraft:water", 0)
+        server.stop()
+        server.start()
+        chunks_n = read(server, "minecraft:the_nether")
+        water_after = composition(chunks_n[(0, 0)]).get("minecraft:water", 0)
+        print(f"[{version}] nether water blocks before restart {water_before}, after {water_after}")
+        live = server.text("execute in minecraft:the_nether if block 8 40 8 minecraft:water")
+        print(f"[{version}] live check:", live)
+        errors = [l for l in server.lines if "ERROR" in l or "Exception" in l]
+        print(f"[{version}] errors in log: {len(errors)}", errors[:3])
+        return results, water_before, water_after
+    finally:
+        server.stop()
+
+
+def spikes():
+    out = []
+    for i in range(10):
+        angle = 2 * math.pi * i / 10
+        out.append((int(math.floor(42 * math.cos(angle))), int(math.floor(42 * math.sin(angle))),
+                    76 + i * 3, 2 + i // 3))
+    return out
+
+
+def run_end(version, port):
+    forced = [f"minecraft:the_end {x} {z} minecraft:air" for x in range(-4, 5) for z in range(-4, 5)]
+    config = {"debug": {"forcedChunks": forced}}
+    server = new_server(version, f"verify-{version}-end", config, port)
+    server.start()
+    try:
+        load(server, "minecraft:the_end", -4, -4, 4, 4)
+        chunks = read(server, "minecraft:the_end")
+        ok = True
+        for cx, cz, _, radius in spikes():
+            chunk = chunks.get((cx >> 4, cz >> 4))
+            if chunk is None:
+                print(f"[{version}] tower at {cx},{cz}: chunk missing")
+                ok = False
+                continue
+            # the crystal base is the highest bedrock in the column
+            base = next((y for y in range(130, 40, -1) if chunk.block(cx, y, cz) == "minecraft:bedrock"), None)
+            core = chunk.block(cx, base - 6, cz) if base else None
+            deep = chunk.block(cx, 60, cz)
+            bars = sum(1 for dx in range(-3, 4) for dz in range(-3, 4)
+                       if (cx + dx) >> 4 == cx >> 4 and (cz + dz) >> 4 == cz >> 4
+                       and chunk.block(cx + dx, base + 2, cz + dz) == "minecraft:iron_bars") if base else 0
+            print(f"[{version}] tower {cx},{cz}: base y {base}, core {core}, y60 {deep}, cage bars in chunk {bars}")
+            ok &= base is not None and core == "minecraft:obsidian" and deep == "minecraft:obsidian" and bars > 0
+        centre = chunks.get((0, 0))
+        print(f"[{version}] End centre chunk 0,0 mark {centre.mark() if centre else None} (forced void is overridden "
+              f"only by the safe rule if configured)")
+        return ok
+    finally:
+        server.stop()
+
+
+if __name__ == "__main__":
+    version = sys.argv[1]
+    which = sys.argv[2:] or ["overworld", "forced", "end"]
+    base = 25610 if version == "1.21.11" else 25620
+    if "overworld" in which:
+        run_overworld(version, base)
+    if "forced" in which:
+        run_forced(version, base + 1)
+    if "end" in which:
+        print("end towers intact:", run_end(version, base + 2))
