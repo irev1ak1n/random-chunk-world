@@ -97,6 +97,7 @@ def run_overworld(version, port):
         for k in diffs[:3]:
             a, b = strip(before[k]), strip(composition(after_chunks[k]))
             print("   changed", k, chunks[k].mark(), {n: (a.get(n, 0), b.get(n, 0)) for n in set(a) | set(b) if a.get(n, 0) != b.get(n, 0)})
+            print("   sections before/after", sorted(chunks[k].sections), sorted(after_chunks[k].sections))
         print(f"[{version}] old chunks unchanged after restart and new generation: {unchanged}")
         errors = [l for l in server.lines if "ERROR" in l or "Exception" in l]
         print(f"[{version}] errors in log: {len(errors)}", errors[:3])
@@ -177,12 +178,11 @@ def run_end(version, port):
             base = None
             for ox in (0, -1, 1):
                 for oz in (0, -1, 1):
-                    found = next((y for y in range(130, 40, -1)
-                                  if chunk.block(cx + ox, y, cz + oz) == "minecraft:bedrock"), None)
+                    c = chunks.get(((cx + ox) >> 4, (cz + oz) >> 4))
+                    found = c and next((y for y in range(130, 40, -1)
+                                        if c.block(cx + ox, y, cz + oz) == "minecraft:bedrock"), None)
                     if found and base is None:
-                        base, cx2, cz2 = found, cx + ox, cz + oz
-            if base:
-                cx, cz = cx2, cz2
+                        base, chunk, cx, cz = found, c, cx + ox, cz + oz
             core = chunk.block(cx, base - 6, cz) if base else None
             deep = chunk.block(cx, 60, cz)
             bars = sum(1 for dx in range(-3, 4) for dz in range(-3, 4)
