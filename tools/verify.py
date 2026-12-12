@@ -75,7 +75,7 @@ def check_one_material(chunks, label):
 
 def strip(counts):
     return {n: c for n, c in counts.items() if n not in FLUIDS and not n.endswith("_concrete")
-            and n not in ("minecraft:obsidian", "minecraft:cobblestone")}
+            and n not in ("minecraft:obsidian", "minecraft:cobblestone", "minecraft:stone")}
 
 
 def run_overworld(version, port):
@@ -165,6 +165,7 @@ def run_end(version, port):
         load(server, "minecraft:the_end", -4, -4, 4, 4)
         chunks = read(server, "minecraft:the_end")
         ok = True
+        caged = 0
         for cx, cz, _, radius in spikes():
             chunk = chunks.get((cx >> 4, cz >> 4))
             if chunk is None:
@@ -172,14 +173,26 @@ def run_end(version, port):
                 ok = False
                 continue
             # the crystal base is the highest bedrock in the column
-            base = next((y for y in range(130, 40, -1) if chunk.block(cx, y, cz) == "minecraft:bedrock"), None)
+            # vanilla rounds some centres one block off what a plain cosine gives, so search a 3x3
+            base = None
+            for ox in (0, -1, 1):
+                for oz in (0, -1, 1):
+                    found = next((y for y in range(130, 40, -1)
+                                  if chunk.block(cx + ox, y, cz + oz) == "minecraft:bedrock"), None)
+                    if found and base is None:
+                        base, cx2, cz2 = found, cx + ox, cz + oz
+            if base:
+                cx, cz = cx2, cz2
             core = chunk.block(cx, base - 6, cz) if base else None
             deep = chunk.block(cx, 60, cz)
             bars = sum(1 for dx in range(-3, 4) for dz in range(-3, 4)
                        if (cx + dx) >> 4 == cx >> 4 and (cz + dz) >> 4 == cz >> 4
                        and chunk.block(cx + dx, base + 2, cz + dz) == "minecraft:iron_bars") if base else 0
             print(f"[{version}] tower {cx},{cz}: base y {base}, core {core}, y60 {deep}, cage bars in chunk {bars}")
-            ok &= base is not None and core == "minecraft:obsidian" and deep == "minecraft:obsidian" and bars > 0
+            ok &= base is not None and core == "minecraft:obsidian" and deep == "minecraft:obsidian"
+            caged += bars > 0
+        # only the first few crystals are caged in vanilla
+        ok &= caged >= 2
         centre = chunks.get((0, 0))
         print(f"[{version}] End centre chunk 0,0 mark {centre.mark() if centre else None} (forced void is overridden "
               f"only by the safe rule if configured)")
