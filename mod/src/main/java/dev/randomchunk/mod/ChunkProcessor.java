@@ -1,0 +1,98 @@
+package dev.randomchunk.mod;
+
+import dev.randomchunk.core.ChunkPass;
+import dev.randomchunk.core.ChunkPlan;
+import dev.randomchunk.core.FluidMode;
+import dev.randomchunk.core.Material;
+import dev.randomchunk.core.config.ModConfig;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/** Runs on a chunk worker after neighbours have placed their features and before lighting. */
+public final class ChunkProcessor {
+    private static final int MAX_LOGGED_FAILURES = 10;
+    private static final AtomicInteger LOGGED_FAILURES = new AtomicInteger();
+
+    private ChunkProcessor() {
+    }
+
+    public static void process(ServerLevel level, Zones.StartChunks starts, ChunkAccess chunk) {
+        ServerRuntime runtime = RandomChunkWorld.runtime();
+        if (runtime == null) {
+            return;
+        }
+        // Full, upgraded and already processed chunks must never change.
+        if (!(chunk instanceof ProtoChunk proto) || chunk instanceof ImposterProtoChunk
+                || Pipeline.isPastGeneration(chunk)) {
+            return;
+        }
+        if (UpgradeCompat.isFromOlderWorld(proto) || ChunkMarks.get(proto) != null) {
+            runtime.stats().recordSkipped();
+            return;
+        }
+        try {
+            ServerRuntime.Generation generation = runtime.generation();
+            Optional<ServerRuntime.Plan> plan = generation.plan(level);
+            if (plan.isEmpty() || plan.get().chunks() == null) {
+                return;
+            }
+            ModConfig config = generation.config();
+            BlockCatalog catalog = generation.catalog();
+            ChunkPlan chunks = plan.get().chunks();
+            int chunkX = PosCompat.x(chunk.getPos());
+            int chunkZ = PosCompat.z(chunk.getPos());
+            Material material = chunks.assign(chunkX, chunkZ);
+
+            long start = System.nanoTime();
+            Zones.Found found = Zones.find(level, chunk, new Zones.ModSwitches(config.progression(),
+                    config.endTowers()), starts);
+            ChunkPass.Job job = new ChunkPass.Job(material.index(), material.category(), catalog.kinds(),
+                    config.replaceNaturalFluids(), config.voidRemovesBedrock(), config.keepContainers(),
+                    catalog.air(), fluidBudget(config),
+                    new int[]{chunks.assign(chunkX - 1, chunkZ).index(), chunks.assign(chunkX + 1, chunkZ).index(),
+                            chunks.assign(chunkX, chunkZ - 1).index(), chunks.assign(chunkX, chunkZ + 1).index()},
+                    found.zones(), found.pillars(), -1);
+
+            // Marked before writing so a chunk saved mid-pass is never processed twice.
+            ChunkMarks.set(proto, material.id());
+            ChunkPass.Result result;
+            try (McChunkView view = new McChunkView(proto, catalog, level.getGameTime())) {
+                result = ChunkPass.run(job, view);
+            } finally {
+                // In finally so heightmaps match the blocks even after a failure.
+                Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
+                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR,
+                        Heightmap.Types.WORLD_SURFACE));
+                ChunkCompat.markUnsaved(chunk);
+            }
+            long elapsed = System.nanoTime() - start;
+            runtime.stats().record(material.category(), result, elapsed);
+            if (config.debugLogging()) {
+                RandomChunkWorld.LOGGER.info("chunk {} in {} is {} ({}): {} of {} blocks changed, {} kept, {} fluid ticks, {} us",
+                        chunk.getPos(), Compat.dimensionId(level), material.id(), material.category().key(),
+                        result.replaced(), result.examined(), result.kept(), result.fluidTicks(), elapsed / 1000);
+            }
+        } catch (RuntimeException e) {
+            // One bad chunk must not take the server down.
+            runtime.stats().recordFailure();
+            if (LOGGED_FAILURES.getAndIncrement() < MAX_LOGGED_FAILURES) {
+                RandomChunkWorld.LOGGER.error("could not process chunk {}", chunk.getPos(), e);
+            }
+        }
+    }
+
+    static int fluidBudget(ModConfig config) {
+        return switch (config.fluidMode()) {
+            case NATURAL -> 1 << 20;
+            case CONTROLLED -> config.fluidBudget();
+            case CONTAINED -> 0;
+        };
+    }
+}

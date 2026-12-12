@@ -1,0 +1,307 @@
+package dev.randomchunk.mod;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.randomchunk.core.Category;
+import dev.randomchunk.core.ChunkPlan;
+import dev.randomchunk.core.Material;
+import dev.randomchunk.core.Preset;
+import dev.randomchunk.core.Stats;
+import dev.randomchunk.core.config.ConfigStore;
+import dev.randomchunk.core.config.ModConfig;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+// Only vanilla argument types, so unmodded clients understand the command tree.
+final class Commands {
+    private static final SimpleCommandExceptionType NOT_RUNNING =
+            new SimpleCommandExceptionType(Component.literal("Random Chunk World is not running"));
+
+    private Commands() {
+    }
+
+    static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> root = literal("randomchunks").requires(Compat.requires(() -> 2));
+
+        root.executes(Commands::help);
+        root.then(literal("help").executes(Commands::help));
+        root.then(literal("status").executes(Commands::status));
+        root.then(literal("reload").executes(Commands::reload));
+        root.then(literal("stats").executes(Commands::stats));
+        root.then(literal("enable").executes(c -> setEnabled(c, true)));
+        root.then(literal("disable").executes(c -> setEnabled(c, false)));
+        root.then(literal("preset")
+                .executes(Commands::status)
+                .then(argument("name", Args.word())
+                        .suggests(Args.suggestions(b -> suggest(
+                                Arrays.stream(Preset.values()).map(Preset::key), b)))
+                        .executes(Commands::setPreset)));
+        root.then(literal("inspect")
+                .executes(Commands::inspect));
+        root.then(literal("locate")
+                .then(argument("what", Args.word())
+                        .suggests(Args.suggestions(Commands::suggestMaterials))
+                        .executes(c -> locate(c, -1))
+                        .then(argument("radius", IntegerArgumentType.integer(1, 1024))
+                                .executes(c -> locate(c, IntegerArgumentType.getInteger(c, "radius"))))));
+        dispatcher.register(root);
+    }
+
+    private static CompletableFuture<Suggestions> suggest(Stream<String> values, SuggestionsBuilder builder) {
+        String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
+        values.filter(value -> value.startsWith(typed) || value.substring(value.indexOf(':') + 1).startsWith(typed))
+                .forEach(builder::suggest);
+        return builder.buildFuture();
+    }
+
+    private static CompletableFuture<Suggestions> suggestMaterials(SuggestionsBuilder builder) {
+        ServerRuntime runtime = RandomChunkWorld.runtime();
+        Stream<String> categories = Arrays.stream(Category.values()).map(Category::key);
+        if (runtime == null) {
+            return suggest(categories, builder);
+        }
+        return suggest(Stream.concat(categories,
+                runtime.generation().catalog().candidates().stream().map(Material::id)), builder);
+    }
+
+    private static ServerRuntime runtime() throws CommandSyntaxException {
+        ServerRuntime runtime = RandomChunkWorld.runtime();
+        if (runtime == null) {
+            throw NOT_RUNNING.create();
+        }
+        return runtime;
+    }
+
+    private static void say(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendSuccess(() -> Component.literal(message), false);
+    }
+
+    private static void fail(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendFailure(Component.literal(message));
+    }
+
+    private static int help(CommandContext<CommandSourceStack> context) {
+        for (String line : new String[]{
+                "/randomchunks status - settings and plan per dimension",
+                "/randomchunks inspect - material, category and protection of the chunk you stand in",
+                "/randomchunks locate <material|category> [radius] - nearest matching chunk",
+                "/randomchunks preset <classic|balanced|extreme|custom>",
+                "/randomchunks enable | disable",
+                "/randomchunks reload - read the configuration file again",
+                "/randomchunks stats - counters since the server started"}) {
+            say(context, line);
+        }
+        say(context, "Changes only affect chunks generated from now on.");
+        return 1;
+    }
+
+    private static int status(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerRuntime.Generation generation = runtime().generation();
+        ConfigStore.Loaded loaded = generation.loaded();
+        ModConfig config = loaded.config();
+        say(context, "Random Chunk World: " + (loaded.active() ? "enabled" : "disabled") + ", preset "
+                + config.preset().key() + ", seed '" + config.seed() + "', configuration "
+                + loaded.source().name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        loaded.errors().forEach(error -> fail(context, "config error: " + error));
+        for (ServerLevel level : context.getSource().getServer().getAllLevels()) {
+            Optional<ServerRuntime.Plan> plan = generation.plan(level);
+            String name = Compat.dimensionId(level);
+            if (plan.isEmpty()) {
+                say(context, name + ": not randomized");
+            } else if (plan.get().chunks() == null) {
+                fail(context, name + ": not randomized, " + plan.get().problem());
+            } else {
+                StringBuilder odds = new StringBuilder();
+                for (Category category : Category.values()) {
+                    double chance = plan.get().chunks().probabilityOf(category);
+                    if (chance > 0) {
+                        odds.append(category.key()).append(' ').append(String.format(Locale.ROOT, "%.1f%%", chance * 100))
+                                .append(", ");
+                    }
+                }
+                say(context, name + ": " + plan.get().chunks().materials().size() + " materials; "
+                        + (odds.length() > 2 ? odds.substring(0, odds.length() - 2) : "none"));
+            }
+        }
+        return 1;
+    }
+
+    private static int reload(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ConfigStore.Loaded loaded = RandomChunkWorld.reload(runtime());
+        loaded.errors().forEach(error -> fail(context, "config error: " + error));
+        if (loaded.source() == ConfigStore.Source.FILE) {
+            say(context, "Configuration reloaded. It applies to chunks generated from now on.");
+            return 1;
+        }
+        fail(context, "The file has errors, so the running configuration was not changed.");
+        return 0;
+    }
+
+    private static int stats(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Stats.Snapshot s = runtime().stats().snapshot();
+        say(context, s.chunks() + " chunks generated by the mod, " + s.blocks() + " blocks written, "
+                + String.format(Locale.ROOT, "%.0f", s.averageMicros()) + " us per chunk on average, "
+                + s.skipped() + " skipped, " + s.failures() + " failed, " + s.fluidTicks() + " fluid ticks scheduled");
+        StringBuilder line = new StringBuilder();
+        for (Category category : Category.values()) {
+            line.append(category.key()).append('=').append(s.byCategory()[category.ordinal()]).append(' ');
+        }
+        say(context, line.toString().trim());
+        return 1;
+    }
+
+    private static int setEnabled(CommandContext<CommandSourceStack> context, boolean enabled)
+            throws CommandSyntaxException {
+        return edit(context, json -> json.addProperty("enabled", enabled),
+                "Random Chunk World " + (enabled ? "enabled" : "disabled") + ".");
+    }
+
+    private static int setPreset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        String name = StringArgumentType.getString(context, "name");
+        Preset preset = Preset.byKey(name).orElse(null);
+        if (preset == null) {
+            fail(context, "Unknown preset '" + name + "'. Use classic, balanced, extreme or custom.");
+            return 0;
+        }
+        return edit(context, json -> json.addProperty("preset", preset.key()), "Preset set to " + preset.key() + ".");
+    }
+
+    private static int edit(CommandContext<CommandSourceStack> context,
+                            java.util.function.Consumer<com.google.gson.JsonObject> change, String done)
+            throws CommandSyntaxException {
+        ServerRuntime runtime = runtime();
+        try {
+            RandomChunkWorld.store().edit(change);
+        } catch (IOException e) {
+            fail(context, e.getMessage());
+            return 0;
+        }
+        ConfigStore.Loaded loaded = RandomChunkWorld.reload(runtime);
+        loaded.errors().forEach(error -> fail(context, "config error: " + error));
+        say(context, done + " Applies to chunks generated from now on.");
+        return 1;
+    }
+
+    private static int inspect(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerRuntime.Generation generation = runtime().generation();
+        ServerLevel level = context.getSource().getLevel();
+        Optional<ServerRuntime.Plan> plan = generation.plan(level);
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(context.getSource().getPosition());
+        int chunkX = at.getX() >> 4;
+        int chunkZ = at.getZ() >> 4;
+        String dimension = Compat.dimensionId(level);
+        if (plan.isEmpty() || plan.get().chunks() == null) {
+            say(context, dimension + " chunk " + chunkX + ", " + chunkZ + ": this dimension is not randomized");
+            return 0;
+        }
+        Material material = plan.get().chunks().assign(chunkX, chunkZ);
+        say(context, dimension + " chunk " + chunkX + ", " + chunkZ + " (blocks " + (chunkX << 4) + ".."
+                + ((chunkX << 4) + 15) + ", " + (chunkZ << 4) + ".." + ((chunkZ << 4) + 15) + ")");
+        say(context, "assigned: " + material.id() + ", category " + material.category().key());
+
+        net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(chunkX, chunkZ);
+        String recorded = ChunkMarks.get(chunk);
+        say(context, recorded == null
+                ? "generated before the mod or with it disabled: this chunk was left as vanilla"
+                : "generated by the mod as " + recorded
+                + (recorded.equals(material.id()) ? "" : " (the current configuration would assign a different material)"));
+
+        ModConfig config = generation.config();
+        List<String> rules = new ArrayList<>();
+        if (config.progression()) {
+            rules.add("portals, spawners, vaults and gateways keep their blocks");
+        }
+        if (config.keepContainers()) {
+            rules.add("chests and barrels keep their blocks");
+        }
+        if (material.category() == Category.VOID) {
+            rules.add(config.voidRemovesBedrock() ? "bedrock is removed" : "bedrock stays");
+        }
+        if (material.category().isFluid()) {
+            rules.add("fluid mode " + config.fluidMode().key());
+        }
+        if (dimension.equals("minecraft:the_end") && config.endCentre() && chunkX >= -1 && chunkX <= 0
+                && chunkZ >= -1 && chunkZ <= 0) {
+            rules.add("End central chunk: never void, fluid or TNT");
+        }
+        if (dimension.equals("minecraft:the_end") && config.endTowers()) {
+            rules.add("End tower cores stay obsidian");
+        }
+        say(context, "rules: " + String.join("; ", rules));
+        return 1;
+    }
+
+    private static int locate(CommandContext<CommandSourceStack> context, int requested)
+            throws CommandSyntaxException {
+        ServerRuntime.Generation generation = runtime().generation();
+        ServerLevel level = context.getSource().getLevel();
+        Optional<ServerRuntime.Plan> plan = generation.plan(level);
+        if (plan.isEmpty() || plan.get().chunks() == null) {
+            fail(context, "This dimension is not randomized.");
+            return 0;
+        }
+        String what = StringArgumentType.getString(context, "what").toLowerCase(Locale.ROOT);
+        Category category = Category.byKey(what).orElse(null);
+        String id = what.contains(":") ? what : "minecraft:" + what;
+        int max = generation.config().locateMaxRadius();
+        int radius = Math.min(requested < 0 ? max : requested, max);
+        if (category == null && plan.get().chunks().materials().stream().noneMatch(m -> m.id().equals(id))) {
+            fail(context, "'" + what + "' is neither a category nor a material in this dimension's pool.");
+            return 0;
+        }
+        ChunkPlan chunks = plan.get().chunks();
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(context.getSource().getPosition());
+        int ox = at.getX() >> 4;
+        int oz = at.getZ() >> 4;
+        // Rings outward: the first hit is the nearest by Chebyshev distance.
+        for (int r = 0; r <= radius; r++) {
+            Material best = null;
+            long bestDistance = Long.MAX_VALUE;
+            int bx = 0;
+            int bz = 0;
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    Material m = chunks.assign(ox + dx, oz + dz);
+                    boolean hit = category != null ? m.category() == category : m.id().equals(id);
+                    long distance = (long) dx * dx + (long) dz * dz;
+                    if (hit && distance < bestDistance) {
+                        best = m;
+                        bestDistance = distance;
+                        bx = ox + dx;
+                        bz = oz + dz;
+                    }
+                }
+            }
+            if (best != null) {
+                say(context, best.id() + " at chunk " + bx + ", " + bz + " (block " + (bx * 16 + 8) + ", "
+                        + (bz * 16 + 8) + "), " + (int) Math.sqrt(bestDistance) + " chunks away");
+                return 1;
+            }
+        }
+        fail(context, "No match within " + radius + " chunks.");
+        return 0;
+    }
+}
