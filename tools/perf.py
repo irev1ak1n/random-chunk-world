@@ -34,8 +34,12 @@ def measure(version, port, label, config, dim, size):
 if __name__ == "__main__":
     version = sys.argv[1]
     port = 25660 if version == "1.21.11" else 25670
+    only = set(sys.argv[2:])
+    runs = [("mod disabled (vanilla)", {"enabled": False}), ("classic", {"preset": "classic"}),
+            ("extreme (auto)", {"preset": "extreme"}),
+            ("extreme, natural", {"preset": "extreme", "fluids": {"mode": "natural"}}),
+            ("extreme, contained", {"preset": "extreme", "fluids": {"mode": "contained"}})]
     for dim, size in (("minecraft:overworld", 20), ("minecraft:the_nether", 14)):
-        measure(version, port, "mod disabled (vanilla)", {"enabled": False}, dim, size)
-        measure(version, port, "classic", {"preset": "classic"}, dim, size)
-        measure(version, port, "extreme", {"preset": "extreme"}, dim, size)
-        measure(version, port, "extreme, contained", {"preset": "extreme", "fluids": {"mode": "contained"}}, dim, size)
+        for label, config in runs:
+            if not only or label in only:
+                measure(version, port, label, config, dim, size)
