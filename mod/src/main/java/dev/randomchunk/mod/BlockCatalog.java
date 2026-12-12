@@ -10,6 +10,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CoralBlock;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -165,6 +166,10 @@ public final class BlockCatalog {
                 || state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
                 || state.hasProperty(BlockStateProperties.BED_PART)
                 || block.getStateDefinition().getPossibleStates().stream().anyMatch(PoiTypes::hasPoi)) {
+            return null;
+        }
+        // Chorus pops off without support and live coral dies without water.
+        if (name.startsWith("chorus_") || block instanceof CoralBlock) {
             return null;
         }
         boolean plant = Plants.isPlant(block) && !(block instanceof LeavesBlock);
