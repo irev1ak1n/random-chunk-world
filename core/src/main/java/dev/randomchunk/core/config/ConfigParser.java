@@ -47,6 +47,11 @@ public final class ConfigParser {
 
         Map<String, ModConfig.DimensionConfig> dimensions = new LinkedHashMap<>();
         JsonObject dims = in.object(root, "dimensions");
+        if (!root.has("dimensions")) {
+            for (String vanilla : new String[]{"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}) {
+                dimensions.put(vanilla, new ModConfig.DimensionConfig(true, null, Map.of()));
+            }
+        }
         for (Map.Entry<String, JsonElement> entry : dims.entrySet()) {
             if (!entry.getValue().isJsonObject()) {
                 errors.add("dimensions." + entry.getKey() + " must be an object");

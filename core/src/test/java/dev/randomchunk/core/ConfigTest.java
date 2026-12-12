@@ -19,6 +19,14 @@ class ConfigTest {
     }
 
     @Test
+    void missingDimensionsMeansTheVanillaOnes() {
+        ModConfig config = ConfigParser.parse("{}").config();
+        assertTrue(config.dimension("minecraft:the_nether") != null);
+        assertTrue(config.dimension("minecraft:the_end") != null);
+        assertEquals(null, config.dimension("other:dim"));
+    }
+
+    @Test
     void invalidValuesAreReportedTogether() {
         ConfigParser.Result result = ConfigParser.parse("""
                 { "preset": "wild", "categoryWeights": { "lava": -1, "nothing": 2 },
