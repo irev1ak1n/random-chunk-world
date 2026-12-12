@@ -1,0 +1,4 @@
+{
+  "1.21.11": {"java": 21, "fabricApi": "0.141.7+1.21.11", "layers": ["names-identifier", "chunk-modern", "pos-field", "upgrade-retrogen", "plants-vegetation", "marks-attachment", "pipeline-pyramid", "spikes-classic", "args-brigadier"]},
+  "26.3": {"java": 25, "fabricApi": "0.169.0+26.3", "layers": ["names-identifier", "chunk-modern", "pos-record", "upgrade-retrogen", "plants-vegetation", "marks-attachment", "pipeline-pyramid", "spikes-end", "args-brigadier"]}
+}
