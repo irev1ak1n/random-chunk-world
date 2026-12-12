@@ -355,8 +355,8 @@ def run_leak(version, port):
                 chunks = read(server, "minecraft:overworld")
                 water = water_by_chunk(chunks)
                 inside = water.get((0, 0), 0)
-                ring = sum(v for k, v in water.items() if k != (0, 0))
-                near = {k: v for k, v in water.items() if k != (0, 0) and v}
+                near = {k: v for k, v in water.items() if k != (0, 0) and v and max(abs(k[0]), abs(k[1])) <= 3}
+                ring = sum(near.values())
                 print(f"[{version}] {mode:10} {label:17} water in centre {inside:6}, outside {ring:6} in {len(near)} chunks")
                 results[(mode, label)] = (inside, ring)
         finally:
@@ -382,6 +382,9 @@ def run_restart(version, port):
         remarked = [k for k in marks if same[k].mark() != marks[k]]
         print(f"[{version}] same area after restart: {len(diffs)} of {len(before)} chunks differ, "
               f"{len(remarked)} re-marked")
+        for k in diffs[:6]:
+            a, b = before[k], composition(same[k])
+            print("   same-area diff", k, marks[k], {n: (a.get(n, 0), b.get(n, 0)) for n in set(a) | set(b) if a.get(n, 0) != b.get(n, 0)})
         stats = server.text("randomchunks stats")
         print(f"[{version}] stats after restart: {stats}")
         load(server, "minecraft:overworld", -6, -6, 5, 5)

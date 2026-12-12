@@ -1,11 +1,13 @@
 package dev.randomchunk.mod;
 
 import dev.randomchunk.core.ChunkView;
+import dev.randomchunk.mod.mixin.ProtoChunkTicksMixin;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -28,6 +30,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
     // Null for sections without queued shape updates.
     private final BitSet[] replaced;
     private long tickOrder;
+    private boolean quietFluids;
 
     McChunkView(ProtoChunk chunk, BlockCatalog catalog, long gameTime) {
         this.chunk = chunk;
@@ -37,6 +40,16 @@ final class McChunkView implements ChunkView, AutoCloseable {
         this.replaced = new BitSet[sections.length];
         for (LevelChunkSection section : sections) {
             section.acquire();
+        }
+    }
+
+    /** Vanilla marks fluid blocks to flow when the chunk goes live; this cancels that for the pass. */
+    void quietFluids() {
+        quietFluids = true;
+        // Fluid ticks queued by vanilla features would start flows the mode is meant to prevent.
+        if (chunk.getFluidTicks() instanceof ProtoChunkTicksMixin queued) {
+            queued.randomchunk$ticks().clear();
+            queued.randomchunk$ticksPerPosition().clear();
         }
     }
 
@@ -55,6 +68,13 @@ final class McChunkView implements ChunkView, AutoCloseable {
             BitSet positions = replaced[i];
             if (positions != null) {
                 postProcessing[i].removeIf((short packed) -> positions.get(packed));
+            }
+            ShortList pending = postProcessing[i];
+            if (quietFluids && pending != null && !pending.isEmpty()) {
+                LevelChunkSection section = sections[i];
+                // Same packing as ProtoChunk.packOffsetCoordinates.
+                pending.removeIf((short packed) -> section.getBlockState(packed & 15, packed >> 4 & 15,
+                        packed >> 8 & 15).getBlock() instanceof LiquidBlock);
             }
         }
     }

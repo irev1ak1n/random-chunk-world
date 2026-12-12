@@ -60,10 +60,22 @@ public final class ChunkProcessor {
                             chunks.assign(chunkX, chunkZ - 1).index(), chunks.assign(chunkX, chunkZ + 1).index()},
                     found.zones(), found.pillars(), -1);
 
+            if (config.debugLogging()) {
+                int marked = 0;
+                for (it.unimi.dsi.fastutil.shorts.ShortList list : proto.getPostProcessing()) {
+                    marked += list == null ? 0 : list.size();
+                }
+                RandomChunkWorld.LOGGER.info("chunk {} arrives with {} fluid ticks and {} postprocess marks",
+                        chunk.getPos(), proto.getFluidTicks().count(), marked);
+            }
+
             // Marked before writing so a chunk saved mid-pass is never processed twice.
             ChunkMarks.set(proto, material.id());
             ChunkPass.Result result;
             try (McChunkView view = new McChunkView(proto, catalog, level.getGameTime())) {
+                if (config.fluidModeFor(Compat.dimensionId(level)) != FluidMode.NATURAL) {
+                    view.quietFluids();
+                }
                 result = ChunkPass.run(job, view);
             } finally {
                 // In finally so heightmaps match the blocks even after a failure.
