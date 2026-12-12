@@ -239,7 +239,7 @@ final class Commands {
             rules.add(config.voidRemovesBedrock() ? "bedrock is removed" : "bedrock stays");
         }
         if (material.category().isFluid()) {
-            rules.add("fluid mode " + config.fluidMode().key());
+            rules.add("fluid mode " + config.fluidModeFor(dimension).key());
         }
         if (dimension.equals("minecraft:the_end") && config.endCentre() && chunkX >= -1 && chunkX <= 0
                 && chunkZ >= -1 && chunkZ <= 0) {

@@ -55,7 +55,7 @@ public final class ChunkProcessor {
                     config.endTowers()), starts);
             ChunkPass.Job job = new ChunkPass.Job(material.index(), material.category(), catalog.kinds(),
                     config.replaceNaturalFluids(), config.voidRemovesBedrock(), config.keepContainers(),
-                    catalog.air(), fluidBudget(config),
+                    catalog.air(), fluidBudget(config, Compat.dimensionId(level)),
                     new int[]{chunks.assign(chunkX - 1, chunkZ).index(), chunks.assign(chunkX + 1, chunkZ).index(),
                             chunks.assign(chunkX, chunkZ - 1).index(), chunks.assign(chunkX, chunkZ + 1).index()},
                     found.zones(), found.pillars(), -1);
@@ -88,9 +88,9 @@ public final class ChunkProcessor {
         }
     }
 
-    static int fluidBudget(ModConfig config) {
-        return switch (config.fluidMode()) {
-            case NATURAL -> 1 << 20;
+    static int fluidBudget(ModConfig config, String dimension) {
+        return switch (config.fluidModeFor(dimension)) {
+            case NATURAL, AUTO -> 1 << 20;
             case CONTROLLED -> config.fluidBudget();
             case CONTAINED -> 0;
         };

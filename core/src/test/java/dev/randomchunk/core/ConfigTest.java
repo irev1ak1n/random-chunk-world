@@ -11,6 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigTest {
     @Test
+    void autoFluidModeIsControlledOnlyForExtreme() {
+        ModConfig classic = ConfigParser.parse("{}").config();
+        ModConfig extreme = ConfigParser.parse("{ \"preset\": \"extreme\" }").config();
+        ModConfig natural = ConfigParser.parse("{ \"preset\": \"extreme\", \"fluids\": { \"mode\": \"natural\" } }").config();
+        assertEquals(FluidMode.NATURAL, classic.fluidModeFor("minecraft:overworld"));
+        assertEquals(FluidMode.CONTROLLED, extreme.fluidModeFor("minecraft:overworld"));
+        assertEquals(FluidMode.NATURAL, natural.fluidModeFor("minecraft:overworld"));
+    }
+
+    @Test
     void defaultFileIsValid() {
         ConfigParser.Result result = ConfigParser.parse(DefaultConfig.TEXT);
         assertTrue(result.ok(), result.errors().toString());

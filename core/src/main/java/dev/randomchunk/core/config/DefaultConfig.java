@@ -19,7 +19,7 @@ public final class DefaultConfig {
               "blacklist": [],
               "replaceNaturalFluids": true,
               "voidChunks": { "removeBedrock": true },
-              "fluids": { "mode": "natural", "updateBudgetPerChunk": 1024, "waterInNether": true },
+              "fluids": { "mode": "auto", "updateBudgetPerChunk": 1024, "waterInNether": true },
               "tnt": { "maxPrimedPerDimension": 2000 },
               "spawnSafety": { "enabled": true, "searchRadiusChunks": 48 },
               "protection": {

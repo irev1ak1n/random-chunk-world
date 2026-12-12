@@ -50,6 +50,16 @@ public record ModConfig(
         return otherDimensions ? new DimensionConfig(true, null, Map.of()) : null;
     }
 
+    /** The mode that applies to one dimension, with "auto" resolved from its preset. */
+    public FluidMode fluidModeFor(String dimensionId) {
+        if (fluidMode != FluidMode.AUTO) {
+            return fluidMode;
+        }
+        DimensionConfig configured = dimensions.get(dimensionId);
+        Preset effective = configured != null && configured.preset() != null ? configured.preset() : preset;
+        return effective == Preset.EXTREME ? FluidMode.CONTROLLED : FluidMode.NATURAL;
+    }
+
     public Map<Category, Double> weightsFor(DimensionConfig dimension) {
         Map<Category, Double> weights = new EnumMap<>(Category.class);
         weights.putAll((dimension.preset() != null ? dimension.preset() : preset).weights());

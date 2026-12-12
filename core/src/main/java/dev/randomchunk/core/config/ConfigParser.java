@@ -74,13 +74,13 @@ public final class ConfigParser {
         }
 
         JsonObject fluids = in.object(root, "fluids");
-        FluidMode mode = FluidMode.NATURAL;
+        FluidMode mode = FluidMode.AUTO;
         if (fluids.has("mode")) {
-            String raw = in.string(fluids, "mode", "natural");
+            String raw = in.string(fluids, "mode", "auto");
             mode = FluidMode.byKey(raw).orElse(null);
             if (mode == null) {
-                errors.add("fluids.mode must be natural, controlled or contained, not \"" + raw + "\"");
-                mode = FluidMode.NATURAL;
+                errors.add("fluids.mode must be auto, natural, controlled or contained, not \"" + raw + "\"");
+                mode = FluidMode.AUTO;
             }
         }
         int fluidBudget = in.integer(fluids, "updateBudgetPerChunk", 1024, 0, 1_000_000, "fluids");

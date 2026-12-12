@@ -330,6 +330,76 @@ def run_dragon(version, port):
     return out
 
 
+def water_by_chunk(chunks):
+    return {k: composition(c).get("minecraft:water", 0) for k, c in chunks.items()}
+
+
+def run_leak(version, port):
+    """Water chunk ringed by stone chunks: how much water ends up outside it, per fluid mode."""
+    forced = [f"minecraft:overworld {x} {z} minecraft:stone"
+              for x in range(-3, 4) for z in range(-3, 4) if (x, z) != (0, 0)]
+    forced.append("minecraft:overworld 0 0 minecraft:water")
+    results = {}
+    for mode in ("contained", "controlled", "natural"):
+        config = {"debug": {"forcedChunks": forced}, "fluids": {"mode": mode}}
+        server = new_server(version, f"verify-{version}-leak-{mode}", config, port)
+        server.start()
+        try:
+            load(server, "minecraft:overworld", -2, -2, 2, 2)
+            steps = [("generated", None)]
+            steps += [("after 600 ticks", 600), ("after 6000 ticks", 6000)]
+            for label, ticks in steps:
+                if ticks:
+                    server.command(f"tick sprint {ticks}", 600)
+                    time.sleep(3)
+                chunks = read(server, "minecraft:overworld")
+                water = water_by_chunk(chunks)
+                inside = water.get((0, 0), 0)
+                ring = sum(v for k, v in water.items() if k != (0, 0))
+                near = {k: v for k, v in water.items() if k != (0, 0) and v}
+                print(f"[{version}] {mode:10} {label:17} water in centre {inside:6}, outside {ring:6} in {len(near)} chunks")
+                results[(mode, label)] = (inside, ring)
+        finally:
+            server.stop()
+    return results
+
+
+def run_restart(version, port):
+    """Reload the same area after a restart, then a larger one, and explain every difference."""
+    config = {"fluids": {"mode": "contained"}}
+    server = new_server(version, f"verify-{version}-restart", config, port)
+    server.start()
+    try:
+        load(server, "minecraft:overworld", -4, -4, 3, 3)
+        first = read(server, "minecraft:overworld")
+        before = {k: composition(c) for k, c in first.items()}
+        marks = {k: c.mark() for k, c in first.items()}
+        server.stop()
+        server.start()
+        load(server, "minecraft:overworld", -4, -4, 3, 3)
+        same = read(server, "minecraft:overworld")
+        diffs = [k for k in before if composition(same[k]) != before[k]]
+        remarked = [k for k in marks if same[k].mark() != marks[k]]
+        print(f"[{version}] same area after restart: {len(diffs)} of {len(before)} chunks differ, "
+              f"{len(remarked)} re-marked")
+        stats = server.text("randomchunks stats")
+        print(f"[{version}] stats after restart: {stats}")
+        load(server, "minecraft:overworld", -6, -6, 5, 5)
+        wider = read(server, "minecraft:overworld")
+        unexplained = []
+        for k in before:
+            after = composition(wider[k])
+            for name in set(before[k]) | set(after):
+                if before[k].get(name, 0) != after.get(name, 0) and not reaction(name, marks[k]):
+                    unexplained.append((k, marks[k], name, before[k].get(name, 0), after.get(name, 0)))
+        print(f"[{version}] larger area: {len(unexplained)} changes that are not fluid reactions")
+        for item in unexplained[:6]:
+            print("   ", item)
+        return len(diffs), len(remarked), len(unexplained)
+    finally:
+        server.stop()
+
+
 if __name__ == "__main__":
     version = sys.argv[1]
     which = sys.argv[2:] or ["overworld", "forced", "end"]
@@ -344,6 +414,10 @@ if __name__ == "__main__":
         print("progression ok:", run_progression(version, base + 4))
     if "dragon" in which:
         print("dragon:", run_dragon(version, base + 5))
+    if "leak" in which:
+        run_leak(version, base + 6)
+    if "restart" in which:
+        run_restart(version, base + 7)
     if "end" in which:
         print("end towers intact:", run_end(version, base + 2))
 
