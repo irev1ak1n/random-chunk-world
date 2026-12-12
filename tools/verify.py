@@ -228,6 +228,57 @@ def run_spawn_and_commands(version, port):
     return ok
 
 
+def locate_structure(server, structure, dim, near="0 64 0"):
+    import re
+    out = server.text(f"execute in {dim} positioned {near} run locate structure {structure}", 300)
+    m = re.search(r"\[(-?\d+), (?:~|-?\d+), (-?\d+)\]", out)
+    return (int(m[1]), int(m[2])) if m else None
+
+
+def run_progression(version, port):
+    """Stronghold frames and the blaze spawner survive, also when the surrounding chunks are void or water."""
+    targets = (("minecraft:stronghold", "minecraft:overworld", "minecraft:end_portal_frame", 12),
+               ("minecraft:fortress", "minecraft:the_nether", "minecraft:spawner", 1))
+    probe = new_server(version, f"verify-{version}-prog", {}, port, seed="2024")
+    probe.start()
+    try:
+        spots = {t[0]: locate_structure(probe, t[0], t[1]) for t in targets}
+    finally:
+        probe.stop()
+    print(f"[{version}] structures at {spots}")
+    ok = all(spots.values())
+    for label, forced_block in (("as assigned", None), ("forced void", "minecraft:air"),
+                                ("forced water", "minecraft:water")):
+        for structure, dim, block, expect in targets:
+            if not spots[structure]:
+                continue
+            cx, cz = spots[structure][0] >> 4, spots[structure][1] >> 4
+            config = {"preset": "extreme"}
+            if forced_block:
+                config["debug"] = {"forcedChunks": [f"{dim} {x} {z} {forced_block}"
+                                                   for x in range(cx - 5, cx + 6) for z in range(cz - 5, cz + 6)]}
+            server = new_server(version, f"verify-{version}-prog", config, port, seed="2024")
+            server.start()
+            try:
+                load(server, dim, cx - 4, cz - 4, cx + 4, cz + 4)
+                chunks = read(server, dim)
+                found = sum(composition(c).get(block, 0) for k, c in chunks.items()
+                            if abs(k[0] - cx) <= 4 and abs(k[1] - cz) <= 4)
+                print(f"   {structure} {label}: {block} count {found} (need at least {expect})")
+                ok &= found >= expect
+                if block == "minecraft:end_portal_frame":
+                    frames = [(x, y, z, c) for k, c in chunks.items() for (x, y, z), n in c.blocks() if n == block]
+                    lava = sum(composition(c).get("minecraft:lava", 0) for k, c in chunks.items()
+                               if abs(k[0] - cx) <= 1 and abs(k[1] - cz) <= 1)
+                    floor = sum(1 for x, y, z, c in frames if c.block(x, y - 2, z) not in
+                                ("minecraft:air", "minecraft:cave_air", "minecraft:water"))
+                    print(f"      frames with a floor two blocks under them: {floor}/{len(frames)}")
+                    ok &= floor >= len(frames) - 2 or forced_block is None
+            finally:
+                server.stop()
+    return ok
+
+
 if __name__ == "__main__":
     version = sys.argv[1]
     which = sys.argv[2:] or ["overworld", "forced", "end"]
@@ -238,5 +289,8 @@ if __name__ == "__main__":
         run_forced(version, base + 1)
     if "spawn" in which:
         print("spawn safe and commands ran:", run_spawn_and_commands(version, base + 3))
+    if "progression" in which:
+        print("progression ok:", run_progression(version, base + 4))
     if "end" in which:
         print("end towers intact:", run_end(version, base + 2))
+
