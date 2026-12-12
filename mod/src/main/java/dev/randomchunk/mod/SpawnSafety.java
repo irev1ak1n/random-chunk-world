@@ -43,15 +43,15 @@ final class SpawnSafety {
         int originZ = current.getZ() >> 4;
         int radius = generation.config().spawnSearchRadius();
 
-        // Prefer a chunk whose eight neighbours are safe too, since spawning scatters players a little.
-        for (boolean strict : new boolean[]{true, false}) {
+        // Prefer a chunk whose neighbours are safe too, since spawning scatters players a little.
+        for (int level : new int[]{1, 0}) {
             for (int r = 0; r <= radius; r++) {
                 for (int dx = -r; dx <= r; dx++) {
                     for (int dz = -r; dz <= r; dz++) {
                         if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                             continue;
                         }
-                        if (isSafe(chunks, originX + dx, originZ + dz, strict)) {
+                        if (isSafe(chunks, originX + dx, originZ + dz, level)) {
                             move(server, overworld, marker, originX + dx, originZ + dz, current);
                             return;
                         }
@@ -63,12 +63,16 @@ final class SpawnSafety {
         write(marker);
     }
 
-    private static boolean isSafe(ChunkPlan chunks, int chunkX, int chunkZ, boolean strict) {
-        int reach = strict ? 1 : 0;
-        for (int x = -reach; x <= reach; x++) {
-            for (int z = -reach; z <= reach; z++) {
-                Material material = chunks.assign(chunkX + x, chunkZ + z);
-                if (!material.category().isPlainSolid()) {
+    // Level 1 checks the four sides, 0 only the chunk itself.
+    private static boolean isSafe(ChunkPlan chunks, int chunkX, int chunkZ, int level) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                boolean corner = x != 0 && z != 0;
+                boolean centre = x == 0 && z == 0;
+                if (level == 0 && !centre || level == 1 && corner) {
+                    continue;
+                }
+                if (!chunks.assign(chunkX + x, chunkZ + z).category().isPlainSolid()) {
                     return false;
                 }
             }
