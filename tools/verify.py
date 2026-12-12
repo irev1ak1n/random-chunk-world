@@ -279,6 +279,57 @@ def run_progression(version, port):
     return ok
 
 
+def run_dragon(version, port):
+    """Starts the real dragon fight with a bot in a hostile End and checks crystals, kill and exit portal."""
+    import botclient
+    import re
+    forced = [f"minecraft:the_end {x} {z} minecraft:air" for x in range(-6, 7) for z in range(-6, 7)
+              if not (-1 <= x <= 0 and -1 <= z <= 0)]
+    config = {"debug": {"forcedChunks": forced}, "spawnSafety": {"enabled": False}}
+    server = new_server(version, f"verify-{version}-dragon", config, port, seed="77")
+    server.start()
+    bot = None
+    out = {}
+    try:
+        load(server, "minecraft:the_end", -6, -6, 6, 6)
+        bot = botclient.Bot("Slayer", server)
+        server.text("op Slayer")
+        server.text("gamemode creative Slayer")
+        server.text("execute in minecraft:the_end run tp Slayer 0 70 0")
+        time.sleep(15)
+
+        server.text("scoreboard objectives add c dummy")
+
+        def count(selector):
+            server.text(f"execute in minecraft:the_end store result score #n c if entity {selector}")
+            text = server.text("scoreboard players get #n c")
+            m = re.search(r"has (-?\d+)", text)
+            return int(m[1]) if m else -1
+
+        out["dragon"] = count("@e[type=minecraft:ender_dragon]")
+        out["crystals"] = count("@e[type=minecraft:end_crystal]")
+        print(f"[{version}] dragon entities {out['dragon']}, end crystals {out['crystals']}")
+        server.text("execute in minecraft:the_end run kill @e[type=minecraft:end_crystal]")
+        time.sleep(1)
+        server.text("execute in minecraft:the_end run kill @e[type=minecraft:ender_dragon]")
+        time.sleep(30)
+        out["dragon_after"] = count("@e[type=minecraft:ender_dragon]")
+        found = []
+        for dx, dz in ((0, 0), (2, 0), (0, 2), (-2, 0), (0, -2), (1, 1)):
+            found += [(dx, y, dz) for y in range(40, 110) if "Test passed" in server.text(
+                f"execute in minecraft:the_end if block {dx} {y} {dz} minecraft:end_portal")]
+        print(f"[{version}] dragon left after the kill {out['dragon_after']}; exit portal blocks at {found[:3]}")
+        out["portal"] = bool(found)
+        errors = [l for l in server.lines if ("ERROR" in l or "Exception" in l) and "oshi" not in l
+                  and "Perflib" not in l and "jna" not in l.lower() and "win32" not in l.lower()]
+        print(f"[{version}] errors: {len(errors)}", errors[:3])
+    finally:
+        if bot:
+            bot.quit()
+        server.stop()
+    return out
+
+
 if __name__ == "__main__":
     version = sys.argv[1]
     which = sys.argv[2:] or ["overworld", "forced", "end"]
@@ -291,6 +342,8 @@ if __name__ == "__main__":
         print("spawn safe and commands ran:", run_spawn_and_commands(version, base + 3))
     if "progression" in which:
         print("progression ok:", run_progression(version, base + 4))
+    if "dragon" in which:
+        print("dragon:", run_dragon(version, base + 5))
     if "end" in which:
         print("end towers intact:", run_end(version, base + 2))
 
