@@ -51,8 +51,12 @@ final class SpawnSafety {
                         if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                             continue;
                         }
-                        if (isSafe(chunks, originX + dx, originZ + dz, level)) {
-                            move(server, overworld, marker, originX + dx, originZ + dz, current);
+                        if (!isSafe(chunks, originX + dx, originZ + dz, level)) {
+                            continue;
+                        }
+                        BlockPos spot = findSpot(overworld, originX + dx, originZ + dz);
+                        if (spot != null) {
+                            move(server, marker, spot, current);
                             return;
                         }
                     }
@@ -80,13 +84,33 @@ final class SpawnSafety {
         return true;
     }
 
-    private static void move(MinecraftServer server, ServerLevel level, Path marker, int chunkX, int chunkZ,
-                             BlockPos old) {
-        int x = (chunkX << 4) + 8;
-        int z = (chunkZ << 4) + 8;
+    // Natural oceans and lava lakes stay, so a plain solid chunk can still have a bad surface.
+    private static BlockPos findSpot(ServerLevel level, int chunkX, int chunkZ) {
         level.getChunk(chunkX, chunkZ);
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        BlockPos spawn = new BlockPos(x, y, z);
+        BlockPos best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (int dx = 0; dx < 16; dx++) {
+            for (int dz = 0; dz < 16; dz++) {
+                int x = (chunkX << 4) + dx;
+                int z = (chunkZ << 4) + dz;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                BlockPos feet = new BlockPos(x, y, z);
+                boolean dry = level.getFluidState(feet).isEmpty() && level.getFluidState(feet.below()).isEmpty()
+                        && level.getFluidState(feet.above()).isEmpty();
+                boolean room = level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                        && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty();
+                boolean ground = !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
+                int distance = (dx - 8) * (dx - 8) + (dz - 8) * (dz - 8);
+                if (dry && room && ground && distance < bestDistance) {
+                    best = feet;
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static void move(MinecraftServer server, Path marker, BlockPos spawn, BlockPos old) {
         server.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, spawn, 0.0f, 0.0f));
         RandomChunkWorld.LOGGER.info("spawn safety: moved the world spawn from {} to {}", old.toShortString(),
                 spawn.toShortString());

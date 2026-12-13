@@ -20,7 +20,10 @@ KEPT = {"minecraft:bedrock", "minecraft:chest", "minecraft:trapped_chest", "mine
         "minecraft:spawner", "minecraft:end_portal_frame", "minecraft:vault", "minecraft:trial_spawner",
         "minecraft:ender_chest", "minecraft:decorated_pot", "minecraft:suspicious_sand",
         "minecraft:suspicious_gravel", "minecraft:nether_portal", "minecraft:end_gateway",
-        "minecraft:end_portal", "minecraft:reinforced_deepslate", "minecraft:iron_bars"}
+        "minecraft:end_portal", "minecraft:reinforced_deepslate", "minecraft:iron_bars",
+        # natural fluids stay as generated in every chunk
+        "minecraft:water", "minecraft:lava", "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass",
+        "minecraft:tall_seagrass", "minecraft:bubble_column"}
 
 
 def new_server(version, name, config, port, seed="8675309"):
@@ -91,7 +94,8 @@ def strip(counts):
 
 
 def run_overworld(version, port):
-    config = {"fluids": {"mode": "contained"}, "debug": {"logging": True}}
+    # structures are fully randomized here so a chunk really holds one material
+    config = {"fluids": {"mode": "contained"}, "structures": {"mode": "full"}, "debug": {"logging": True}}
     server = new_server(version, f"verify-{version}-ow", config, port)
     server.start()
     try:
@@ -336,31 +340,50 @@ def water_by_chunk(chunks):
     return {k: composition(c).get("minecraft:water", 0) for k, c in chunks.items()}
 
 
+def leak_steps(server, label_prefix, center, version, mode):
+    """Water per chunk after generation and after two stretches of ticks."""
+    out = {}
+    for label, ticks in [("generated", None), ("after 600 ticks", 600), ("after 6000 ticks", 6000)]:
+        if ticks:
+            server.command(f"tick sprint {ticks}", 600)
+            time.sleep(3)
+        out[label] = water_by_chunk(read(server, "minecraft:overworld"))
+    return out
+
+
 def run_leak(version, port):
-    """Water chunk ringed by stone chunks: how much water ends up outside it, per fluid mode."""
-    forced = [f"minecraft:overworld {x} {z} minecraft:stone"
-              for x in range(-3, 4) for z in range(-3, 4) if (x, z) != (0, 0)]
-    forced.append("minecraft:overworld 0 0 minecraft:water")
+    """Water chunk ringed by stone chunks: how much more water ends up outside it than with a stone centre.
+
+    Natural water stays in every chunk now, so a control world with a stone centre gives the baseline.
+    """
+    ring = [f"minecraft:overworld {x} {z} minecraft:stone"
+            for x in range(-3, 4) for z in range(-3, 4) if (x, z) != (0, 0)]
+    control_config = {"debug": {"forcedChunks": ring + ["minecraft:overworld 0 0 minecraft:stone"]},
+                      "fluids": {"mode": "natural"}}
+    control_server = new_server(version, f"verify-{version}-leak-control", control_config, port)
+    control_server.start()
+    try:
+        load(control_server, "minecraft:overworld", -2, -2, 2, 2)
+        control = leak_steps(control_server, "control", (0, 0), version, "control")
+    finally:
+        control_server.stop()
     results = {}
     for mode in ("contained", "controlled", "natural"):
-        config = {"debug": {"forcedChunks": forced}, "fluids": {"mode": mode}}
+        config = {"debug": {"forcedChunks": ring + ["minecraft:overworld 0 0 minecraft:water"]},
+                  "fluids": {"mode": mode}}
         server = new_server(version, f"verify-{version}-leak-{mode}", config, port)
         server.start()
         try:
             load(server, "minecraft:overworld", -2, -2, 2, 2)
-            steps = [("generated", None)]
-            steps += [("after 600 ticks", 600), ("after 6000 ticks", 6000)]
-            for label, ticks in steps:
-                if ticks:
-                    server.command(f"tick sprint {ticks}", 600)
-                    time.sleep(3)
-                chunks = read(server, "minecraft:overworld")
-                water = water_by_chunk(chunks)
+            steps = leak_steps(server, mode, (0, 0), version, mode)
+            for label, water in steps.items():
                 inside = water.get((0, 0), 0)
-                near = {k: v for k, v in water.items() if k != (0, 0) and v and max(abs(k[0]), abs(k[1])) <= 3}
-                ring = sum(near.values())
-                print(f"[{version}] {mode:10} {label:17} water in centre {inside:6}, outside {ring:6} in {len(near)} chunks")
-                results[(mode, label)] = (inside, ring)
+                extra = {k: v - control[label].get(k, 0) for k, v in water.items()
+                         if k != (0, 0) and max(abs(k[0]), abs(k[1])) <= 3 and v != control[label].get(k, 0)}
+                gained = sum(v for v in extra.values() if v > 0)
+                print(f"[{version}] {mode:10} {label:17} water in centre {inside:6}, "
+                      f"outside beyond the control {gained:6} in {sum(1 for v in extra.values() if v > 0)} chunks")
+                results[(mode, label)] = (inside, gained)
         finally:
             server.stop()
     return results
