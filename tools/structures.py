@@ -33,7 +33,7 @@ CLASSES = {
     "workstation": r"(composter|barrel|blast_furnace|smoker|lectern|loom|cartography_table|fletching_table|"
                    r"smithing_table|grindstone|stonecutter|brewing_stand|cauldron|lodestone)$",
     "farmland": r"farmland$", "crop": r"(wheat|carrots|potatoes|beetroots|melon_stem|pumpkin_stem)$",
-    "light": r"(torch|lantern|campfire|end_rod)$", "rail": r"rail$", "ladder": r"ladder$",
+    "light": r"^minecraft:(soul_)?lantern$|torch$|campfire$|end_rod$", "rail": r"rail$", "ladder": r"ladder$",
     "spawner": r"(spawner|vault)$", "sculk": r"(sculk_shrieker|sculk_sensor|sculk_catalyst|reinforced_deepslate)$",
     "portal_frame": r"end_portal_frame$", "nether_wart": r"nether_wart$", "chest": r"(chest|barrel)$",
     "stairs": r"_stairs$", "slabs": r"_slab$", "fence": r"(_fence|_fence_gate|iron_bars)$",
@@ -48,16 +48,23 @@ def locate(server, dimension, structure):
     return (int(match.group(1)) >> 4, int(match.group(2)) >> 4) if match else None
 
 
+NAMES = {}
+
+
 def count(chunks, area):
     x1, z1, x2, z2 = area
     counts = Counter()
+    names_all = Counter()
     for (cx, cz), chunk in chunks.items():
         if x1 <= cx <= x2 and z1 <= cz <= z2:
             names = Counter(name for _, name in chunk.blocks())
+            names_all.update(names)
             for name, n in names.items():
                 for label, pattern in COMPILED.items():
                     if pattern.search(name):
                         counts[label] += n
+    NAMES[id(counts)] = names_all
+    counts["__names__"] = names_all
     return counts
 
 
@@ -104,6 +111,11 @@ def main():
             v, m = vanilla[name].get(label, 0), modded[name].get(label, 0)
             if v or m:
                 print(f"  {label:22} vanilla {v:6}   with mod {m:6}")
+        vn, mn = vanilla[name]["__names__"], modded[name]["__names__"]
+        lost = sorted(((vn[k] - mn[k], k) for k in vn if vn[k] > mn[k]), reverse=True)[:8]
+        gained = sorted(((mn[k] - vn[k], k) for k in mn if mn[k] > vn[k]), reverse=True)[:4]
+        print("  blocks fewer with the mod:", [(k.replace("minecraft:", ""), d) for d, k in lost])
+        print("  blocks more with the mod: ", [(k.replace("minecraft:", ""), d) for d, k in gained])
 
 
 main()

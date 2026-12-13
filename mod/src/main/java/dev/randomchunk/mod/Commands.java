@@ -23,7 +23,9 @@ import net.minecraft.server.level.ServerLevel;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -178,8 +180,8 @@ final class Commands {
             }
         }
         say(context, "hazardous candidates replaced by a safe material: " + s.movedByAdjacency()
-                + " by adjacency rules, " + s.movedByNaturalLava() + " for natural lava"
-                + (moved.length() > 0 ? " (drawn as " + moved.toString().trim() + ")" : ""));
+                + " by adjacency rules" + (moved.length() > 0 ? " (drawn as " + moved.toString().trim() + ")" : "")
+                + "; natural lava turned into TNT in " + s.movedByNaturalLava() + " TNT chunks");
         say(context, s.protectedBlocks() + " functional structure blocks kept");
         return 1;
     }
@@ -276,7 +278,7 @@ final class Commands {
         ModConfig config = generation.config();
         List<String> rules = new ArrayList<>();
         if (config.rerollNaturalHazards() && material.category() == Category.TNT) {
-            rules.add("natural lava in this chunk would have moved it to a safe material");
+            rules.add("natural lava in this chunk becomes TNT, so no lava touches the charges");
         }
         rules.add("natural water " + (config.preserveNaturalWater() ? "stays" : "is replaced")
                 + ", natural lava " + (config.preserveNaturalLava() ? "stays" : "is replaced"));
@@ -328,31 +330,49 @@ final class Commands {
         net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(context.getSource().getPosition());
         int ox = at.getX() >> 4;
         int oz = at.getZ() >> 4;
+        Map<String, Category> categories = new HashMap<>();
+        for (Material m : chunks.materials()) {
+            categories.put(m.id(), m.category());
+        }
         // Rings outward: the first hit is the nearest by Chebyshev distance.
         for (int r = 0; r <= radius; r++) {
-            Material best = null;
-            long bestDistance = Long.MAX_VALUE;
-            int bx = 0;
-            int bz = 0;
+            List<int[]> hits = new ArrayList<>();
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                         continue;
                     }
                     Material m = chunks.assign(ox + dx, oz + dz);
-                    boolean hit = category != null ? m.category() == category : m.id().equals(id);
-                    long distance = (long) dx * dx + (long) dz * dz;
-                    if (hit && distance < bestDistance) {
-                        best = m;
-                        bestDistance = distance;
-                        bx = ox + dx;
-                        bz = oz + dz;
+                    if (category != null ? m.category() == category : m.id().equals(id)) {
+                        hits.add(new int[]{dx, dz});
                     }
                 }
             }
-            if (best != null) {
-                say(context, best.id() + " at chunk " + bx + ", " + bz + " (block " + (bx * 16 + 8) + ", "
-                        + (bz * 16 + 8) + "), " + (int) Math.sqrt(bestDistance) + " chunks away");
+            hits.sort(java.util.Comparator.comparingLong(h -> (long) h[0] * h[0] + (long) h[1] * h[1]));
+            for (int[] hit : hits) {
+                int cx = ox + hit[0];
+                int cz = oz + hit[1];
+                String planned = chunks.assign(cx, cz).id();
+                String finalId = planned;
+                String how = "predicted";
+                net.minecraft.world.level.chunk.ChunkAccess known = level.getChunkSource().getChunkNow(cx, cz);
+                if (known != null) {
+                    String mark = ChunkMarks.get(known);
+                    if (mark == null) {
+                        continue;
+                    }
+                    finalId = mark;
+                    how = "confirmed";
+                }
+                Category finalCategory = categories.get(finalId);
+                boolean match = category != null ? finalCategory == category : finalId.equals(id);
+                if (!match) {
+                    continue;
+                }
+                long distance = (long) hit[0] * hit[0] + (long) hit[1] * hit[1];
+                say(context, finalId + " at chunk " + cx + ", " + cz + " (block " + (cx * 16 + 8) + ", "
+                        + (cz * 16 + 8) + "), " + (int) Math.sqrt(distance) + " chunks away, " + how
+                        + (how.equals("predicted") ? " (not generated yet)" : " (generated)"));
                 return 1;
             }
         }

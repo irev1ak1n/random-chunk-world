@@ -25,7 +25,7 @@ chunk that has not been generated yet, so use a new world when you want a consis
 | `adjacency.enabled` | `true` | Keep incompatible hazardous chunks apart. |
 | `adjacency.diagonal` | `true` | Count diagonal neighbours. When `false`, distance is measured along the axes only. |
 | `adjacency.rules` | `{}` | Overrides of the default separation rules, see below. |
-| `adjacency.rerollNaturalHazards` | `true` | A TNT chunk that contains natural lava becomes a safe material instead. |
+| `adjacency.rerollNaturalHazards` | `true` | Natural lava inside a TNT chunk becomes TNT too, so no lava touches the charges (lava ignites TNT). The chunk stays a TNT chunk. Set `false` to keep the lava; it can then set the TNT on fire. |
 | `naturalFluids.preserveWater` | `true` | Oceans, rivers, lakes and aquifers stay water in every chunk. |
 | `naturalFluids.preserveLava` | `true` | Lava lakes and the Nether lava ocean stay lava in every chunk. |
 | `terrain.vegetation` | `"replace"` | `replace`: plants and leaves become chunk blocks. `keep`: they stay as vanilla generated them. `remove`: they are removed. |

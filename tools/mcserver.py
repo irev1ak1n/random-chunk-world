@@ -62,8 +62,8 @@ def built_jar(version):
 
 
 def mod_jar(version):
-    """Tests load the jar that gradle builds, which is the file that ships."""
-    return built_jar(version)
+    """Tests load the jar that gradle builds, which is the file that ships (RCW_JAR picks another, for comparisons)."""
+    return Path(os.environ["RCW_JAR"]) if os.environ.get("RCW_JAR") else built_jar(version)
 
 
 def launcher_jar(version):

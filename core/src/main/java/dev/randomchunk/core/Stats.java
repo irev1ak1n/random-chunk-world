@@ -32,6 +32,11 @@ public final class Stats {
         (naturalLava ? movedByNaturalLava : movedByAdjacency).incrementAndGet();
     }
 
+    /** A TNT chunk whose natural lava was turned into TNT, so that no lava touches the charges. */
+    public void recordLavaConverted() {
+        movedByNaturalLava.incrementAndGet();
+    }
+
     public void recordSkipped() {
         skipped.incrementAndGet();
     }

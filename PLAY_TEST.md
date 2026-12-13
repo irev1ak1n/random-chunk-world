@@ -20,7 +20,7 @@ first lap), leave the default configuration.
 - [ ] Quit and rejoin; the world is unchanged and new chunks still follow the same layout.
 - [ ] Nether: find a water chunk (`/randomchunks locate water`); it stays water, you can swim, next to lava it forms obsidian/cobblestone.
 - [ ] Find a stronghold (`/locate structure minecraft:stronghold`); frames and the portal room are intact and you can enter the End.
-- [ ] End: the central island is solid; towers have an obsidian core under a randomized shell; crystals sit on bedrock; you can fight the dragon, destroy crystals, and use the exit portal.
+- [ ] End: the central island is solid; every tower is solid vanilla obsidian, inside and out; crystals sit on bedrock; you can fight the dragon, destroy crystals, and use the exit portal.
 - [ ] Nether fortress: the blaze spawner is there.
 - [ ] Try `preset extreme` on a new world and check it feels chaotic but playable.
 - [ ] Single player: repeat the first items in a normal single-player world.

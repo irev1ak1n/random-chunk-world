@@ -41,6 +41,20 @@ def read(server, dim):
     return anvil.read_world(server.dir / "world", dim)
 
 
+def dry_top_tnt(chunk):
+    """The highest TNT block with air above it and no water within two blocks (explosions do nothing under water)."""
+    best = None
+    for (x, y, z), n in chunk.blocks():
+        if n != "minecraft:tnt" or chunk.block(x, y + 1, z) != "minecraft:air" or not (321 <= x <= 333 and 321 <= z <= 333):
+            continue
+        near = {chunk.block(x + dx, y + dy, z + dz) for dx in (-2, 0, 2) for dy in (-2, 0, 2, 3) for dz in (-2, 0, 2)}
+        if "minecraft:water" in near:
+            continue
+        if best is None or y > best[1]:
+            best = (x, y, z)
+    return best
+
+
 def composition(chunk):
     counts = Counter()
     for _, name in chunk.blocks():
@@ -364,17 +378,18 @@ def run_leak(version, port):
     """
     ring = [f"minecraft:overworld {x} {z} minecraft:stone"
             for x in range(-3, 4) for z in range(-3, 4) if (x, z) != (0, 0)]
-    control_config = {"debug": {"forcedChunks": ring + ["minecraft:overworld 0 0 minecraft:stone"]},
-                      "fluids": {"mode": "natural"}}
-    control_server = new_server(version, f"verify-{version}-leak-control", control_config, port)
-    control_server.start()
-    try:
-        load(control_server, "minecraft:overworld", -2, -2, 2, 2)
-        control = leak_steps(control_server, "control", (0, 0), version, "control")
-    finally:
-        control_server.stop()
     results = {}
     for mode in ("contained", "controlled", "natural"):
+        # the control has the same fluid mode, so natural water behaves the same in both worlds
+        control_config = {"debug": {"forcedChunks": ring + ["minecraft:overworld 0 0 minecraft:stone"]},
+                          "fluids": {"mode": mode}}
+        control_server = new_server(version, f"verify-{version}-leak-control", control_config, port)
+        control_server.start()
+        try:
+            load(control_server, "minecraft:overworld", -2, -2, 2, 2)
+            control = leak_steps(control_server, "control", (0, 0), version, "control")
+        finally:
+            control_server.stop()
         config = {"debug": {"forcedChunks": ring + ["minecraft:overworld 0 0 minecraft:water"]},
                   "fluids": {"mode": mode}}
         server = new_server(version, f"verify-{version}-leak-{mode}", config, port)

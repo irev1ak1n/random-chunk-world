@@ -44,6 +44,11 @@ public final class BlockCatalog {
     // Full-looking terrain whose collision box is not a full cube.
     private static final Set<String> WATER_PLANTS = Set.of("seagrass", "tall_seagrass", "kelp", "kelp_plant");
 
+    // Full-cube blocks that structures need to work; kept inside functional structure pieces.
+    private static final Set<String> STRUCTURE_BLOCKS = Set.of(
+            "sculk_catalyst", "lodestone", "respawn_anchor", "beacon", "jukebox", "crafter", "dispenser", "dropper",
+            "bee_nest", "beehive");
+
     private static final Set<String> EXTRA = Set.of(
             "slime_block", "honey_block", "mud", "soul_sand", "powder_snow", "cobweb");
 
@@ -153,6 +158,11 @@ public final class BlockCatalog {
         }
         if (Plants.isPlant(block)) {
             return BlockKind.PLANT;
+        }
+        // Villager workstations, beds and bells are points of interest; they must survive inside villages.
+        if (STRUCTURE_BLOCKS.contains(name)
+                || block.getStateDefinition().getPossibleStates().stream().anyMatch(PoiTypes::hasPoi)) {
+            return BlockKind.SHAPED;
         }
         boolean full = state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         return full || EXTRA.contains(name) ? BlockKind.REPLACE : BlockKind.SHAPED;

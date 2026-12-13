@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import anvil
 import botclient
 import mcserver
-from verify import KEPT, composition, load, read
+from verify import KEPT, composition, dry_top_tnt, load, read
 
 os.environ.setdefault("ACCEPT_MINECRAFT_EULA", "true")
 os.environ.setdefault("JAVA_HOME_25_X64", r"D:\random-block-world\.jdks\jdk-25.0.5.1+2")
@@ -107,8 +107,7 @@ def run(version, port):
         tnt_chunks = read(server, "minecraft:overworld")
         tnt = tnt_chunks[(20, 20)]
         total_before = composition(tnt).get("minecraft:tnt", 0)
-        spot = next(((x, y, z) for (x, y, z), n in tnt.blocks()
-                     if n == "minecraft:tnt" and tnt.block(x, y + 1, z) == "minecraft:air" and y > 60), None)
+        spot = dry_top_tnt(tnt)
         server.text("gamerule mobGriefing true")
         server.text("execute in minecraft:overworld run forceload add 320 320 335 335")
         server.text(f"tp BotA {spot[0]} {spot[1] + 4} {spot[2]}")
@@ -119,19 +118,14 @@ def run(version, port):
             a.call("activate", pos=list(spot))
         except RuntimeError as e:
             print("   activate:", e)
-        peak = 0
-        for _ in range(60):
-            time.sleep(0.5)
-            out = server.text("execute if entity @e[type=minecraft:tnt]")
-            count = 0
-            if "Test passed" in out:
-                import re
-                m = re.search(r"count: (\d+)", out)
-                count = int(m[1]) if m else 1
-            if "Test passed" in out:
-                peak = max(peak, count)
-        remaining = composition(read(server, "minecraft:overworld")[(20, 20)]).get("minecraft:tnt", 0)
-        print(f"[{version}] TNT chunk: {total_before} TNT blocks, {remaining} left after ignition, peak primed entities seen {peak}")
+        started = time.time()
+        timeline = []
+        remaining = total_before
+        while time.time() - started < 120 and remaining > total_before * 0.2:
+            time.sleep(10)
+            remaining = composition(read(server, "minecraft:overworld")[(20, 20)]).get("minecraft:tnt", 0)
+            timeline.append((int(time.time() - started), remaining))
+        print(f"[{version}] TNT chunk: {total_before} TNT blocks lit at {spot}, remaining over time {timeline}")
         results["tnt"] = remaining < total_before
 
         # 5. sand chunk falls when disturbed

@@ -80,16 +80,13 @@ public final class ChunkProcessor {
             ChunkPass.Result result;
             try (McChunkView view = new McChunkView(proto, catalog, level.getGameTime())) {
                 if (material.category() == Category.TNT && config.rerollNaturalHazards()
-                        && decision.outcome() != ChunkPlan.Outcome.FORCED
                         && ChunkPass.contains(view, catalog.kinds(), BlockKind.LAVA)) {
-                    // Lava next to TNT would ignite it, and whether it does cannot be known from the position.
-                    runtime.stats().recordRejected(Category.TNT, true);
-                    material = chunks.safeAlternative(chunkX, chunkZ);
-                    job = new ChunkPass.Job(material.index(), job.safeTarget(), material.category(), job.kinds(),
-                            job.preserveWater(), job.preserveLava(), job.voidRemovesBedrock(), job.keepContainers(),
+                    // Lava next to TNT would ignite it, so in a TNT chunk the natural lava becomes TNT as well.
+                    runtime.stats().recordLavaConverted();
+                    job = new ChunkPass.Job(job.target(), job.safeTarget(), job.category(), job.kinds(),
+                            job.preserveWater(), false, job.voidRemovesBedrock(), job.keepContainers(),
                             job.air(), job.fluidBudget(), job.neighbourBlocks(), job.zones(), job.pillars(),
                             job.vegetation());
-                    ChunkMarks.set(proto, material.id());
                 }
                 if (config.fluidModeFor(Compat.dimensionId(level)) != FluidMode.NATURAL) {
                     view.quietFluids();

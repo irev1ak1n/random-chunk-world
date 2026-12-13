@@ -36,7 +36,7 @@ On a dedicated server nothing is needed on the client.
 
 Special chunks are uncommon and kept apart: TNT never touches lava, infested or other TNT chunks,
 water and lava chunks never touch each other or a void chunk, with at least one chunk between them.
-A TNT chunk that holds natural lava becomes a safe material instead. See [CONFIGURATION.md](CONFIGURATION.md).
+Natural lava inside a TNT chunk becomes TNT too, so nothing ignites it. See [CONFIGURATION.md](CONFIGURATION.md).
 
 Air stays air. Natural water and lava (oceans, rivers, lava lakes, the Nether lava ocean) stay as generated
 in ordinary chunks; only water, lava and void chunks override them. Portal frames, portals, spawners, vaults,
