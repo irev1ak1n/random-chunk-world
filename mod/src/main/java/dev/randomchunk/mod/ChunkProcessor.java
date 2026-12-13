@@ -1,5 +1,7 @@
 package dev.randomchunk.mod;
 
+import dev.randomchunk.core.BlockKind;
+import dev.randomchunk.core.Category;
 import dev.randomchunk.core.ChunkPass;
 import dev.randomchunk.core.ChunkPlan;
 import dev.randomchunk.core.FluidMode;
@@ -48,17 +50,21 @@ public final class ChunkProcessor {
             ChunkPlan chunks = plan.get().chunks();
             int chunkX = PosCompat.x(chunk.getPos());
             int chunkZ = PosCompat.z(chunk.getPos());
-            Material material = chunks.assign(chunkX, chunkZ);
+            ChunkPlan.Decision decision = chunks.decide(chunkX, chunkZ);
+            Material material = decision.result();
+            if (decision.outcome() == ChunkPlan.Outcome.MOVED_BY_ADJACENCY) {
+                runtime.stats().recordRejected(decision.drawn().category(), false);
+            }
 
             long start = System.nanoTime();
-            Zones.Found found = Zones.find(level, chunk, new Zones.ModSwitches(config.progression(),
-                    config.endTowers()), starts);
-            ChunkPass.Job job = new ChunkPass.Job(material.index(), material.category(), catalog.kinds(),
-                    config.replaceNaturalFluids(), config.voidRemovesBedrock(), config.keepContainers(),
-                    catalog.air(), fluidBudget(config, Compat.dimensionId(level)),
+            Zones.Found found = Zones.find(level, chunk, config, starts);
+            ChunkPass.Job job = new ChunkPass.Job(material.index(), chunks.safeAlternative(chunkX, chunkZ).index(),
+                    material.category(), catalog.kinds(),
+                    config.preserveNaturalWater(), config.preserveNaturalLava(), config.voidRemovesBedrock(),
+                    config.keepContainers(), catalog.air(), fluidBudget(config, Compat.dimensionId(level)),
                     new int[]{chunks.assign(chunkX - 1, chunkZ).index(), chunks.assign(chunkX + 1, chunkZ).index(),
                             chunks.assign(chunkX, chunkZ - 1).index(), chunks.assign(chunkX, chunkZ + 1).index()},
-                    found.zones(), found.pillars(), -1);
+                    found.zones(), found.pillars(), config.vegetation());
 
             if (config.debugLogging()) {
                 int marked = 0;
@@ -73,6 +79,17 @@ public final class ChunkProcessor {
             ChunkMarks.set(proto, material.id());
             ChunkPass.Result result;
             try (McChunkView view = new McChunkView(proto, catalog, level.getGameTime())) {
+                if (material.category() == Category.TNT && config.rerollNaturalHazards()
+                        && ChunkPass.contains(view, catalog.kinds(), BlockKind.LAVA)) {
+                    // Lava next to TNT would ignite it, and whether it does cannot be known from the position.
+                    runtime.stats().recordRejected(Category.TNT, true);
+                    material = chunks.safeAlternative(chunkX, chunkZ);
+                    job = new ChunkPass.Job(material.index(), job.safeTarget(), material.category(), job.kinds(),
+                            job.preserveWater(), job.preserveLava(), job.voidRemovesBedrock(), job.keepContainers(),
+                            job.air(), job.fluidBudget(), job.neighbourBlocks(), job.zones(), job.pillars(),
+                            job.vegetation());
+                    ChunkMarks.set(proto, material.id());
+                }
                 if (config.fluidModeFor(Compat.dimensionId(level)) != FluidMode.NATURAL) {
                     view.quietFluids();
                 }

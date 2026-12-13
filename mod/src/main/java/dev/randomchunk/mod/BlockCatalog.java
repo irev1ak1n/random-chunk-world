@@ -5,6 +5,7 @@ import dev.randomchunk.core.Category;
 import dev.randomchunk.core.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -41,6 +42,8 @@ public final class BlockCatalog {
             "suspicious_gravel");
 
     // Full-looking terrain whose collision box is not a full cube.
+    private static final Set<String> WATER_PLANTS = Set.of("seagrass", "tall_seagrass", "kelp", "kelp_plant");
+
     private static final Set<String> EXTRA = Set.of(
             "slime_block", "honey_block", "mud", "soul_sand", "powder_snow", "cobweb");
 
@@ -48,15 +51,23 @@ public final class BlockCatalog {
             "stone", "deepslate", "dirt", "grass_block", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "netherrack", "end_stone", "andesite", "diorite", "granite", "tuff", "calcite", "basalt",
             "smooth_basalt", "blackstone", "clay", "snow_block", "sandstone", "red_sandstone", "terracotta",
-            "moss_block", "dripstone_block", "soul_soil", "crimson_nylium", "warped_nylium", "mud");
+            "moss_block", "dripstone_block", "soul_soil", "crimson_nylium", "warped_nylium", "mud", "soul_sand",
+            "packed_mud", "ice", "packed_ice", "blue_ice");
 
-    private static final Set<String> RESOURCE = Set.of(
-            "cobblestone", "iron_block", "coal_block", "raw_iron_block", "iron_ore", "deepslate_iron_ore",
-            "coal_ore", "deepslate_coal_ore", "copper_ore", "deepslate_copper_ore", "crafting_table",
-            "hay_block", "bookshelf");
+    private static final Set<String> FUNCTIONAL = Set.of(
+            "crafting_table", "bookshelf", "hay_block", "slime_block", "honey_block", "target", "sponge",
+            "wet_sponge", "glowstone", "sea_lantern", "shroomlight", "ochre_froglight", "verdant_froglight",
+            "pearlescent_froglight", "pumpkin", "carved_pumpkin", "jack_o_lantern", "melon", "bone_block",
+            "dried_kelp_block");
 
-    private static final Pattern VALUABLE = Pattern.compile(
-            "(diamond|emerald|gold|lapis|redstone_ore|redstone_block|netherite|ancient_debris|quartz_ore)");
+    private static final Set<String> VALUABLE = Set.of(
+            "diamond_block", "emerald_block", "gold_block", "iron_block", "coal_block", "lapis_block",
+            "redstone_block", "netherite_block", "raw_iron_block", "raw_gold_block", "raw_copper_block",
+            "copper_block", "ancient_debris", "gilded_blackstone");
+
+    private static final Pattern BUILDING = Pattern.compile(
+            "(cobblestone|bricks|^bricks$|^polished_|^smooth_|^cut_|^chiseled_|_concrete$|^quartz_|^purpur_|"
+                    + "prismarine|_tuff$|^mud_brick)");
 
     private static final Set<String> HAZARDOUS = Set.of("magma_block", "powder_snow", "cobweb");
 
@@ -124,7 +135,11 @@ public final class BlockCatalog {
         if (state.isAir()) {
             return BlockKind.AIR;
         }
-        if (block instanceof LiquidBlock || block == Blocks.BUBBLE_COLUMN) {
+        if (block instanceof LiquidBlock liquid) {
+            return liquid.defaultBlockState().getFluidState().is(FluidTags.LAVA) ? BlockKind.LAVA : BlockKind.FLUID;
+        }
+        // Water with a plant in it counts as water, so oceans keep their kelp and seagrass.
+        if (block == Blocks.BUBBLE_COLUMN || WATER_PLANTS.contains(name)) {
             return BlockKind.FLUID;
         }
         if (name.equals("bedrock")) {
@@ -136,7 +151,11 @@ public final class BlockCatalog {
         if (CONTAINERS.contains(name) || name.endsWith("shulker_box")) {
             return BlockKind.CONTAINER;
         }
-        return BlockKind.REPLACE;
+        if (Plants.isPlant(block)) {
+            return BlockKind.PLANT;
+        }
+        boolean full = state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return full || EXTRA.contains(name) ? BlockKind.REPLACE : BlockKind.SHAPED;
     }
 
     /** Null if the block can never fill a chunk. */
@@ -181,21 +200,23 @@ public final class BlockCatalog {
         if (block instanceof Fallable) {
             return Category.GRAVITY;
         }
-        if (HAZARDOUS.contains(name) || block instanceof InfestedBlock) {
+        if (block instanceof InfestedBlock) {
+            return Category.INFESTED;
+        }
+        if (HAZARDOUS.contains(name)) {
             return Category.HAZARDOUS;
         }
-        if (VALUABLE.matcher(name).find()) {
+        if (VALUABLE.contains(name) || name.endsWith("_ore")) {
             return Category.VALUABLE;
         }
-        boolean wood = BuiltInRegistries.BLOCK.wrapAsHolder(block).tags()
-                .map(tag -> tag.location().toString())
-                .collect(Collectors.toSet()).stream()
-                .anyMatch(t -> t.equals("minecraft:logs") || t.equals("minecraft:planks"));
-        if (wood || RESOURCE.contains(name)) {
-            return Category.RESOURCE;
+        if (FUNCTIONAL.contains(name)) {
+            return Category.FUNCTIONAL;
         }
         if (COMMON.contains(name) || name.endsWith("_terracotta") && !name.contains("glazed")) {
             return Category.COMMON;
+        }
+        if (BUILDING.matcher(name).find()) {
+            return Category.BUILDING;
         }
         return Category.DECORATIVE;
     }

@@ -76,7 +76,8 @@ public final class ServerRuntime {
             List<Material> pool = new ArrayList<>();
             for (Material material : catalog.candidates()) {
                 if (allowed(config, material, dimension)) {
-                    pool.add(material);
+                    Category moved = config.categoryOverrides().get(material.id());
+                    pool.add(moved == null ? material : new Material(material.id(), moved, material.index()));
                 }
             }
             Map<Long, Material> forced = new HashMap<>();
@@ -102,8 +103,8 @@ public final class ServerRuntime {
             }
             try {
                 long seed = ChunkPlan.dimensionSeed(worldSeed, config.seed(), dimension);
-                return Optional.of(new Plan(ChunkPlan.compile(seed, pool, config.weightsFor(settings),
-                        config.materialWeights(), forced, safe), null));
+                return Optional.of(new Plan(ChunkPlan.compile(seed, pool, config.rangesFor(settings),
+                        config.materialWeights(), forced, safe, config.adjacency(), config.regionSize()), null));
             } catch (ChunkPlan.EmptyPoolException e) {
                 RandomChunkWorld.LOGGER.error("{}: {}; this dimension will not be randomized", dimension,
                         e.getMessage());

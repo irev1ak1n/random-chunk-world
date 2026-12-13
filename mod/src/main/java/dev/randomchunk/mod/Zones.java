@@ -3,6 +3,8 @@ package dev.randomchunk.mod;
 import dev.randomchunk.core.Box;
 import dev.randomchunk.core.ChunkPass;
 import dev.randomchunk.core.Pillar;
+import dev.randomchunk.core.StructureMode;
+import dev.randomchunk.core.config.ModConfig;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,15 +38,13 @@ public final class Zones {
     record Found(List<ChunkPass.Zone> zones, List<Pillar> pillars) {
     }
 
-    static Found find(ServerLevel level, ChunkAccess chunk, ModSwitches switches, StartChunks starts) {
+    static Found find(ServerLevel level, ChunkAccess chunk, ModConfig config, StartChunks starts) {
         List<ChunkPass.Zone> zones = new ArrayList<>();
         List<Pillar> pillars = new ArrayList<>();
         int chunkX = PosCompat.x(chunk.getPos());
         int chunkZ = PosCompat.z(chunk.getPos());
-        if (switches.progression()) {
-            structureRooms(level, chunk, chunkX, chunkZ, starts, zones);
-        }
-        if (switches.endTowers() && Compat.dimensionId(level).equals(END)) {
+        structureZones(level, chunk, chunkX, chunkZ, starts, zones, config);
+        if (config.endTowers() && Compat.dimensionId(level).equals(END)) {
             for (SpikeCompat.Spike spike : SpikeCompat.spikes(level)) {
                 Pillar pillar = spike.pillar();
                 if (!pillar.intersectsChunk(chunkX, chunkZ)) {
@@ -54,26 +54,35 @@ public final class Zones {
                 // Bedrock under the crystal and the iron cage around it.
                 int top = spike.height();
                 zones.add(new ChunkPass.Zone(new Box(pillar.centerX() - 2, top, pillar.centerZ() - 2,
-                        pillar.centerX() + 2, top + 3, pillar.centerZ() + 2), true));
+                        pillar.centerX() + 2, top + 3, pillar.centerZ() + 2), ChunkPass.ZoneMode.ALWAYS));
             }
         }
         return new Found(zones, pillars);
     }
 
-    record ModSwitches(boolean progression, boolean endTowers) {
-    }
-
-    private static void structureRooms(ServerLevel level, ChunkAccess chunk, int chunkX, int chunkZ,
-                                       StartChunks starts, List<ChunkPass.Zone> zones) {
+    // One box per structure piece, so a village is protected house by house and not as one huge block.
+    private static void structureZones(ServerLevel level, ChunkAccess chunk, int chunkX, int chunkZ,
+                                       StartChunks starts, List<ChunkPass.Zone> zones, ModConfig config) {
         if (chunk.getAllReferences().isEmpty()) {
             return;
         }
         Registry<Structure> registry = ChunkCompat.structures(level.registryAccess());
         for (Map.Entry<Structure, LongSet> reference : chunk.getAllReferences().entrySet()) {
             var key = registry.getKey(reference.getKey());
-            if (key == null || !STRUCTURES.contains(key.toString())) {
+            if (key == null) {
                 continue;
             }
+            String id = key.toString();
+            boolean rooms = config.progression() && STRUCTURES.contains(id);
+            StructureMode mode = config.structureModeFor(id);
+            if (mode == StructureMode.FUNCTIONAL && !config.keepFunctionalBlocks()) {
+                mode = StructureMode.FULL;
+            }
+            if (!rooms && mode == StructureMode.FULL) {
+                continue;
+            }
+            ChunkPass.ZoneMode pieceMode = mode == StructureMode.VANILLA ? ChunkPass.ZoneMode.VANILLA
+                    : ChunkPass.ZoneMode.FUNCTIONAL;
             for (long packed : reference.getValue()) {
                 ChunkAccess origin = starts.get(ChunkPos.getX(packed), ChunkPos.getZ(packed));
                 if (origin == null) {
@@ -84,14 +93,17 @@ public final class Zones {
                     continue;
                 }
                 for (StructurePiece piece : start.getPieces()) {
-                    var type = BuiltInRegistries.STRUCTURE_PIECE.getKey(piece.getType());
-                    if (type == null || !PIECES.contains(type.toString())) {
-                        continue;
-                    }
                     BoundingBox box = piece.getBoundingBox();
                     Box converted = new Box(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
-                    if (converted.intersectsChunk(chunkX, chunkZ)) {
-                        zones.add(new ChunkPass.Zone(converted, false));
+                    if (!converted.intersectsChunk(chunkX, chunkZ)) {
+                        continue;
+                    }
+                    var type = BuiltInRegistries.STRUCTURE_PIECE.getKey(piece.getType());
+                    if (rooms && type != null && PIECES.contains(type.toString())) {
+                        zones.add(new ChunkPass.Zone(converted, ChunkPass.ZoneMode.ROOM));
+                    }
+                    if (mode != StructureMode.FULL) {
+                        zones.add(new ChunkPass.Zone(converted, pieceMode));
                     }
                 }
             }

@@ -48,6 +48,7 @@ final class Commands {
         root.then(literal("status").executes(Commands::status));
         root.then(literal("reload").executes(Commands::reload));
         root.then(literal("stats").executes(Commands::stats));
+        root.then(literal("catalog").executes(Commands::catalog));
         root.then(literal("enable").executes(c -> setEnabled(c, true)));
         root.then(literal("disable").executes(c -> setEnabled(c, false)));
         root.then(literal("preset")
@@ -109,7 +110,8 @@ final class Commands {
                 "/randomchunks preset <classic|balanced|extreme|custom>",
                 "/randomchunks enable | disable",
                 "/randomchunks reload - read the configuration file again",
-                "/randomchunks stats - counters since the server started"}) {
+                "/randomchunks stats - counters since the server started",
+                "/randomchunks catalog - write every material and its category to a file"}) {
             say(context, line);
         }
         say(context, "Changes only affect chunks generated from now on.");
@@ -140,8 +142,9 @@ final class Commands {
                                 .append(", ");
                     }
                 }
-                say(context, name + ": " + plan.get().chunks().materials().size() + " materials; "
-                        + (odds.length() > 2 ? odds.substring(0, odds.length() - 2) : "none"));
+                say(context, name + ": " + plan.get().chunks().materials().size() + " materials, regions of "
+                        + plan.get().chunks().regionSize() + "x" + plan.get().chunks().regionSize()
+                        + " chunks; average odds " + (odds.length() > 2 ? odds.substring(0, odds.length() - 2) : "none"));
             }
         }
         return 1;
@@ -168,6 +171,35 @@ final class Commands {
             line.append(category.key()).append('=').append(s.byCategory()[category.ordinal()]).append(' ');
         }
         say(context, line.toString().trim());
+        StringBuilder moved = new StringBuilder();
+        for (Category category : Category.values()) {
+            if (s.rejected()[category.ordinal()] > 0) {
+                moved.append(category.key()).append('=').append(s.rejected()[category.ordinal()]).append(' ');
+            }
+        }
+        say(context, "hazardous candidates replaced by a safe material: " + s.movedByAdjacency()
+                + " by adjacency rules, " + s.movedByNaturalLava() + " for natural lava"
+                + (moved.length() > 0 ? " (drawn as " + moved.toString().trim() + ")" : ""));
+        say(context, s.protectedBlocks() + " functional structure blocks kept");
+        return 1;
+    }
+
+    private static int catalog(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        BlockCatalog catalog = runtime().generation().catalog();
+        java.nio.file.Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+                .resolve("randomchunkworld-catalog.txt");
+        List<String> lines = new ArrayList<>();
+        for (Material material : catalog.candidates()) {
+            lines.add(material.id() + " " + material.category().key());
+        }
+        java.util.Collections.sort(lines);
+        try {
+            java.nio.file.Files.write(file, lines);
+        } catch (IOException e) {
+            fail(context, "could not write " + file + ": " + e.getMessage());
+            return 0;
+        }
+        say(context, lines.size() + " materials written to " + file);
         return 1;
     }
 
@@ -215,10 +247,24 @@ final class Commands {
             say(context, dimension + " chunk " + chunkX + ", " + chunkZ + ": this dimension is not randomized");
             return 0;
         }
-        Material material = plan.get().chunks().assign(chunkX, chunkZ);
+        ChunkPlan.Decision decision = plan.get().chunks().decide(chunkX, chunkZ);
+        Material material = decision.result();
         say(context, dimension + " chunk " + chunkX + ", " + chunkZ + " (blocks " + (chunkX << 4) + ".."
                 + ((chunkX << 4) + 15) + ", " + (chunkZ << 4) + ".." + ((chunkZ << 4) + 15) + ")");
         say(context, "assigned: " + material.id() + ", category " + material.category().key());
+        say(context, String.format(Locale.ROOT, "region %d, %d (%d chunks wide): %s weight %.1f of %.1f, %.1f%% here",
+                decision.regionX(), decision.regionZ(), plan.get().chunks().regionSize(), material.category().key(),
+                decision.weight(), decision.total(), decision.total() <= 0 ? 0 : decision.weight() * 100 / decision.total()));
+        switch (decision.outcome()) {
+            case MOVED_BY_ADJACENCY -> say(context, "adjacency: drew " + decision.drawn().id() + " but "
+                    + decision.blocker().id() + " at chunk " + decision.blockerX() + ", " + decision.blockerZ()
+                    + " is too close, so a safe material was chosen instead");
+            case SAFE_CHUNK -> say(context, "adjacency: this chunk must be plain solid; it drew "
+                    + decision.drawn().id());
+            case FORCED -> say(context, "forced by the debug configuration");
+            default -> say(context, "adjacency: " + (plan.get().chunks().adjacency().restricts(material.category())
+                    ? "no incompatible chunk nearby" : "this category has no separation rule"));
+        }
 
         net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(chunkX, chunkZ);
         String recorded = ChunkMarks.get(chunk);
@@ -229,6 +275,14 @@ final class Commands {
 
         ModConfig config = generation.config();
         List<String> rules = new ArrayList<>();
+        if (config.rerollNaturalHazards() && material.category() == Category.TNT) {
+            rules.add("natural lava in this chunk would have moved it to a safe material");
+        }
+        rules.add("natural water " + (config.preserveNaturalWater() ? "stays" : "is replaced")
+                + ", natural lava " + (config.preserveNaturalLava() ? "stays" : "is replaced"));
+        rules.add("structures: " + config.structureMode().key()
+                + (config.structureOverrides().isEmpty() ? "" : " with " + config.structureOverrides().size()
+                + " override(s)"));
         if (config.progression()) {
             rules.add("portals, spawners, vaults and gateways keep their blocks");
         }
@@ -246,7 +300,7 @@ final class Commands {
             rules.add("End central chunk: never void, fluid or TNT");
         }
         if (dimension.equals("minecraft:the_end") && config.endTowers()) {
-            rules.add("End tower cores stay obsidian");
+            rules.add("End towers stay as vanilla");
         }
         say(context, "rules: " + String.join("; ", rules));
         return 1;
