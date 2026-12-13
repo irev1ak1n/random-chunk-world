@@ -18,11 +18,13 @@ final class Fixtures {
     static final int DIAMOND = 9;
     static final int OAK = 10;
     static final int SAND = 11;
+    static final int GRASS = 12;
+    static final int STAIRS = 13;
 
     static final byte[] KINDS = {
-            BlockKind.AIR, BlockKind.REPLACE, BlockKind.REPLACE, BlockKind.FLUID, BlockKind.FLUID,
+            BlockKind.AIR, BlockKind.REPLACE, BlockKind.REPLACE, BlockKind.FLUID, BlockKind.LAVA,
             BlockKind.REPLACE, BlockKind.BEDROCK, BlockKind.KEEP, BlockKind.CONTAINER, BlockKind.REPLACE,
-            BlockKind.REPLACE, BlockKind.REPLACE};
+            BlockKind.REPLACE, BlockKind.REPLACE, BlockKind.PLANT, BlockKind.SHAPED};
 
     private Fixtures() {
     }
@@ -30,7 +32,7 @@ final class Fixtures {
     static List<Material> pool() {
         return List.of(new Material("minecraft:stone", Category.COMMON, STONE),
                 new Material("minecraft:dirt", Category.COMMON, DIRT),
-                new Material("minecraft:oak_log", Category.RESOURCE, OAK),
+                new Material("minecraft:oak_log", Category.DECORATIVE, OAK),
                 new Material("minecraft:diamond_block", Category.VALUABLE, DIAMOND),
                 new Material("minecraft:sand", Category.GRAVITY, SAND),
                 new Material("minecraft:water", Category.WATER, WATER),
@@ -39,8 +41,32 @@ final class Fixtures {
                 new Material("minecraft:tnt", Category.TNT, TNT));
     }
 
+    /** One or more materials of every category, in the shape of the real registry. */
+    static List<Material> widePool() {
+        List<Material> all = new ArrayList<>(pool());
+        String[][] extra = {
+                {"andesite", "granite", "tuff", "calcite", "netherrack", "end_stone", "clay", "podzol"},
+                {"cobblestone", "stone_bricks", "bricks", "polished_andesite", "smooth_stone", "white_concrete"},
+                {"birch_planks", "white_wool", "glass", "dark_oak_log", "red_wool", "purpur_pillar"},
+                {"iron_block", "gold_ore", "coal_ore", "emerald_block"},
+                {"crafting_table", "bookshelf", "hay_block"},
+                {"gravel", "red_sand"},
+                {"magma_block"},
+                {"infested_stone", "infested_deepslate"}};
+        Category[] categories = {Category.COMMON, Category.BUILDING, Category.DECORATIVE, Category.VALUABLE,
+                Category.FUNCTIONAL, Category.GRAVITY, Category.HAZARDOUS, Category.INFESTED};
+        int index = 100;
+        for (int c = 0; c < categories.length; c++) {
+            for (String name : extra[c]) {
+                all.add(new Material("minecraft:" + name, categories[c], index++));
+            }
+        }
+        return all;
+    }
+
     static ChunkPlan plan(long seed) throws ChunkPlan.EmptyPoolException {
-        return ChunkPlan.compile(seed, pool(), Preset.CLASSIC.weights(), Map.of(), Map.of(), Set.of());
+        return ChunkPlan.compile(seed, widePool(), Preset.CLASSIC.ranges(), Map.of(), Map.of(), Set.of(),
+                Adjacency.of(true, true, Adjacency.defaultRules()), 32);
     }
 
     /** A column-based hill with a cave, frames and a chest, filled bottom-up in a 384 high chunk. */
@@ -61,6 +87,8 @@ final class Fixtures {
                     }
                 }
             }
+            blocks[index(1, 42 - 64, 1)] = GRASS;
+            blocks[index(2, 43 - 64, 1)] = STAIRS;
             // A cave and one frame and chest.
             for (int y = 20; y < 24; y++) {
                 for (int x = 4; x < 8; x++) {
@@ -117,7 +145,7 @@ final class Fixtures {
     }
 
     static ChunkPass.Job job(Material material, boolean voidBedrock, int budget) {
-        return new ChunkPass.Job(material.index(), material.category(), KINDS, true, voidBedrock, true, AIR,
-                budget, new int[]{STONE, STONE, STONE, STONE}, List.of(), List.of(), -1);
+        return new ChunkPass.Job(material.index(), DIAMOND, material.category(), KINDS, true, true, voidBedrock, true,
+                AIR, budget, new int[]{STONE, STONE, STONE, STONE}, List.of(), List.of(), Vegetation.REPLACE);
     }
 }

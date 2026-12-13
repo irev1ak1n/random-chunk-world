@@ -7,26 +7,58 @@ public final class ChunkPass {
     private ChunkPass() {
     }
 
-    /**
-     * @param always  true for boxes that are kept whatever the chunk is made of
-     *                (crystal bedrock); false for boxes that only keep their solid blocks
-     *                when the chunk could not hold them up (portal rooms in void chunks)
-     */
-    public record Zone(Box box, boolean always) {
+    /** What a protected box does to the blocks inside it. */
+    public enum ZoneMode {
+        /** Everything stays, whatever the chunk is made of (crystal bedrock). */
+        ALWAYS,
+        /** Solid blocks stay only where the chunk could not hold them up (portal rooms in void chunks). */
+        ROOM,
+        /** Shaped and functional blocks stay; full blocks get a safe solid material in unsafe chunks. */
+        FUNCTIONAL,
+        /** The structure is left as vanilla generated it. */
+        VANILLA
+    }
+
+    public record Zone(Box box, ZoneMode mode) {
     }
 
     /**
+     * @param target          block the chunk is made of
+     * @param safeTarget      solid block used for structure geometry when the chunk is not plain solid
      * @param kinds           {@link BlockKind} of every block, by registry index
      * @param neighbourBlocks material of the -x, +x, -z and +z chunks, to find fluid edges
      * @param fluidBudget     how many fluid blocks may be given a flow tick; 0 for none
      */
-    public record Job(int target, Category category, byte[] kinds, boolean replaceFluids,
-                      boolean voidRemovesBedrock, boolean keepContainers, int air, int fluidBudget,
-                      int[] neighbourBlocks, List<Zone> zones, List<Pillar> pillars, int shellFallback) {
+    public record Job(int target, int safeTarget, Category category, byte[] kinds, boolean preserveWater,
+                      boolean preserveLava, boolean voidRemovesBedrock, boolean keepContainers, int air,
+                      int fluidBudget, int[] neighbourBlocks, List<Zone> zones, List<Pillar> pillars,
+                      Vegetation vegetation) {
     }
 
-    public record Result(int examined, int replaced, int kept, int fluidTicks) {
-        public static final Result NONE = new Result(0, 0, 0, 0);
+    public record Result(int examined, int replaced, int kept, int fluidTicks, int protectedBlocks) {
+        public static final Result NONE = new Result(0, 0, 0, 0, 0);
+    }
+
+    private static final int PASS = 0;
+    private static final int KEEP = 1;
+    private static final int SAFE = 2;
+
+    /** True if the chunk holds at least one block of this kind. */
+    public static boolean contains(ChunkView chunk, byte[] kinds, byte kind) {
+        for (int y = chunk.minY(); y < chunk.maxY(); y++) {
+            if ((y & 15) == 0 && chunk.isSectionEmpty(y)) {
+                y += 15;
+                continue;
+            }
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    if (kinds[chunk.get(x, y, z)] == kind) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     public static Result run(Job job, ChunkView chunk) {
@@ -36,13 +68,16 @@ public final class ChunkPass {
                 .toArray(Zone[]::new);
         Pillar[] pillars = job.pillars().stream().filter(p -> p.intersectsChunk(chunk.chunkX(), chunk.chunkZ()))
                 .toArray(Pillar[]::new);
-        boolean supportsLost = job.category().removesSupport();
-        boolean isVoid = job.category() == Category.VOID;
+        Category category = job.category();
+        boolean supportsLost = category.removesSupport();
+        boolean isVoid = category == Category.VOID;
+        boolean plain = category.isPlainSolid();
         int target = isVoid ? job.air() : job.target();
 
         int examined = 0;
         int replaced = 0;
         int kept = 0;
+        int protectedBlocks = 0;
         for (int y = chunk.minY(); y < chunk.maxY(); y++) {
             if ((y & 15) == 0 && chunk.isSectionEmpty(y)) {
                 y += 15;
@@ -56,29 +91,48 @@ public final class ChunkPass {
                         continue;
                     }
                     examined++;
+                    int worldX = baseX + x;
+                    int worldZ = baseZ + z;
+                    int block = target;
+
                     if (kind == BlockKind.BEDROCK && !(isVoid && job.voidRemovesBedrock())) {
                         continue;
                     }
                     if (kind == BlockKind.CONTAINER && job.keepContainers()) {
                         continue;
                     }
-                    if (kind == BlockKind.FLUID && !job.replaceFluids()) {
+                    if (kind == BlockKind.FLUID || kind == BlockKind.LAVA) {
+                        if (keepsFluid(job, kind, category)) {
+                            continue;
+                        }
+                    } else if (kind == BlockKind.PLANT && !supportsLost) {
+                        if (job.vegetation() == Vegetation.KEEP) {
+                            continue;
+                        }
+                        if (job.vegetation() == Vegetation.REMOVE) {
+                            block = job.air();
+                        }
+                    }
+
+                    int action = zones.length == 0 ? PASS : inZones(zones, worldX, y, worldZ, kind, supportsLost, job);
+                    if (action == KEEP) {
+                        kept++;
+                        if (kind == BlockKind.SHAPED) {
+                            protectedBlocks++;
+                        }
                         continue;
                     }
-                    int worldX = baseX + x;
-                    int worldZ = baseZ + z;
-                    int block = target;
-                    if (zoneKeeps(zones, worldX, y, worldZ, supportsLost, kind)) {
-                        kept++;
-                        continue;
+                    if (action == SAFE && !plain && block == target && !(kind == BlockKind.FLUID
+                            || kind == BlockKind.LAVA)) {
+                        block = job.safeTarget();
                     }
                     if (pillars.length > 0) {
-                        if (inCore(pillars, worldX, y, worldZ)) {
+                        if (inTower(pillars, worldX, y, worldZ)) {
                             kept++;
                             continue;
                         }
                         // An explosive shell around the crystals could chain-detonate them.
-                        if (job.category() == Category.TNT) {
+                        if (category == Category.TNT) {
                             kept++;
                             continue;
                         }
@@ -90,29 +144,58 @@ public final class ChunkPass {
                 }
             }
         }
-        int ticks = job.category().isFluid() && job.fluidBudget() > 0 ? scheduleFluids(job, chunk) : 0;
-        return new Result(examined, replaced, kept, ticks);
+        int ticks = category.isFluid() && job.fluidBudget() > 0 ? scheduleFluids(job, chunk) : 0;
+        return new Result(examined, replaced, kept, ticks, protectedBlocks);
     }
 
-    private static boolean zoneKeeps(Zone[] zones, int x, int y, int z, boolean supportsLost, byte kind) {
+    // Natural water and lava stay unless the chunk itself is a fluid or void chunk, which overrides them.
+    private static boolean keepsFluid(Job job, byte kind, Category category) {
+        if (category == Category.VOID) {
+            return false;
+        }
+        if (category == Category.WATER) {
+            return kind == BlockKind.FLUID;
+        }
+        if (category == Category.LAVA) {
+            return kind == BlockKind.LAVA;
+        }
+        return kind == BlockKind.FLUID ? job.preserveWater() : job.preserveLava();
+    }
+
+    // The strongest action of every box that contains the block.
+    private static int inZones(Zone[] zones, int x, int y, int z, byte kind, boolean supportsLost, Job job) {
+        int action = PASS;
         for (Zone zone : zones) {
             if (!zone.box().contains(x, y, z)) {
                 continue;
             }
-            if (zone.always()) {
-                return true;
-            }
-            // Portal-room lava stays; other blocks stay only if the chunk could not hold them up.
-            if (kind == BlockKind.FLUID || supportsLost) {
-                return true;
+            switch (zone.mode()) {
+                case ALWAYS, VANILLA -> {
+                    return KEEP;
+                }
+                case ROOM -> {
+                    // Portal-room lava stays; other blocks stay only if the chunk could not hold them up.
+                    if (kind == BlockKind.FLUID || kind == BlockKind.LAVA || supportsLost) {
+                        return KEEP;
+                    }
+                }
+                case FUNCTIONAL -> {
+                    if (kind == BlockKind.SHAPED || kind == BlockKind.PLANT && job.vegetation() != Vegetation.REMOVE
+                            && !supportsLost) {
+                        return KEEP;
+                    }
+                    if (kind == BlockKind.REPLACE) {
+                        action = SAFE;
+                    }
+                }
             }
         }
-        return false;
+        return action;
     }
 
-    private static boolean inCore(Pillar[] pillars, int x, int y, int z) {
+    private static boolean inTower(Pillar[] pillars, int x, int y, int z) {
         for (Pillar pillar : pillars) {
-            if (pillar.isCore(x, y, z)) {
+            if (pillar.contains(x, y, z)) {
                 return true;
             }
         }
@@ -163,6 +246,7 @@ public final class ChunkPass {
             return material != job.target();
         }
         byte kind = job.kinds()[chunk.get(x, y, z)];
-        return kind == BlockKind.AIR || kind == BlockKind.FLUID && chunk.get(x, y, z) != job.target();
+        return kind == BlockKind.AIR || (kind == BlockKind.FLUID || kind == BlockKind.LAVA)
+                && chunk.get(x, y, z) != job.target();
     }
 }

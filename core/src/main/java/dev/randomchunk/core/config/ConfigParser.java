@@ -4,9 +4,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import dev.randomchunk.core.Adjacency;
 import dev.randomchunk.core.Category;
 import dev.randomchunk.core.FluidMode;
 import dev.randomchunk.core.Preset;
+import dev.randomchunk.core.StructureMode;
+import dev.randomchunk.core.Vegetation;
+import dev.randomchunk.core.WeightRange;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -61,15 +65,86 @@ public final class ConfigParser {
             String path = "dimensions." + entry.getKey();
             Preset own = d.has("preset") ? in.preset(d, "preset", null) : null;
             dimensions.put(entry.getKey(), new ModConfig.DimensionConfig(in.bool(d, "enabled", true), own,
-                    in.categoryWeights(d, "categoryWeights", path + ".categoryWeights")));
+                    in.categoryRanges(d, "categoryWeights", path + ".categoryWeights")));
         }
 
-        Map<Category, Double> weights = in.categoryWeights(root, "categoryWeights", "categoryWeights");
+        Map<Category, WeightRange> ranges = in.categoryRanges(root, "categoryWeights", "categoryWeights");
         Map<String, Double> materials = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : in.object(root, "materialWeights").entrySet()) {
             Double value = in.number(entry.getValue(), "materialWeights." + entry.getKey());
             if (value != null) {
                 materials.put(entry.getKey(), value);
+            }
+        }
+
+        Map<String, Category> overrides = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : in.object(root, "categoryOverrides").entrySet()) {
+            String value = entry.getValue().isJsonPrimitive() ? entry.getValue().getAsString() : "";
+            Category category = Category.byKey(value).orElse(null);
+            if (category == null) {
+                errors.add("categoryOverrides." + entry.getKey() + " must name a category, not \"" + value + "\"");
+            } else {
+                overrides.put(entry.getKey(), category);
+            }
+        }
+
+        JsonObject distribution = in.object(root, "distribution");
+        int regionSize = in.integer(distribution, "regionSizeChunks", 32, 1, 4096, "distribution");
+
+        JsonObject adjacency = in.object(root, "adjacency");
+        Map<String, Integer> rules = new LinkedHashMap<>(Adjacency.defaultRules());
+        for (Map.Entry<String, JsonElement> entry : in.object(adjacency, "rules").entrySet()) {
+            if (Adjacency.parse(entry.getKey()) == null) {
+                errors.add("adjacency.rules." + entry.getKey() + " must be two category names joined by a dash");
+                continue;
+            }
+            try {
+                int distance = entry.getValue().getAsInt();
+                if (distance < 0 || distance > 8) {
+                    errors.add("adjacency.rules." + entry.getKey() + " must be between 0 and 8");
+                } else {
+                    rules.put(entry.getKey(), distance);
+                }
+            } catch (RuntimeException e) {
+                errors.add("adjacency.rules." + entry.getKey() + " must be a whole number");
+            }
+        }
+
+        JsonObject natural = in.object(root, "naturalFluids");
+        // The old switch replaced every generated fluid; it maps onto the two new ones.
+        boolean legacyReplace = in.bool(root, "replaceNaturalFluids", false);
+        if (root.has("replaceNaturalFluids")) {
+            warnings.add("replaceNaturalFluids is deprecated; use naturalFluids.preserveWater and preserveLava");
+        }
+        JsonObject structures = in.object(root, "structures");
+        StructureMode structureMode = StructureMode.FUNCTIONAL;
+        if (structures.has("mode")) {
+            String raw = in.string(structures, "mode", "functional");
+            structureMode = StructureMode.byKey(raw).orElse(null);
+            if (structureMode == null) {
+                errors.add("structures.mode must be functional, vanilla or full, not \"" + raw + "\"");
+                structureMode = StructureMode.FUNCTIONAL;
+            }
+        }
+        Map<String, StructureMode> structureOverrides = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : in.object(structures, "overrides").entrySet()) {
+            String raw = entry.getValue().isJsonPrimitive() ? entry.getValue().getAsString() : "";
+            StructureMode mode = StructureMode.byKey(raw).orElse(null);
+            if (mode == null) {
+                errors.add("structures.overrides." + entry.getKey() + " must be functional, vanilla or full");
+            } else {
+                structureOverrides.put(entry.getKey().contains(":") ? entry.getKey() : "minecraft:" + entry.getKey(),
+                        mode);
+            }
+        }
+        JsonObject terrain = in.object(root, "terrain");
+        Vegetation vegetation = Vegetation.REPLACE;
+        if (terrain.has("vegetation")) {
+            String raw = in.string(terrain, "vegetation", "replace");
+            vegetation = Vegetation.byKey(raw).orElse(null);
+            if (vegetation == null) {
+                errors.add("terrain.vegetation must be replace, keep or remove, not \"" + raw + "\"");
+                vegetation = Vegetation.REPLACE;
             }
         }
 
@@ -105,9 +180,15 @@ public final class ConfigParser {
             }
         }
 
-        ModConfig config = new ModConfig(enabled, preset, seed, other, dimensions, weights, materials,
+        ModConfig config = new ModConfig(enabled, preset, seed, other, dimensions, ranges, materials, overrides,
                 in.strings(root, "whitelist"), in.strings(root, "blacklist"),
-                in.bool(root, "replaceNaturalFluids", true),
+                regionSize,
+                in.bool(adjacency, "enabled", true),
+                in.bool(adjacency, "diagonal", true),
+                rules,
+                in.bool(adjacency, "rerollNaturalHazards", true),
+                in.bool(natural, "preserveWater", !legacyReplace),
+                in.bool(natural, "preserveLava", !legacyReplace),
                 in.bool(voids, "removeBedrock", true),
                 mode, fluidBudget, in.bool(fluids, "waterInNether", true),
                 in.integer(tnt, "maxPrimedPerDimension", 2000, 0, 1_000_000, "tnt"),
@@ -117,6 +198,9 @@ public final class ConfigParser {
                 in.bool(protect, "endTowers", true),
                 in.bool(protect, "endCentralChunks", true),
                 in.bool(protect, "keepLootContainers", true),
+                structureMode, structureOverrides,
+                in.bool(structures, "keepFunctionalBlocks", true),
+                vegetation,
                 in.integer(commands, "locateMaxRadiusChunks", 128, 1, 1024, "commands"),
                 in.bool(debug, "logging", false),
                 forced);
@@ -196,6 +280,10 @@ public final class ConfigParser {
         }
 
         Double number(JsonElement e, String path) {
+            if (e == null) {
+                errors.add(path + " is missing");
+                return null;
+            }
             try {
                 double value = e.getAsDouble();
                 if (Double.isNaN(value) || Double.isInfinite(value) || value < 0) {
@@ -220,20 +308,35 @@ public final class ConfigParser {
             });
         }
 
-        Map<Category, Double> categoryWeights(JsonObject o, String key, String path) {
-            Map<Category, Double> weights = new EnumMap<>(Category.class);
+        // A plain number is a fixed weight; an object gives the range a region draws from.
+        Map<Category, WeightRange> categoryRanges(JsonObject o, String key, String path) {
+            Map<Category, WeightRange> ranges = new EnumMap<>(Category.class);
             for (Map.Entry<String, JsonElement> entry : object(o, key).entrySet()) {
                 Category category = Category.byKey(entry.getKey()).orElse(null);
+                String where = path + "." + entry.getKey();
                 if (category == null) {
-                    errors.add(path + "." + entry.getKey() + " is not a category");
+                    errors.add(where + " is not a category");
                     continue;
                 }
-                Double value = number(entry.getValue(), path + "." + entry.getKey());
-                if (value != null) {
-                    weights.put(category, value);
+                JsonElement value = entry.getValue();
+                if (value.isJsonObject()) {
+                    Double min = number(value.getAsJsonObject().get("min"), where + ".min");
+                    Double max = number(value.getAsJsonObject().get("max"), where + ".max");
+                    if (min != null && max != null) {
+                        if (min > max) {
+                            errors.add(where + ": min must not be larger than max");
+                        } else {
+                            ranges.put(category, new WeightRange(min, max));
+                        }
+                    }
+                } else {
+                    Double fixed = number(value, where);
+                    if (fixed != null) {
+                        ranges.put(category, WeightRange.fixed(fixed));
+                    }
                 }
             }
-            return weights;
+            return ranges;
         }
     }
 }
