@@ -80,6 +80,7 @@ public final class ChunkProcessor {
             ChunkPass.Result result;
             try (McChunkView view = new McChunkView(proto, catalog, level.getGameTime())) {
                 if (material.category() == Category.TNT && config.rerollNaturalHazards()
+                        && decision.outcome() != ChunkPlan.Outcome.FORCED
                         && ChunkPass.contains(view, catalog.kinds(), BlockKind.LAVA)) {
                     // Lava next to TNT would ignite it, and whether it does cannot be known from the position.
                     runtime.stats().recordRejected(Category.TNT, true);

@@ -138,7 +138,8 @@ def run(version, port):
         sand = tnt_chunks[(22, 20)]
         pos = next(((x, y, z) for (x, y, z), n in sand.blocks()
                     if n == "minecraft:sand" and sand.block(x, y - 1, z) == "minecraft:sand"
-                    and sand.block(x, y - 2, z) == "minecraft:sand" and y > 62), None)
+                    and sand.block(x, y - 2, z) == "minecraft:sand"
+                    and sand.block(x, y + 1, z) in ("minecraft:air", "minecraft:water")), None)
         server.text("execute in minecraft:overworld run forceload add 352 320 367 335")
         before = server.text("execute if entity @e[type=minecraft:falling_block]")
         server.text(f"setblock {pos[0]} {pos[1] - 1} {pos[2]} minecraft:air")

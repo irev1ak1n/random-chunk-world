@@ -53,6 +53,12 @@ def reaction(name, mark):
     """Fluids that flowed in from a neighbour, and what they turn into on contact."""
     if name in FLUIDS or name in ("minecraft:obsidian", "minecraft:cobblestone", "minecraft:stone", "minecraft:basalt"):
         return True
+    # budding amethyst grows buds
+    if "amethyst" in name:
+        return True
+    # water washes cobweb away
+    if mark in ("minecraft:cobweb", "minecraft:powder_snow") and name == mark:
+        return True
     if mark and mark.endswith("_concrete_powder") and name == mark.replace("_powder", ""):
         return True
     # Random ticks: covered grass and mycelium turn to dirt, copper weathers.
