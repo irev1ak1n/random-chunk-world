@@ -46,6 +46,24 @@ def snapshot(server, label):
     return data
 
 
+def claims(server):
+    """Job-site and bed positions villagers have claimed, read one villager at a time with a temporary tag."""
+    server.text("tag @e[type=minecraft:villager] add rcwcheck")
+    jobs, homes = [], []
+    for _ in range(20):
+        job = server.text('data get entity @e[tag=rcwcheck,limit=1] Brain.memories."minecraft:job_site".value.pos')
+        home = server.text('data get entity @e[tag=rcwcheck,limit=1] Brain.memories."minecraft:home".value.pos')
+        found = re.findall(r"\[I; (-?\d+), (-?\d+), (-?\d+)\]", job)
+        if "No entity" in job or "Found no elements" in job and "tag" in job and not found and "entity" in job.lower() and "no entity" in job.lower():
+            break
+        jobs.append(tuple(map(int, found[0])) if found else None)
+        homes.append(tuple(map(int, re.findall(r"\[I; (-?\d+), (-?\d+), (-?\d+)\]", home)[0])) if re.findall(r"\[I; (-?\d+), (-?\d+), (-?\d+)\]", home) else None)
+        server.text("tag @e[tag=rcwcheck,limit=1] remove rcwcheck")
+        if not server.text("execute if entity @e[tag=rcwcheck]").startswith("Test passed"):
+            break
+    print(f"   claimed job sites {sorted(set(j for j in jobs if j))}; claimed beds {sorted(set(h for h in homes if h))}")
+
+
 def mature(server, crops):
     n = 0
     for (x, y, z), name in crops:
@@ -84,6 +102,7 @@ def run(version, seed, mod):
         server.text("tick sprint 6000")
         server.wait_for("Sprint completed|ticks per second", 900)
         second = snapshot(server, "after 5 more minutes with bread in every inventory")
+        claims(server)
         ripe_after = mature(server, crops)
         server.text("time set 13000")
         server.text("tick sprint 2400")

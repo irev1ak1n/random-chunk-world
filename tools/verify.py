@@ -36,9 +36,9 @@ def load(server, dim, x1, z1, x2, z2):
     server.forceload(x1, z1, x2, z2, dimension=dim)
 
 
-def read(server, dim):
+def read(server, dim, reduce=None):
     server.command("save-all flush", 180)
-    return anvil.read_world(server.dir / "world", dim)
+    return anvil.read_world(server.dir / "world", dim, reduce=reduce)
 
 
 def dry_top_tnt(chunk):

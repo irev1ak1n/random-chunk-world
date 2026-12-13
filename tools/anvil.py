@@ -126,7 +126,8 @@ class Chunk:
         return self.nbt.get("fabric:attachments", {}).get("randomchunkworld:processed")
 
 
-def read_world(world_dir, dimension="minecraft:overworld", only_full=True):
+def read_world(world_dir, dimension="minecraft:overworld", only_full=True, reduce=None):
+    """reduce(chunk) may return something smaller to keep instead of the whole chunk, for big areas."""
     namespace, path = dimension.split(":")
     region_dir = Path(world_dir) / "dimensions" / namespace / path / "region"
     # before 26.1 the three vanilla dimensions had their own folders
@@ -152,5 +153,5 @@ def read_world(world_dir, dimension="minecraft:overworld", only_full=True):
                 raise ValueError(f"unsupported chunk compression {kind}")
             chunk = Chunk(parse_nbt(raw))
             if not only_full or chunk.status == "minecraft:full":
-                chunks[(chunk.x, chunk.z)] = chunk
+                chunks[(chunk.x, chunk.z)] = reduce(chunk) if reduce else chunk
     return chunks

@@ -39,10 +39,10 @@ def main():
                 found.append((what, m[1], int(m[2]), int(m[3]), m[4]))
         for _, _, x, z, _ in found:
             load(server, "minecraft:overworld", x, z, x, z)
-        world = read(server, "minecraft:overworld")
+        world = read(server, "minecraft:overworld", reduce=lambda c: c.mark())
         wrong = 0
         for what, material, x, z, how in found:
-            mark = world[(x, z)].mark()
+            mark = world[(x, z)]
             ok = mark == material
             wrong += not ok
             if not ok:
