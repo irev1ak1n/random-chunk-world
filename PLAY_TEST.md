@@ -13,7 +13,9 @@ first lap), leave the default configuration.
 - [ ] A water chunk: you can swim, it flows over its edge; a lava chunk burns you and flows.
 - [ ] A void chunk: you can fall through it all the way (bedrock gone).
 - [ ] A TNT chunk: flint and steel ignites it and the chain reaction runs; the server survives.
-- [ ] A sand/gravel chunk: nothing falls until you dig into it, then it falls normally.
+- [ ] No sand, gravel or concrete powder chunks appear in a default world.
+- [ ] Special chunks (TNT, lava, water, void, infested) are uncommon, and no TNT chunk touches lava, infested or TNT, including diagonally. `/randomchunks inspect` explains a chunk's decision.
+- [ ] A river or ocean running through a stone or diamond chunk is still water.
 - [ ] Break and place blocks inside a randomized chunk; a second player sees the same.
 - [ ] Quit and rejoin; the world is unchanged and new chunks still follow the same layout.
 - [ ] Nether: find a water chunk (`/randomchunks locate water`); it stays water, you can swim, next to lava it forms obsidian/cobblestone.
@@ -22,3 +24,18 @@ first lap), leave the default configuration.
 - [ ] Nether fortress: the blaze spawner is there.
 - [ ] Try `preset extreme` on a new world and check it feels chaotic but playable.
 - [ ] Single player: repeat the first items in a normal single-player world.
+
+## End (not tested by a human yet)
+
+- [ ] Enter the End through a stronghold portal; the central island is solid ground.
+- [ ] All ten obsidian towers are complete, inside and out, with bedrock, cages and crystals.
+- [ ] The dragon spawns; destroy crystals, fight it, and it dies normally.
+- [ ] The exit portal appears and takes you back to the Overworld.
+- [ ] Respawn the dragon with four crystals on the portal and it comes back.
+- [ ] Throw an ender pearl through a gateway and arrive on an outer island.
+- [ ] Outer islands are randomized and walkable; an End city has its ship, chests and Elytra item frame.
+
+## Structures
+
+- [ ] Village: beds, doors, bell, workstations, farmland and crops are there; villagers sleep and work; walls are one material.
+- [ ] Ancient city, trial chamber, mineshaft, fortress (blaze spawner, nether wart), bastion: functional blocks and chests are present.

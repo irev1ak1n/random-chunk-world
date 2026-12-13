@@ -27,23 +27,31 @@ On a dedicated server nothing is needed on the client.
 
 | Kind | Behaviour |
 |---|---|
-| Ordinary block | Stone, logs, ores, wool, concrete, glass, ice, slime, obsidian, Nether and End blocks... |
+| Ordinary block | Natural, building, wood and decorative blocks, ores and metal blocks, functional blocks like crafting tables, hay and glowstone. Every region of 32x32 chunks draws its own mix. |
 | Water / lava | Real source blocks in the shape of the terrain. Flow depends on `fluids.mode`: the default `auto` lets them flow freely except with the extreme preset, which limits it. Water works in the Nether. |
 | Void | All terrain removed, bedrock too by default (`voidChunks.removeBedrock`). |
 | TNT | Ordinary TNT. A cap on lit TNT per dimension keeps chain reactions from freezing the server. |
-| Sand, gravel, concrete powder | Written without updates, so nothing falls until disturbed. |
+| Infested, magma, cobweb, powder snow | Uncommon. |
+| Sand, gravel, concrete powder, anvils | Not used: whole chunks of falling blocks collapse. Switch them on in Custom with `categoryWeights.gravity`. |
 
-Air stays air. Portal frames, portals, spawners, vaults, gateways and chests keep their blocks.
-The stronghold portal room and the blaze spawner room stay intact in chunks that could not
-hold them up. End tower cores stay obsidian under a randomized shell, crystal bedrock and
-cages stay, and the four chunks around the End's centre are never void, fluid or TNT.
+Special chunks are uncommon and kept apart: TNT never touches lava, infested or other TNT chunks,
+water and lava chunks never touch each other or a void chunk, with at least one chunk between them.
+A TNT chunk that holds natural lava becomes a safe material instead. See [CONFIGURATION.md](CONFIGURATION.md).
 
-New worlds get their spawn moved to a safe spot (solid, harmless chunks around it).
+Air stays air. Natural water and lava (oceans, rivers, lava lakes, the Nether lava ocean) stay as generated
+in ordinary chunks; only water, lava and void chunks override them. Portal frames, portals, spawners, vaults,
+gateways and chests keep their blocks. Inside naturally generated structures, planks, logs and other full
+blocks take the chunk's material while doors, beds, workstations, rails, stairs, crops and the like stay
+(`structures.mode`). The stronghold portal room and the blaze spawner room stay intact in chunks that could
+not hold them up. The End's obsidian towers, crystals and cages stay exactly as vanilla, and the four chunks
+around the End's centre are never void, fluid or TNT.
+
+New worlds get their spawn moved to dry, solid ground with plain solid chunks around it.
 
 ## Commands
 
 `/randomchunks` (operators, level 2): `help`, `status`, `inspect`, `locate <material|category> [radius]`,
-`preset <classic|balanced|extreme|custom>`, `enable`, `disable`, `reload`, `stats`.
+`preset <classic|balanced|extreme|custom>`, `enable`, `disable`, `reload`, `stats`, `catalog`.
 
 ## Build
 
@@ -58,7 +66,7 @@ if `D:\random-block-world` is present; edit it if your layout differs.
 
 ## Docs
 
-[CONFIGURATION.md](CONFIGURATION.md), [TESTING.md](TESTING.md), [PLAY_TEST.md](PLAY_TEST.md),
+[CONFIGURATION.md](CONFIGURATION.md), [docs/FREQUENCIES.md](docs/FREQUENCIES.md), [TESTING.md](TESTING.md), [PLAY_TEST.md](PLAY_TEST.md),
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## License
