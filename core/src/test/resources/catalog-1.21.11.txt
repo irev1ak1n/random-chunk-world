@@ -125,7 +125,6 @@ minecraft:exposed_copper_bulb decorative
 minecraft:exposed_copper_grate decorative
 minecraft:exposed_cut_copper decorative
 minecraft:flowering_azalea_leaves decorative
-minecraft:frosted_ice decorative
 minecraft:gilded_blackstone valuable
 minecraft:glass decorative
 minecraft:glowstone functional
