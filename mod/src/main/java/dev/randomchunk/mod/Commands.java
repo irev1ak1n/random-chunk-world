@@ -56,6 +56,12 @@ final class Commands {
         root.then(literal("disable").executes(c -> setEnabled(c, false)));
         root.then(literal("inspect")
                 .executes(Commands::inspect));
+        root.then(literal("plan")
+                .then(argument("x0", IntegerArgumentType.integer(-1000000, 1000000))
+                        .then(argument("z0", IntegerArgumentType.integer(-1000000, 1000000))
+                                .then(argument("x1", IntegerArgumentType.integer(-1000000, 1000000))
+                                        .then(argument("z1", IntegerArgumentType.integer(-1000000, 1000000))
+                                                .executes(Commands::plan))))));
         root.then(literal("locate")
                 .then(argument("what", Args.string())
                         .suggests(Args.suggestions(Commands::suggestMaterials))
@@ -299,6 +305,39 @@ final class Commands {
             rules.add("End towers stay as vanilla");
         }
         say(context, "rules: " + String.join("; ", rules));
+        return 1;
+    }
+
+    /** Writes the planned material of every chunk in a rectangle, for comparing with what generation made. */
+    private static int plan(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Optional<ServerRuntime.Plan> plan = runtime().generation().plan(context.getSource().getLevel());
+        if (plan.isEmpty() || plan.get().chunks() == null) {
+            fail(context, "This dimension is not randomized.");
+            return 0;
+        }
+        int x0 = Math.min(IntegerArgumentType.getInteger(context, "x0"), IntegerArgumentType.getInteger(context, "x1"));
+        int x1 = Math.max(IntegerArgumentType.getInteger(context, "x0"), IntegerArgumentType.getInteger(context, "x1"));
+        int z0 = Math.min(IntegerArgumentType.getInteger(context, "z0"), IntegerArgumentType.getInteger(context, "z1"));
+        int z1 = Math.max(IntegerArgumentType.getInteger(context, "z0"), IntegerArgumentType.getInteger(context, "z1"));
+        if ((long) (x1 - x0 + 1) * (z1 - z0 + 1) > 1_000_000L) {
+            fail(context, "At most one million chunks at a time.");
+            return 0;
+        }
+        List<String> lines = new ArrayList<>();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                lines.add(x + " " + z + " " + plan.get().chunks().assign(x, z).id());
+            }
+        }
+        java.nio.file.Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+                .resolve("randomchunkworld-plan.txt");
+        try {
+            java.nio.file.Files.write(file, lines);
+        } catch (IOException e) {
+            fail(context, "could not write " + file + ": " + e.getMessage());
+            return 0;
+        }
+        say(context, lines.size() + " chunks written to " + file);
         return 1;
     }
 

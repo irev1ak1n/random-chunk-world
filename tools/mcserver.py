@@ -215,6 +215,15 @@ class Server:
             output.append(re.sub(r"^\[[^\]]*\] \[[^\]]*\]:\s*", "", line))
         return output
 
+    def sprint(self, ticks, timeout=1800):
+        """Runs ticks as fast as possible and returns only when the server says the sprint is over.
+
+        `tick sprint` answers at once and keeps going in the background, so commands sent right after it
+        would otherwise see a half-run world.
+        """
+        self.send(f"tick sprint {ticks}")
+        return self.wait_for("Sprint completed|ticks per second", timeout)
+
     def text(self, command, timeout=120):
         return "\n".join(self.command(command, timeout))
 

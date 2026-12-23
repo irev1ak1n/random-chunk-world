@@ -27,19 +27,19 @@ On a dedicated server nothing is needed on the client.
 
 | Kind | Behaviour |
 |---|---|
-| Ordinary block | Natural, building, wood and decorative blocks, ores and metal blocks, functional blocks like crafting tables, hay and glowstone. Every region of 32x32 chunks draws its own mix. |
-| Water / lava | Real source blocks in the shape of the terrain. Flow depends on `fluids.mode`: the default `auto` lets them flow freely except with the extreme preset, which limits it. Water works in the Nether. |
+| Ordinary block | Natural, building, wood and decorative blocks, ores and metal blocks, functional blocks like crafting tables, hay and glowstone. Every block in the pool is exactly as likely as every other. |
+| Water / lava | Real source blocks in the shape of the terrain. Flow depends on `fluids.mode` (default: natural). Water works in the Nether. |
 | Void | All terrain removed, bedrock too by default (`voidChunks.removeBedrock`). |
 | TNT | Ordinary TNT. A cap on lit TNT per dimension keeps chain reactions from freezing the server. |
-| Infested, magma, cobweb, powder snow | Uncommon. |
-| Sand, gravel, concrete powder, anvils | Not used: whole chunks of falling blocks collapse. Switch them on in Custom with `categoryWeights.gravity`. |
+| Infested, magma, cobweb, powder snow | One block each in the pool like any other. |
+| Sand, gravel, concrete powder, anvils, ice, frosted ice | Not used: falling blocks collapse and ice melts. Other blocks that melt, decay or change by themselves are left out too, see [docs/MATERIALS.md](docs/MATERIALS.md). |
 
-Special chunks are uncommon and kept apart: TNT never touches lava, infested or other TNT chunks,
+Special chunks are as rare as any single block (about 0.3% each, one in 340) and kept apart: TNT never touches lava, infested or other TNT chunks,
 water and lava chunks never touch each other or a void chunk, with at least one chunk between them.
-Natural lava inside a TNT chunk becomes TNT too, so nothing ignites it. See [CONFIGURATION.md](CONFIGURATION.md).
+A TNT chunk that holds natural lava becomes an ordinary chunk. See [CONFIGURATION.md](CONFIGURATION.md).
 
-Air stays air. Natural water and lava (oceans, rivers, lava lakes, the Nether lava ocean) stay as generated
-in ordinary chunks; only water, lava and void chunks override them. Portal frames, portals, spawners, vaults,
+Air stays air. Natural water and lava (oceans, rivers, lakes, aquifers, lava pools, the Nether lava ocean) stay exactly
+where they generated, in every chunk including void, water and lava chunks; the solid blocks around and under them take the chunk's material. Portal frames, portals, spawners, vaults,
 gateways and chests keep their blocks. Inside naturally generated structures, planks, logs and other full
 blocks take the chunk's material while doors, beds, workstations, rails, stairs, crops and the like stay
 (`structures.mode`). The stronghold portal room and the blaze spawner room stay intact in chunks that could
@@ -51,7 +51,7 @@ New worlds get their spawn moved to dry, solid ground with plain solid chunks ar
 ## Commands
 
 `/randomchunks` (operators, level 2): `help`, `status`, `inspect`, `locate <material|category> [radius]`,
-`preset <classic|balanced|extreme|custom>`, `enable`, `disable`, `reload`, `stats`, `catalog`.
+`plan <x0> <z0> <x1> <z1>` (writes the planned materials to a file), `enable`, `disable`, `reload`, `stats`, `catalog`.
 
 ## Build
 

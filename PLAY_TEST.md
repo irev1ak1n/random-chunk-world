@@ -22,7 +22,10 @@ first lap), leave the default configuration.
 - [ ] Find a stronghold (`/locate structure minecraft:stronghold`); frames and the portal room are intact and you can enter the End.
 - [ ] End: the central island is solid; every tower is solid vanilla obsidian, inside and out; crystals sit on bedrock; you can fight the dragon, destroy crystals, and use the exit portal.
 - [ ] Nether fortress: the blaze spawner is there.
-- [ ] Try `preset extreme` on a new world and check it feels chaotic but playable.
+- [ ] Fly or walk a few hundred chunks and count: void, TNT, water and lava chunks should each be about one in 340, not one in 50.
+- [ ] No ice, frosted ice, sand, gravel, concrete powder or anvil chunk appears.
+- [ ] An ocean, river or lava pool crossing any chunk stays liquid; its floor and the terrain around it take the chunk's material. Same for the Nether lava ocean.
+- [ ] A void chunk over an ocean or lava pool keeps the liquid in place (it may then flow, as in vanilla).
 - [ ] Single player: repeat the first items in a normal single-player world.
 
 ## End (not tested by a human yet)

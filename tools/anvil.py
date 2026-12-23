@@ -75,11 +75,20 @@ def parse_nbt(data):
     return reader.payload(tag)
 
 
+# Set to true to tell flowing water and lava (level above 0) from sources; off for tools that do not care.
+SPLIT_FLOWING = False
+
+
 def _block_name(entry):
     # 26.4 writes a bare string for default states, wrapped as {"": name} inside a mixed list
     if isinstance(entry, str):
         return entry
-    return entry.get("Name") or entry.get("id") or entry[""]
+    name = entry.get("Name") or entry.get("id") or entry[""]
+    if SPLIT_FLOWING and name in ("minecraft:water", "minecraft:lava"):
+        level = (entry.get("Properties") or {}).get("level", "0")
+        if level != "0":
+            return name + "_flowing"
+    return name
 
 
 class Chunk:

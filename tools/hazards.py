@@ -1,6 +1,6 @@
 """Generates an area and checks the hazards the mod promises to avoid, then lets the world run.
 
-Usage: python tools/hazards.py <version> <dimension> <size> <seed>[,<seed>...] [preset]
+Usage: python tools/hazards.py <version> <dimension> <size> <seed>[,<seed>...]
 Checks: TNT blocks touching lava or fire (inside a chunk and across chunk borders), TNT lost while the
 world runs (self-ignition), and the adjacency rules between neighbouring chunks, from the saved marks.
 """
@@ -42,10 +42,16 @@ def tnt_total(chunks):
     return sum(composition(c).get("minecraft:tnt", 0) for c in chunks.values() if c.mark() == "minecraft:tnt")
 
 
-def run(version, dimension, size, seed, preset):
+def forced_tnt(dimension, size):
+    # TNT chunks are 0.3% of a default world, so a regular grid of them gives the scan something to look at.
+    return [f"{dimension} {x} {z} minecraft:tnt" for x in range(-size // 2, size // 2, 4)
+            for z in range(-size // 2, size // 2, 4)]
+
+
+def run(version, dimension, size, seed):
     port = 25740 if version == "1.21.11" else 25750
     server = mcserver.Server(f"hazards-{version}", version, port=port, properties={"level-seed": seed})
-    server.setup(config=json.dumps({"preset": preset, "spawnSafety": {"enabled": False}}))
+    server.setup(config=json.dumps({"spawnSafety": {"enabled": False}, "debug": {"forcedChunks": forced_tnt(dimension, size)}}))
     server.start()
     try:
         half = size // 2
@@ -56,10 +62,10 @@ def run(version, dimension, size, seed, preset):
         lava = touching(before, {"minecraft:lava"})
         fire = touching(before, {"minecraft:fire", "minecraft:soul_fire"})
         total_before = tnt_total(before)
-        print(f"[{version} {dimension} seed {seed} {preset}] {len(before)} chunks, {len(tnt_chunks)} TNT chunks "
+        print(f"[{version} {dimension} seed {seed}] {len(before)} chunks, {len(tnt_chunks)} TNT chunks "
               f"({total_before} TNT blocks); TNT chunks with TNT touching lava: {len(lava)} "
               f"({sum(lava.values())} blocks), touching fire: {len(fire)}")
-        server.command("tick sprint 3000", 60)
+        server.sprint(3000)
         server.wait_for("Sprint completed|ticks per second", 900)
         after = read(server, dimension, reduce=lambda c: (c.mark(), composition(c).get("minecraft:tnt", 0)))
         total_after = sum(n for mark, n in after.values() if mark == "minecraft:tnt")
@@ -73,9 +79,8 @@ def run(version, dimension, size, seed, preset):
 
 def main():
     version, dimension, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
-    preset = sys.argv[5] if len(sys.argv) > 5 else "classic"
     for seed in sys.argv[4].split(","):
-        run(version, dimension, size, seed, preset)
+        run(version, dimension, size, seed)
 
 
 main()

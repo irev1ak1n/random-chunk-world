@@ -1,6 +1,6 @@
 """Checks that /randomchunks locate names the material the chunk really gets.
 
-Usage: python tools/locate.py <version> <seed> [preset]
+Usage: python tools/locate.py <version> <seed>
 For several categories and starting points it runs locate, loads the chunk it names, and compares the saved mark.
 """
 import json
@@ -22,10 +22,9 @@ ORIGINS = [(0, 0), (1500, -900), (-3000, 2200), (700, 4100)]
 
 def main():
     version, seed = sys.argv[1], sys.argv[2]
-    preset = sys.argv[3] if len(sys.argv) > 3 else "classic"
     port = 25780 if version == "1.21.11" else 25790
     server = mcserver.Server(f"locate-{version}", version, port=port, properties={"level-seed": seed})
-    server.setup(config=json.dumps({"preset": preset, "spawnSafety": {"enabled": False}}))
+    server.setup(config=json.dumps({"spawnSafety": {"enabled": False}}))
     server.start()
     try:
         found = []
@@ -48,7 +47,7 @@ def main():
             if not ok:
                 print(f"   MISMATCH {what}: located {material} ({how}) at {x},{z}, saved {mark}")
         by_how = {h: sum(1 for f in found if f[4] == h) for h in ("confirmed", "predicted")}
-        print(f"[{version}] seed {seed} {preset}: {len(found)} locates ({by_how}), {wrong} named the wrong material")
+        print(f"[{version}] seed {seed}: {len(found)} locates ({by_how}), {wrong} named the wrong material")
     finally:
         server.stop()
 

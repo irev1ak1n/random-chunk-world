@@ -228,7 +228,11 @@ def run_end(version, port):
 def run_spawn_and_commands(version, port):
     ok = True
     for seed in ("1", "22", "333"):
-        config = {"preset": "extreme", "debug": {"logging": False}}
+        # Void, lava, water and TNT chunks forced around the origin make the spawn search work for its result.
+        specials = ["minecraft:air", "minecraft:lava", "minecraft:water", "minecraft:tnt"]
+        forced = [f"minecraft:overworld {x} {z} {specials[(x * 3 + z) % 4 if (x * 3 + z) % 4 >= 0 else 0]}"
+                  for x in range(-3, 4) for z in range(-3, 4)]
+        config = {"debug": {"logging": False, "forcedChunks": forced}}
         server = new_server(version, f"verify-{version}-spawn", config, port, seed=seed)
         server.start()
         try:
@@ -244,8 +248,8 @@ def run_spawn_and_commands(version, port):
             if seed == "1":
                 for command in ("randomchunks help", "randomchunks status", "randomchunks locate lava",
                                 "randomchunks locate diamond_block 20", "randomchunks locate nonsense",
-                                "randomchunks stats", "randomchunks preset balanced", "randomchunks reload",
-                                "randomchunks preset bogus", "randomchunks disable", "randomchunks enable"):
+                                "randomchunks stats", "randomchunks reload",
+                                "randomchunks disable", "randomchunks enable"):
                     print(f"  > {command}")
                     for line in server.command(command)[:4]:
                         print("     ", line[:150])
@@ -279,7 +283,7 @@ def run_progression(version, port):
             if not spots[structure]:
                 continue
             cx, cz = spots[structure][0] >> 4, spots[structure][1] >> 4
-            config = {"preset": "extreme"}
+            config = {}
             if forced_block:
                 config["debug"] = {"forcedChunks": [f"{dim} {x} {z} {forced_block}"
                                                    for x in range(cx - 5, cx + 6) for z in range(cz - 5, cz + 6)]}
@@ -365,8 +369,7 @@ def leak_steps(server, label_prefix, center, version, mode):
     out = {}
     for label, ticks in [("generated", None), ("after 600 ticks", 600), ("after 6000 ticks", 6000)]:
         if ticks:
-            server.command(f"tick sprint {ticks}", 600)
-            time.sleep(3)
+            server.sprint(ticks)
         out[label] = water_by_chunk(read(server, "minecraft:overworld"))
     return out
 

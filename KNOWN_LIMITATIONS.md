@@ -1,15 +1,16 @@
 # Known limitations
 
 - Only 1.21.11 and 26.3 are supported, and neither has been played by a human yet.
-- The weight ranges in the presets are starting points. Their frequencies were sampled offline
-  ([docs/FREQUENCIES.md](docs/FREQUENCIES.md)), not tuned by play testing.
-- The layout depends on the weight ranges, region size, adjacency rules, pool and seed. Changing any of them gives a new
-  layout for chunks generated afterwards, so old and new areas can disagree and hazardous chunks may touch at the border.
+- Every block in the pool has the same weight. The frequencies were sampled offline over 1.6 million selections per
+  version ([docs/FREQUENCIES.md](docs/FREQUENCIES.md)), not tuned by play testing.
+- The layout depends on the pool, adjacency rules, weights and seed. Changing any of them gives a new layout for
+  chunks generated afterwards, so old and new areas can disagree and hazardous chunks may touch at the border.
   Use a new world after changing them. Existing chunks are never changed.
-- Adjacency protection works on the planned materials. Natural lava inside a TNT chunk becomes TNT, but natural lava in a
-  neighbouring chunk can still touch the edge of a TNT chunk: measured on two test seeds, a few percent of TNT chunks
-  have a few blocks touching lava across a border ([docs/FREQUENCIES.md](docs/FREQUENCIES.md)).
-- A TNT chunk's natural lava is replaced by TNT, so the Nether lava ocean inside one becomes TNT too.
+- Adding a block to the pool (a Minecraft update, or a mod) or removing one changes the pool size, which changes
+  the layout for chunks not yet generated.
+- Adjacency protection works on the planned materials. A TNT chunk that contains natural lava becomes an ordinary chunk,
+  but natural lava in a neighbouring chunk can still touch the edge of a TNT chunk: a few blocks touching lava across a
+  border were seen and none ignited in testing.
 - `/randomchunks locate` gives the planned material of chunks that are not generated yet, which is the material they
   will get, and the saved material of chunks that are loaded. Changing the configuration after chunks were generated
   makes the saved material differ from the plan; locate shows the saved one for loaded chunks and says so.
