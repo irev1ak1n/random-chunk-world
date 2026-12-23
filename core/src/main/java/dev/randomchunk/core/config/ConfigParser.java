@@ -7,13 +7,10 @@ import com.google.gson.JsonParser;
 import dev.randomchunk.core.Adjacency;
 import dev.randomchunk.core.Category;
 import dev.randomchunk.core.FluidMode;
-import dev.randomchunk.core.Preset;
 import dev.randomchunk.core.StructureMode;
 import dev.randomchunk.core.Vegetation;
-import dev.randomchunk.core.WeightRange;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +42,9 @@ public final class ConfigParser {
         Reader in = new Reader(errors, warnings);
 
         boolean enabled = in.bool(root, "enabled", true);
-        Preset preset = in.preset(root, "preset", Preset.CLASSIC);
+        in.removed(root, "preset", "presets were removed: every material is equally likely");
+        in.removed(root, "categoryWeights", "category weights were removed: every material is equally likely");
+        in.removed(root, "distribution", "regions were removed: every chunk draws from the same pool");
         String seed = in.string(root, "seed", "");
         boolean other = in.bool(root, "otherDimensions", false);
 
@@ -53,7 +52,7 @@ public final class ConfigParser {
         JsonObject dims = in.object(root, "dimensions");
         if (!root.has("dimensions")) {
             for (String vanilla : new String[]{"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}) {
-                dimensions.put(vanilla, new ModConfig.DimensionConfig(true, null, Map.of()));
+                dimensions.put(vanilla, new ModConfig.DimensionConfig(true));
             }
         }
         for (Map.Entry<String, JsonElement> entry : dims.entrySet()) {
@@ -63,12 +62,11 @@ public final class ConfigParser {
             }
             JsonObject d = entry.getValue().getAsJsonObject();
             String path = "dimensions." + entry.getKey();
-            Preset own = d.has("preset") ? in.preset(d, "preset", null) : null;
-            dimensions.put(entry.getKey(), new ModConfig.DimensionConfig(in.bool(d, "enabled", true), own,
-                    in.categoryRanges(d, "categoryWeights", path + ".categoryWeights")));
+            in.removed(d, "preset", path + ".preset was removed: every material is equally likely");
+            in.removed(d, "categoryWeights", path + ".categoryWeights was removed");
+            dimensions.put(entry.getKey(), new ModConfig.DimensionConfig(in.bool(d, "enabled", true)));
         }
 
-        Map<Category, WeightRange> ranges = in.categoryRanges(root, "categoryWeights", "categoryWeights");
         Map<String, Double> materials = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : in.object(root, "materialWeights").entrySet()) {
             Double value = in.number(entry.getValue(), "materialWeights." + entry.getKey());
@@ -87,9 +85,6 @@ public final class ConfigParser {
                 overrides.put(entry.getKey(), category);
             }
         }
-
-        JsonObject distribution = in.object(root, "distribution");
-        int regionSize = in.integer(distribution, "regionSizeChunks", 32, 1, 4096, "distribution");
 
         JsonObject adjacency = in.object(root, "adjacency");
         Map<String, Integer> rules = new LinkedHashMap<>(Adjacency.defaultRules());
@@ -180,9 +175,8 @@ public final class ConfigParser {
             }
         }
 
-        ModConfig config = new ModConfig(enabled, preset, seed, other, dimensions, ranges, materials, overrides,
+        ModConfig config = new ModConfig(enabled, seed, other, dimensions, materials, overrides,
                 in.strings(root, "whitelist"), in.strings(root, "blacklist"),
-                regionSize,
                 in.bool(adjacency, "enabled", true),
                 in.bool(adjacency, "diagonal", true),
                 rules,
@@ -297,46 +291,12 @@ public final class ConfigParser {
             }
         }
 
-        Preset preset(JsonObject o, String key, Preset fallback) {
-            if (!o.has(key)) {
-                return fallback;
+        // Keys of earlier versions: accepted, but they no longer do anything.
+        void removed(JsonObject o, String key, String message) {
+            if (o.has(key) && !(o.get(key).isJsonObject() && o.get(key).getAsJsonObject().size() == 0)
+                    && !(o.get(key).isJsonPrimitive() && o.get(key).getAsString().equals("classic"))) {
+                warnings.add(message);
             }
-            String raw = o.get(key).isJsonPrimitive() ? o.get(key).getAsString() : "";
-            return Preset.byKey(raw).orElseGet(() -> {
-                errors.add(key + " must be classic, balanced, extreme or custom, not \"" + raw + "\"");
-                return fallback;
-            });
-        }
-
-        // A plain number is a fixed weight; an object gives the range a region draws from.
-        Map<Category, WeightRange> categoryRanges(JsonObject o, String key, String path) {
-            Map<Category, WeightRange> ranges = new EnumMap<>(Category.class);
-            for (Map.Entry<String, JsonElement> entry : object(o, key).entrySet()) {
-                Category category = Category.byKey(entry.getKey()).orElse(null);
-                String where = path + "." + entry.getKey();
-                if (category == null) {
-                    errors.add(where + " is not a category");
-                    continue;
-                }
-                JsonElement value = entry.getValue();
-                if (value.isJsonObject()) {
-                    Double min = number(value.getAsJsonObject().get("min"), where + ".min");
-                    Double max = number(value.getAsJsonObject().get("max"), where + ".max");
-                    if (min != null && max != null) {
-                        if (min > max) {
-                            errors.add(where + ": min must not be larger than max");
-                        } else {
-                            ranges.put(category, new WeightRange(min, max));
-                        }
-                    }
-                } else {
-                    Double fixed = number(value, where);
-                    if (fixed != null) {
-                        ranges.put(category, WeightRange.fixed(fixed));
-                    }
-                }
-            }
-            return ranges;
         }
     }
 }

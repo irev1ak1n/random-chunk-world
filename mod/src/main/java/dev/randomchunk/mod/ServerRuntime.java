@@ -85,7 +85,7 @@ public final class ServerRuntime {
                 if (!entry.dimension().equals(dimension)) {
                     continue;
                 }
-                Material material = catalog.candidates().stream()
+                Material material = catalog.forceable().stream()
                         .filter(m -> m.id().equals(entry.block())).findFirst().orElse(null);
                 if (material == null) {
                     RandomChunkWorld.LOGGER.warn("debug.forcedChunks: {} cannot fill a chunk", entry.block());
@@ -103,8 +103,8 @@ public final class ServerRuntime {
             }
             try {
                 long seed = ChunkPlan.dimensionSeed(worldSeed, config.seed(), dimension);
-                return Optional.of(new Plan(ChunkPlan.compile(seed, pool, config.rangesFor(settings),
-                        config.materialWeights(), forced, safe, config.adjacency(), config.regionSize()), null));
+                return Optional.of(new Plan(ChunkPlan.compile(seed, pool, config.materialWeights(),
+                        forced, safe, config.adjacency()), null));
             } catch (ChunkPlan.EmptyPoolException e) {
                 RandomChunkWorld.LOGGER.error("{}: {}; this dimension will not be randomized", dimension,
                         e.getMessage());

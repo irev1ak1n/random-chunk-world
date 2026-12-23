@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -19,9 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChunkPlanTest {
-    private static ChunkPlan plan(long seed, Map<Category, WeightRange> ranges, Adjacency adjacency)
-            throws Exception {
-        return ChunkPlan.compile(seed, Fixtures.widePool(), ranges, Map.of(), Map.of(), Set.of(), adjacency, 32);
+    private static ChunkPlan plan(long seed, Adjacency adjacency) throws Exception {
+        return ChunkPlan.compile(seed, Fixtures.widePool(), Map.of(), Map.of(), Set.of(), adjacency);
     }
 
     @Test
@@ -93,103 +91,79 @@ class ChunkPlanTest {
     }
 
     @Test
-    void regionsDrawDifferentWeightsFromTheirRange() throws Exception {
-        ChunkPlan plan = Fixtures.plan(5);
-        Category[] categories = plan.categories();
-        double[] low = new double[categories.length];
-        double[] high = new double[categories.length];
-        java.util.Arrays.fill(low, Double.MAX_VALUE);
-        Set<Double> distinct = new HashSet<>();
-        for (int rx = -30; rx < 30; rx++) {
-            for (int rz = -30; rz < 30; rz++) {
-                double[] weights = plan.regionWeights(rx, rz);
-                for (int i = 0; i < weights.length; i++) {
-                    low[i] = Math.min(low[i], weights[i]);
-                    high[i] = Math.max(high[i], weights[i]);
-                    WeightRange range = Preset.CLASSIC.ranges().get(categories[i]);
-                    assertTrue(weights[i] >= range.min() && weights[i] <= range.max(), categories[i].key());
-                }
-                distinct.add(weights[0]);
+    void everyMaterialIsEquallyLikely() throws Exception {
+        ChunkPlan plan = plan(21, Adjacency.none());
+        List<Material> pool = plan.materials();
+        Map<String, Integer> counts = new HashMap<>();
+        int size = 1000;
+        for (int x = 0; x < size; x++) {
+            for (int z = 0; z < size; z++) {
+                counts.merge(plan.decide(x - 500, z - 500).drawn().id(), 1, Integer::sum);
             }
         }
-        assertTrue(distinct.size() > 3000);
-        for (int i = 0; i < categories.length; i++) {
-            WeightRange range = Preset.CLASSIC.ranges().get(categories[i]);
-            if (range.max() > range.min()) {
-                // Over 3600 regions the draws should cover nearly the whole range.
-                assertTrue(low[i] < range.min() + 0.02 * (range.max() - range.min()), categories[i].key());
-                assertTrue(high[i] > range.max() - 0.02 * (range.max() - range.min()), categories[i].key());
-            }
+        double expected = size * (double) size / pool.size();
+        double chi = 0;
+        for (Material material : pool) {
+            double seen = counts.getOrDefault(material.id(), 0);
+            chi += (seen - expected) * (seen - expected) / expected;
+            assertEquals(1.0 / pool.size(), plan.probabilityOf(material), 1e-12);
+            assertTrue(Math.abs(seen - expected) < 6 * Math.sqrt(expected), material.id() + " " + seen);
         }
+        int df = pool.size() - 1;
+        assertTrue(Math.abs(chi - df) < 6 * Math.sqrt(2.0 * df), "chi-square " + chi + " for " + df);
     }
 
     @Test
-    void equalMinimumAndMaximumGiveAFixedWeight() throws Exception {
-        Map<Category, WeightRange> ranges = new EnumMap<>(Category.class);
-        ranges.put(Category.COMMON, WeightRange.fixed(30));
-        ranges.put(Category.TNT, WeightRange.fixed(10));
-        ChunkPlan plan = plan(11, ranges, Adjacency.none());
-        for (int rx = -5; rx < 5; rx++) {
-            double[] weights = plan.regionWeights(rx, rx * 3);
-            assertEquals(30, weights[0]);
-            assertEquals(10, weights[1]);
-        }
+    void specialChunksAreNotMoreLikelyThanAnyOtherMaterial() throws Exception {
+        ChunkPlan plan = plan(5, Adjacency.none());
         int tnt = 0;
-        int total = 300 * 300;
-        for (int x = 0; x < 300; x++) {
-            for (int z = 0; z < 300; z++) {
-                if (plan.assign(x, z).category() == Category.TNT) {
-                    tnt++;
-                }
+        int diamond = 0;
+        int stone = 0;
+        int total = 600 * 600;
+        for (int x = 0; x < 600; x++) {
+            for (int z = 0; z < 600; z++) {
+                String id = plan.assign(x, z).id();
+                tnt += id.equals("minecraft:tnt") ? 1 : 0;
+                diamond += id.equals("minecraft:diamond_block") ? 1 : 0;
+                stone += id.equals("minecraft:stone") ? 1 : 0;
             }
         }
-        assertEquals(0.25, tnt / (double) total, 0.01);
+        double each = 1.0 / plan.materials().size();
+        for (int seen : new int[]{tnt, diamond, stone}) {
+            assertEquals(each, seen / (double) total, 0.0015);
+        }
     }
 
     @Test
-    void zeroRangeRemovesACategory() throws Exception {
-        for (Category category : Category.values()) {
-            assertFalse(Preset.CLASSIC.ranges().get(category).max() < 0);
-        }
-        // Gravity blocks are off by default and never appear.
-        ChunkPlan plan = Fixtures.plan(1);
-        for (int x = -80; x < 80; x++) {
-            for (int z = -80; z < 80; z++) {
-                assertNotEquals(Category.GRAVITY, plan.assign(x, z).category());
+    void adjacencyNeverRaisesTheShareOfASpecialChunk() throws Exception {
+        ChunkPlan plan = plan(9, Adjacency.of(true, true, Adjacency.defaultRules()));
+        double each = 1.0 / plan.materials().size();
+        Map<String, Integer> counts = new HashMap<>();
+        int total = 800 * 800;
+        for (int x = 0; x < 800; x++) {
+            for (int z = 0; z < 800; z++) {
+                counts.merge(plan.assign(x, z).id(), 1, Integer::sum);
             }
         }
-        Map<Category, WeightRange> enabled = new EnumMap<>(Preset.CLASSIC.ranges());
-        enabled.put(Category.GRAVITY, new WeightRange(20, 20));
-        ChunkPlan custom = plan(1, enabled, Adjacency.none());
-        boolean seen = false;
-        for (int x = -50; x < 50 && !seen; x++) {
-            for (int z = -50; z < 50; z++) {
-                seen |= custom.assign(x, z).category() == Category.GRAVITY;
-            }
+        for (String id : new String[]{"minecraft:tnt", "minecraft:water", "minecraft:lava", "minecraft:air"}) {
+            assertTrue(counts.getOrDefault(id, 0) / (double) total <= each + 0.0004, id);
         }
-        assertTrue(seen, "an administrator can switch gravity materials back on");
     }
 
     @Test
-    void ordinaryMaterialsStayMoreCommonThanDangerousOnes() throws Exception {
-        ChunkPlan plan = Fixtures.plan(21);
-        Map<Category, Integer> counts = new EnumMap<>(Category.class);
-        int total = 400 * 400;
-        for (int x = -200; x < 200; x++) {
-            for (int z = -200; z < 200; z++) {
-                counts.merge(plan.assign(x, z).category(), 1, Integer::sum);
+    void configuredWeightsChangeOnlyTheListedMaterials() throws Exception {
+        ChunkPlan doubled = ChunkPlan.compile(3, Fixtures.widePool(), Map.of("minecraft:stone", 2.0), Map.of(),
+                Set.of(), Adjacency.none());
+        ChunkPlan off = ChunkPlan.compile(3, Fixtures.widePool(), Map.of("minecraft:tnt", 0.0), Map.of(), Set.of(),
+                Adjacency.none());
+        double total = doubled.materials().size() + 1;
+        Material stone = doubled.materials().stream().filter(m -> m.id().equals("minecraft:stone")).findFirst()
+                .orElseThrow();
+        assertEquals(2 / total, doubled.probabilityOf(stone), 1e-12);
+        for (int x = 0; x < 120; x++) {
+            for (int z = 0; z < 120; z++) {
+                assertNotEquals("minecraft:tnt", off.assign(x, z).id());
             }
-        }
-        int ordinary = 0;
-        for (Category category : Category.values()) {
-            if (category.isPlainSolid()) {
-                ordinary += counts.getOrDefault(category, 0);
-            }
-        }
-        assertTrue(ordinary > total * 0.75, "ordinary share " + ordinary / (double) total);
-        for (Category special : new Category[]{Category.TNT, Category.WATER, Category.LAVA, Category.VOID}) {
-            double share = counts.getOrDefault(special, 0) / (double) total;
-            assertTrue(share > 0.005 && share < 0.06, special.key() + " " + share);
         }
     }
 
@@ -294,8 +268,7 @@ class ChunkPlanTest {
 
     @Test
     void adjacencyCanBeSwitchedOffOrMadeStricter() throws Exception {
-        Map<Category, WeightRange> ranges = Preset.EXTREME.ranges();
-        ChunkPlan off = plan(4, ranges, Adjacency.none());
+        ChunkPlan off = plan(4, Adjacency.none());
         boolean touching = false;
         for (int x = -60; x < 60 && !touching; x++) {
             for (int z = -60; z < 60; z++) {
@@ -303,11 +276,11 @@ class ChunkPlanTest {
                         && off.assign(x + 1, z).category() == Category.LAVA;
             }
         }
-        assertTrue(touching, "without protection the extreme preset puts TNT beside lava");
+        assertTrue(touching, "without protection TNT can sit beside lava");
 
         Map<String, Integer> wide = new HashMap<>(Adjacency.defaultRules());
         wide.put("tnt-lava", 4);
-        ChunkPlan strict = plan(4, ranges, Adjacency.of(true, true, wide));
+        ChunkPlan strict = plan(4, Adjacency.of(true, true, wide));
         for (int x = -80; x < 80; x++) {
             for (int z = -80; z < 80; z++) {
                 if (strict.assign(x, z).category() != Category.TNT) {
@@ -324,33 +297,24 @@ class ChunkPlanTest {
 
     @Test
     void forcedAndSafeChunks() throws Exception {
-        Material tnt = Fixtures.pool().get(8);
+        Material tnt = Fixtures.pool().get(7);
         Map<Long, Material> forced = Map.of(ChunkPlan.key(3, -4), tnt);
-        Map<Category, WeightRange> ranges = Map.of(Category.TNT, WeightRange.fixed(1),
-                Category.COMMON, WeightRange.fixed(1));
-        ChunkPlan plan = ChunkPlan.compile(5, Fixtures.pool(), ranges, Map.of(), forced,
-                Set.of(ChunkPlan.key(0, 0), ChunkPlan.key(1, 1)), Adjacency.none(), 32);
+        ChunkPlan plan = ChunkPlan.compile(5, Fixtures.pool(), Map.of(), forced,
+                Set.of(ChunkPlan.key(0, 0), ChunkPlan.key(1, 1)), Adjacency.none());
         assertEquals("minecraft:tnt", plan.assign(3, -4).id());
         for (int i = 0; i < 100; i++) {
-            ChunkPlan safe = ChunkPlan.compile(i, Fixtures.pool(), ranges, Map.of(), Map.of(),
-                    Set.of(ChunkPlan.key(0, 0)), Adjacency.none(), 32);
+            ChunkPlan safe = ChunkPlan.compile(i, Fixtures.pool(), Map.of(), Map.of(),
+                    Set.of(ChunkPlan.key(0, 0)), Adjacency.none());
             assertTrue(safe.assign(0, 0).category().isPlainSolid());
         }
     }
 
     @Test
     void emptyPoolIsRejected() {
+        assertThrows(ChunkPlan.EmptyPoolException.class, () -> ChunkPlan.compile(1, List.of(), Map.of(), Map.of(),
+                Set.of(), Adjacency.none()));
         assertThrows(ChunkPlan.EmptyPoolException.class, () -> ChunkPlan.compile(1, Fixtures.pool(),
-                Map.of(Category.COMMON, WeightRange.ZERO), Map.of(), Map.of(), Set.of(), Adjacency.none(), 32));
-        assertThrows(ChunkPlan.EmptyPoolException.class, () -> ChunkPlan.compile(1, List.of(),
-                Preset.CLASSIC.ranges(), Map.of(), Map.of(), Set.of(), Adjacency.none(), 32));
-    }
-
-    @Test
-    void invalidRangesAndRegionSizesAreRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new WeightRange(5, 1));
-        assertThrows(IllegalArgumentException.class, () -> new WeightRange(-1, 1));
-        assertThrows(IllegalArgumentException.class, () -> ChunkPlan.compile(1, Fixtures.pool(),
-                Preset.CLASSIC.ranges(), Map.of(), Map.of(), Set.of(), Adjacency.none(), 0));
+                Fixtures.pool().stream().collect(java.util.stream.Collectors.toMap(Material::id, m -> 0.0)),
+                Map.of(), Set.of(), Adjacency.none()));
     }
 }

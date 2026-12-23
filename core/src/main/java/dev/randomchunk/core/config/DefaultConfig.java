@@ -5,7 +5,6 @@ public final class DefaultConfig {
     public static final String TEXT = """
             {
               "enabled": true,
-              "preset": "classic",
               "seed": "",
               "dimensions": {
                 "minecraft:overworld": { "enabled": true },
@@ -13,12 +12,10 @@ public final class DefaultConfig {
                 "minecraft:the_end": { "enabled": true }
               },
               "otherDimensions": false,
-              "categoryWeights": {},
               "materialWeights": {},
               "categoryOverrides": {},
               "whitelist": [],
               "blacklist": [],
-              "distribution": { "regionSizeChunks": 32 },
               "adjacency": { "enabled": true, "diagonal": true, "rerollNaturalHazards": true, "rules": {} },
               "naturalFluids": { "preserveWater": true, "preserveLava": true },
               "structures": { "mode": "functional", "keepFunctionalBlocks": true, "overrides": {} },

@@ -113,21 +113,24 @@ class ChunkPassTest {
     }
 
     @Test
-    void fluidAndVoidChunksOverrideTheOtherFluid() {
+    void specialChunksKeepNaturalWaterAndLava() {
         Fixtures.Grid water = new Fixtures.Grid(0, 0);
         water.set(4, 20 - 64, 3, Fixtures.LAVA);
         ChunkPass.run(Fixtures.job(material("minecraft:water"), true, 0), water);
-        assertEquals(Fixtures.WATER, water.get(4, 20 - 64, 3));
+        assertEquals(Fixtures.LAVA, water.get(4, 20 - 64, 3));
 
         Fixtures.Grid lava = new Fixtures.Grid(0, 0);
         lava.set(3, 20 - 64, 3, Fixtures.WATER);
         ChunkPass.run(Fixtures.job(material("minecraft:lava"), true, 0), lava);
-        assertEquals(Fixtures.LAVA, lava.get(3, 20 - 64, 3));
+        assertEquals(Fixtures.WATER, lava.get(3, 20 - 64, 3));
 
         Fixtures.Grid hole = new Fixtures.Grid(0, 0);
         hole.set(3, 20 - 64, 3, Fixtures.WATER);
+        hole.set(4, 20 - 64, 3, Fixtures.LAVA);
         ChunkPass.run(Fixtures.job(material("minecraft:air"), true, 0), hole);
-        assertEquals(Fixtures.AIR, hole.get(3, 20 - 64, 3));
+        assertEquals(Fixtures.WATER, hole.get(3, 20 - 64, 3));
+        assertEquals(Fixtures.LAVA, hole.get(4, 20 - 64, 3));
+        assertEquals(Fixtures.AIR, hole.get(8, 10 - 64, 8));
     }
 
     @Test

@@ -12,7 +12,6 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.randomchunk.core.Category;
 import dev.randomchunk.core.ChunkPlan;
 import dev.randomchunk.core.Material;
-import dev.randomchunk.core.Preset;
 import dev.randomchunk.core.Stats;
 import dev.randomchunk.core.config.ConfigStore;
 import dev.randomchunk.core.config.ModConfig;
@@ -36,6 +35,8 @@ import static net.minecraft.commands.Commands.literal;
 
 // Only vanilla argument types, so unmodded clients understand the command tree.
 final class Commands {
+    private static final int LOCATE_GENERATE_LIMIT = 6;
+
     private static final SimpleCommandExceptionType NOT_RUNNING =
             new SimpleCommandExceptionType(Component.literal("Random Chunk World is not running"));
 
@@ -53,12 +54,6 @@ final class Commands {
         root.then(literal("catalog").executes(Commands::catalog));
         root.then(literal("enable").executes(c -> setEnabled(c, true)));
         root.then(literal("disable").executes(c -> setEnabled(c, false)));
-        root.then(literal("preset")
-                .executes(Commands::status)
-                .then(argument("name", Args.word())
-                        .suggests(Args.suggestions(b -> suggest(
-                                Arrays.stream(Preset.values()).map(Preset::key), b)))
-                        .executes(Commands::setPreset)));
         root.then(literal("inspect")
                 .executes(Commands::inspect));
         root.then(literal("locate")
@@ -124,8 +119,7 @@ final class Commands {
         ServerRuntime.Generation generation = runtime().generation();
         ConfigStore.Loaded loaded = generation.loaded();
         ModConfig config = loaded.config();
-        say(context, "Random Chunk World: " + (loaded.active() ? "enabled" : "disabled") + ", preset "
-                + config.preset().key() + ", seed '" + config.seed() + "', configuration "
+        say(context, "Random Chunk World: " + (loaded.active() ? "enabled" : "disabled") + ", seed '" + config.seed() + "', configuration "
                 + loaded.source().name().toLowerCase(Locale.ROOT).replace('_', '-'));
         loaded.errors().forEach(error -> fail(context, "config error: " + error));
         for (ServerLevel level : context.getSource().getServer().getAllLevels()) {
@@ -136,17 +130,10 @@ final class Commands {
             } else if (plan.get().chunks() == null) {
                 fail(context, name + ": not randomized, " + plan.get().problem());
             } else {
-                StringBuilder odds = new StringBuilder();
-                for (Category category : Category.values()) {
-                    double chance = plan.get().chunks().probabilityOf(category);
-                    if (chance > 0) {
-                        odds.append(category.key()).append(' ').append(String.format(Locale.ROOT, "%.1f%%", chance * 100))
-                                .append(", ");
-                    }
-                }
-                say(context, name + ": " + plan.get().chunks().materials().size() + " materials, regions of "
-                        + plan.get().chunks().regionSize() + "x" + plan.get().chunks().regionSize()
-                        + " chunks; average odds " + (odds.length() > 2 ? odds.substring(0, odds.length() - 2) : "none"));
+                ChunkPlan chunks = plan.get().chunks();
+                say(context, name + ": " + chunks.materials().size() + " materials, each drawn with weight "
+                        + "1 unless configured; a plain draw gives any one of them "
+                        + String.format(Locale.ROOT, "%.3f%%", 100.0 / chunks.materials().size()));
             }
         }
         return 1;
@@ -181,7 +168,7 @@ final class Commands {
         }
         say(context, "hazardous candidates replaced by a safe material: " + s.movedByAdjacency()
                 + " by adjacency rules" + (moved.length() > 0 ? " (drawn as " + moved.toString().trim() + ")" : "")
-                + "; natural lava turned into TNT in " + s.movedByNaturalLava() + " TNT chunks");
+                + "; " + s.movedByNaturalLava() + " TNT chunks with natural lava became ordinary ones");
         say(context, s.protectedBlocks() + " functional structure blocks kept");
         return 1;
     }
@@ -194,8 +181,26 @@ final class Commands {
         for (Material material : catalog.candidates()) {
             lines.add(material.id() + " " + material.category().key());
         }
+        java.util.Set<String> eligible = new java.util.HashSet<>(lines.stream().map(l -> l.split(" ")[0]).toList());
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString();
+            String reason = BlockCatalog.exclusionReason(block);
+            if (!eligible.contains(id) && reason != null) {
+                lines.add(id + " excluded " + reason);
+            } else if (!eligible.contains(id)) {
+                lines.add(id + " special");
+            }
+        }
         java.util.Collections.sort(lines);
+        List<String> ticking = new ArrayList<>();
+        for (Material material : catalog.candidates()) {
+            if (catalog.state(material.index()).isRandomlyTicking()) {
+                ticking.add(material.id());
+            }
+        }
+        java.util.Collections.sort(ticking);
         try {
+            java.nio.file.Files.write(file.resolveSibling("randomchunkworld-ticking.txt"), ticking);
             java.nio.file.Files.write(file, lines);
         } catch (IOException e) {
             fail(context, "could not write " + file + ": " + e.getMessage());
@@ -209,16 +214,6 @@ final class Commands {
             throws CommandSyntaxException {
         return edit(context, json -> json.addProperty("enabled", enabled),
                 "Random Chunk World " + (enabled ? "enabled" : "disabled") + ".");
-    }
-
-    private static int setPreset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        String name = StringArgumentType.getString(context, "name");
-        Preset preset = Preset.byKey(name).orElse(null);
-        if (preset == null) {
-            fail(context, "Unknown preset '" + name + "'. Use classic, balanced, extreme or custom.");
-            return 0;
-        }
-        return edit(context, json -> json.addProperty("preset", preset.key()), "Preset set to " + preset.key() + ".");
     }
 
     private static int edit(CommandContext<CommandSourceStack> context,
@@ -254,8 +249,7 @@ final class Commands {
         say(context, dimension + " chunk " + chunkX + ", " + chunkZ + " (blocks " + (chunkX << 4) + ".."
                 + ((chunkX << 4) + 15) + ", " + (chunkZ << 4) + ".." + ((chunkZ << 4) + 15) + ")");
         say(context, "assigned: " + material.id() + ", category " + material.category().key());
-        say(context, String.format(Locale.ROOT, "region %d, %d (%d chunks wide): %s weight %.1f of %.1f, %.1f%% here",
-                decision.regionX(), decision.regionZ(), plan.get().chunks().regionSize(), material.category().key(),
+        say(context, String.format(Locale.ROOT, "pool: weight %.1f of %.1f, a draw gives this material %.3f%%",
                 decision.weight(), decision.total(), decision.total() <= 0 ? 0 : decision.weight() * 100 / decision.total()));
         switch (decision.outcome()) {
             case MOVED_BY_ADJACENCY -> say(context, "adjacency: drew " + decision.drawn().id() + " but "
@@ -278,7 +272,7 @@ final class Commands {
         ModConfig config = generation.config();
         List<String> rules = new ArrayList<>();
         if (config.rerollNaturalHazards() && material.category() == Category.TNT) {
-            rules.add("natural lava in this chunk becomes TNT, so no lava touches the charges");
+            rules.add("natural lava in this chunk would have moved it to a safe material");
         }
         rules.add("natural water " + (config.preserveNaturalWater() ? "stays" : "is replaced")
                 + ", natural lava " + (config.preserveNaturalLava() ? "stays" : "is replaced"));
@@ -334,6 +328,8 @@ final class Commands {
         for (Material m : chunks.materials()) {
             categories.put(m.id(), m.category());
         }
+        int generated = 0;
+        int unconfirmed = 0;
         // Rings outward: the first hit is the nearest by Chebyshev distance.
         for (int r = 0; r <= radius; r++) {
             List<int[]> hits = new ArrayList<>();
@@ -356,6 +352,16 @@ final class Commands {
                 String finalId = planned;
                 String how = "predicted";
                 net.minecraft.world.level.chunk.ChunkAccess known = level.getChunkSource().getChunkNow(cx, cz);
+                if (known == null && chunks.assign(cx, cz).category() == Category.TNT
+                        && generation.config().rerollNaturalHazards()) {
+                    // Only TNT can change while generating: natural lava in the chunk turns it into a safe material.
+                    if (generated < LOCATE_GENERATE_LIMIT) {
+                        generated++;
+                        known = level.getChunk(cx, cz);
+                    } else {
+                        unconfirmed++;
+                    }
+                }
                 if (known != null) {
                     String mark = ChunkMarks.get(known);
                     if (mark == null) {
@@ -373,8 +379,15 @@ final class Commands {
                 say(context, finalId + " at chunk " + cx + ", " + cz + " (block " + (cx * 16 + 8) + ", "
                         + (cz * 16 + 8) + "), " + (int) Math.sqrt(distance) + " chunks away, " + how
                         + (how.equals("predicted") ? " (not generated yet)" : " (generated)"));
+                if (generated > 0) {
+                    say(context, generated + " chunk(s) were generated to confirm the result");
+                }
                 return 1;
             }
+        }
+        if (generated > 0 || unconfirmed > 0) {
+            say(context, generated + " TNT chunk(s) were generated to confirm them; " + unconfirmed
+                    + " more candidates were not checked");
         }
         fail(context, "No match within " + radius + " chunks.");
         return 0;

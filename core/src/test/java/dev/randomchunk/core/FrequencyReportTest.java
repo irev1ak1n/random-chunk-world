@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -16,19 +15,17 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Samples the real material catalogs of both Minecraft versions: no chunk is generated, only the plan is asked.
- * The numbers go to build/frequency-report-VERSION.md and are checked against loose limits.
+ * Samples the real material pools of both Minecraft versions through the same ChunkPlan that production uses:
+ * no chunk is generated, only the plan is asked. Writes build/frequencies-VERSION.tsv and a summary.
  */
 class FrequencyReportTest {
-    private static final long[] SEEDS = {1L, 42L, 8675309L, -77L, 123456789012345L, 7L, 99L, -9_000_000_000L};
-    private static final int WINDOW = 64;
-    private static final Category[] SPECIAL = {Category.TNT, Category.WATER, Category.LAVA, Category.VOID,
-            Category.INFESTED, Category.HAZARDOUS};
+    private static final long[] SEEDS = {1L, 42L, 8675309L, -77L, 123456789012345L, 7L, 99L, -9_000_000_000L,
+            424242L, 25630L};
+    private static final int WINDOW = 200;
 
     private static List<Material> catalog(String version) throws IOException {
         try (InputStream in = FrequencyReportTest.class.getResourceAsStream("/catalog-" + version + ".txt")) {
@@ -47,50 +44,28 @@ class FrequencyReportTest {
         }
     }
 
-    private record Sample(long total, long[] drawn, long[] result, long[] moved, double[] regionMin,
-                          double[] regionMax, Map<String, Long> special, long adjacencyViolations) {
+    private record Sample(long total, Map<String, Long> drawn, Map<String, Long> result, long moved,
+                          long violations) {
     }
 
-    private static Sample sample(List<Material> pool, Preset preset) throws Exception {
-        int size = Category.values().length;
-        long[] drawn = new long[size];
-        long[] result = new long[size];
-        long[] moved = new long[size];
-        double[] regionMin = new double[size];
-        double[] regionMax = new double[size];
-        java.util.Arrays.fill(regionMin, 1);
-        Map<String, Long> special = new HashMap<>();
+    private static Sample sample(List<Material> pool) throws Exception {
+        Map<String, Long> drawn = new HashMap<>();
+        Map<String, Long> result = new HashMap<>();
         long total = 0;
+        long moved = 0;
         long violations = 0;
         for (long seed : SEEDS) {
-            ChunkPlan plan = ChunkPlan.compile(seed, pool, preset.ranges(), Map.of(), Map.of(), Set.of(),
-                    Adjacency.of(true, true, Adjacency.defaultRules()), 32);
+            ChunkPlan plan = ChunkPlan.compile(seed, pool, Map.of(), Map.of(), Set.of(),
+                    Adjacency.of(true, true, Adjacency.defaultRules()));
             Category[][] grid = new Category[2 * WINDOW][2 * WINDOW];
-            long[][] perRegion = new long[(2 * WINDOW / 32) * (2 * WINDOW / 32)][size];
             for (int x = -WINDOW; x < WINDOW; x++) {
                 for (int z = -WINDOW; z < WINDOW; z++) {
                     ChunkPlan.Decision d = plan.decide(x, z);
-                    drawn[d.drawn().category().ordinal()]++;
-                    result[d.result().category().ordinal()]++;
-                    if (d.outcome() == ChunkPlan.Outcome.MOVED_BY_ADJACENCY) {
-                        moved[d.drawn().category().ordinal()]++;
-                    }
-                    for (Category c : SPECIAL) {
-                        if (d.result().category() == c) {
-                            special.merge(d.result().id(), 1L, Long::sum);
-                        }
-                    }
+                    drawn.merge(d.drawn().id(), 1L, Long::sum);
+                    result.merge(d.result().id(), 1L, Long::sum);
+                    moved += d.outcome() == ChunkPlan.Outcome.MOVED_BY_ADJACENCY ? 1 : 0;
                     grid[x + WINDOW][z + WINDOW] = d.result().category();
-                    int region = ((x + WINDOW) / 32) * (2 * WINDOW / 32) + (z + WINDOW) / 32;
-                    perRegion[region][d.result().category().ordinal()]++;
                     total++;
-                }
-            }
-            for (long[] counts : perRegion) {
-                for (int c = 0; c < size; c++) {
-                    double share = counts[c] / 1024.0;
-                    regionMin[c] = Math.min(regionMin[c], share);
-                    regionMax[c] = Math.max(regionMax[c], share);
                 }
             }
             Adjacency rules = plan.adjacency();
@@ -109,54 +84,11 @@ class FrequencyReportTest {
                 }
             }
         }
-        return new Sample(total, drawn, result, moved, regionMin, regionMax, special, violations);
+        return new Sample(total, drawn, result, moved, violations);
     }
 
     private static String pct(double value) {
-        return String.format(Locale.ROOT, "%.2f%%", value * 100);
-    }
-
-    private static String report(String version, List<Material> pool) throws Exception {
-        StringBuilder out = new StringBuilder();
-        out.append("# Material frequencies, Minecraft ").append(version).append("\n\n");
-        Map<Category, Long> sizes = new EnumMap<>(Category.class);
-        pool.forEach(m -> sizes.merge(m.category(), 1L, Long::sum));
-        out.append("Pool: ").append(pool.size()).append(" materials. Per category: ");
-        sizes.forEach((c, n) -> out.append(c.key()).append(' ').append(n).append(", "));
-        out.append("\n");
-        for (Preset preset : new Preset[]{Preset.CLASSIC, Preset.BALANCED, Preset.EXTREME}) {
-            Sample s = sample(pool, preset);
-            out.append("\n## ").append(preset.key()).append(" (").append(s.total()).append(" chunk positions, ")
-                    .append(SEEDS.length).append(" seeds)\n\n");
-            out.append("| category | range | drawn | final | region min | region max |\n|---|---|---|---|---|---|\n");
-            for (Category c : Category.values()) {
-                WeightRange r = preset.ranges().get(c);
-                out.append("| ").append(c.key()).append(" | ").append((int) r.min()).append("-").append((int) r.max())
-                        .append(" | ").append(pct(s.drawn()[c.ordinal()] / (double) s.total()))
-                        .append(" | ").append(pct(s.result()[c.ordinal()] / (double) s.total()))
-                        .append(" | ").append(pct(s.regionMin()[c.ordinal()]))
-                        .append(" | ").append(pct(s.regionMax()[c.ordinal()])).append(" |\n");
-            }
-            long movedTotal = 0;
-            for (long m : s.moved()) {
-                movedTotal += m;
-            }
-            out.append("\nHazardous candidates moved to a safe material by adjacency: ").append(movedTotal)
-                    .append(" (").append(pct(movedTotal / (double) s.total())).append(" of all chunks). By drawn category: ");
-            for (Category c : SPECIAL) {
-                if (s.drawn()[c.ordinal()] > 0) {
-                    out.append(c.key()).append(' ').append(s.moved()[c.ordinal()]).append(" of ")
-                            .append(s.drawn()[c.ordinal()]).append(" (")
-                            .append(pct(s.moved()[c.ordinal()] / (double) s.drawn()[c.ordinal()])).append("), ");
-                }
-            }
-            out.append("\n\nRemaining incompatible pairs after the rules: ").append(s.adjacencyViolations()).append("\n");
-            out.append("\nIndividual special materials, final share of all chunks:\n\n");
-            s.special().entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                    .forEach(e -> out.append("- ").append(e.getKey()).append(": ")
-                            .append(pct(e.getValue() / (double) s.total())).append("\n"));
-        }
-        return out.toString();
+        return String.format(Locale.ROOT, "%.4f%%", value * 100);
     }
 
     @Test
@@ -168,28 +100,53 @@ class FrequencyReportTest {
                 continue;
             }
             any = true;
-            String text = report(version, pool);
-            Path file = Path.of("build", "frequency-report-" + version + ".md");
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, text);
+            Sample s = sample(pool);
+            assertTrue(s.total() >= 1_000_000, "sample size " + s.total());
+            assertEquals(0, s.violations());
 
-            for (Preset preset : new Preset[]{Preset.CLASSIC, Preset.BALANCED}) {
-                Sample s = sample(pool, preset);
-                assertTrue(s.total() >= 100_000, "sample size " + s.total());
-                assertEquals(0, s.adjacencyViolations());
-                double ordinary = 0;
-                for (Category c : Category.values()) {
-                    if (c.isPlainSolid()) {
-                        ordinary += s.result()[c.ordinal()] / (double) s.total();
-                    }
-                }
-                assertTrue(ordinary > 0.78, preset.key() + " ordinary share " + ordinary);
-                assertEquals(0, s.result()[Category.GRAVITY.ordinal()], "gravity chunks are excluded by default");
-                for (Category c : new Category[]{Category.TNT, Category.WATER, Category.LAVA, Category.VOID}) {
-                    assertTrue(s.result()[c.ordinal()] / (double) s.total() < 0.06, c.key());
-                }
+            int n = pool.size();
+            double expected = s.total() / (double) n;
+            double chi = 0;
+            double worst = 0;
+            StringBuilder tsv = new StringBuilder("material\tcategory\texpected\tdrawn\tz_drawn\tfinal\n");
+            for (Material m : pool.stream().sorted(java.util.Comparator.comparing(Material::id)).toList()) {
+                long drawn = s.drawn().getOrDefault(m.id(), 0L);
+                long result = s.result().getOrDefault(m.id(), 0L);
+                double z = (drawn - expected) / Math.sqrt(expected * (1 - 1.0 / n));
+                chi += (drawn - expected) * (drawn - expected) / expected;
+                worst = Math.max(worst, Math.abs(z));
+                tsv.append(m.id()).append('\t').append(m.category().key()).append('\t')
+                        .append(String.format(Locale.ROOT, "%.1f", expected)).append('\t').append(drawn).append('\t')
+                        .append(String.format(Locale.ROOT, "%.2f", z)).append('\t').append(result).append('\n');
             }
-            assertFalse(text.isEmpty());
+            int df = n - 1;
+            StringBuilder summary = new StringBuilder();
+            summary.append("version ").append(version).append(": ").append(n).append(" materials, ")
+                    .append(s.total()).append(" chunk selections over ").append(SEEDS.length).append(" seeds\n")
+                    .append("expected per material ").append(pct(1.0 / n)).append("\n")
+                    .append(String.format(Locale.ROOT, "chi-square %.1f for %d degrees of freedom (z %.2f)%n", chi, df,
+                            (chi - df) / Math.sqrt(2.0 * df)))
+                    .append(String.format(Locale.ROOT, "largest single-material deviation %.2f standard deviations%n",
+                            worst))
+                    .append("moved by adjacency ").append(s.moved()).append(" (").append(pct(s.moved() / (double) s.total()))
+                    .append(")\n");
+            for (String id : new String[]{"minecraft:tnt", "minecraft:water", "minecraft:lava", "minecraft:air",
+                    "minecraft:diamond_block", "minecraft:ancient_debris", "minecraft:stone", "minecraft:oak_planks"}) {
+                summary.append(String.format(Locale.ROOT, "%-28s drawn %s final %s%n", id,
+                        pct(s.drawn().getOrDefault(id, 0L) / (double) s.total()),
+                        pct(s.result().getOrDefault(id, 0L) / (double) s.total())));
+            }
+            Path dir = Path.of("build");
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("frequencies-" + version + ".tsv"), tsv.toString());
+            Files.writeString(dir.resolve("frequency-summary-" + version + ".txt"), summary.toString());
+
+            assertTrue(Math.abs(chi - df) < 6 * Math.sqrt(2.0 * df), "chi-square " + chi + " for " + df);
+            assertTrue(worst < 5.5, "worst deviation " + worst);
+            for (String id : new String[]{"minecraft:tnt", "minecraft:water", "minecraft:lava", "minecraft:air"}) {
+                assertTrue(s.result().getOrDefault(id, 0L) / (double) s.total() <= 1.05 / n,
+                        id + " must not be more common than any other material");
+            }
         }
         assumeTrue(any, "no catalog resources; run tools/catalog.py first");
     }

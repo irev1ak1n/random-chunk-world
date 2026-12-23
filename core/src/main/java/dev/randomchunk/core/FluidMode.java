@@ -3,7 +3,7 @@ package dev.randomchunk.core;
 import java.util.Optional;
 
 public enum FluidMode {
-    /** Controlled for the extreme preset, natural for the others. */
+    /** Natural, unless a mode is chosen. */
     AUTO("auto"),
     /** Every exposed generated fluid block is allowed to start flowing. */
     NATURAL("natural"),

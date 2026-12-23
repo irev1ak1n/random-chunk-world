@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -78,6 +79,7 @@ public final class BlockCatalog {
     private static final Set<String> HAZARDOUS = Set.of("magma_block", "powder_snow", "cobweb");
 
     private final List<Material> candidates;
+    private final List<Material> gravity;
     private final String[] ids;
     private final byte[] kinds;
     private final BlockState[] states;
@@ -86,9 +88,10 @@ public final class BlockCatalog {
     private final int lava;
     private final java.util.Map<String, Integer> byId;
 
-    private BlockCatalog(List<Material> candidates, String[] ids, byte[] kinds, BlockState[] states, int air,
+    private BlockCatalog(List<Material> candidates, List<Material> gravity, String[] ids, byte[] kinds, BlockState[] states, int air,
                          int water, int lava, java.util.Map<String, Integer> byId) {
         this.candidates = List.copyOf(candidates);
+        this.gravity = List.copyOf(gravity);
         this.ids = ids;
         this.kinds = kinds;
         this.states = states;
@@ -104,6 +107,7 @@ public final class BlockCatalog {
         byte[] kinds = new byte[size];
         BlockState[] states = new BlockState[size];
         List<Material> candidates = new ArrayList<>();
+        List<Material> gravity = new ArrayList<>();
         java.util.Map<String, Integer> byId = new java.util.HashMap<>();
 
         for (int index = 0; index < size; index++) {
@@ -117,11 +121,13 @@ public final class BlockCatalog {
             kinds[index] = kindOf(block, state, name);
 
             Category category = categoryOf(block, state, id, name, features);
-            if (category != null) {
+            if (category == Category.GRAVITY) {
+                gravity.add(new Material(id, category, index));
+            } else if (category != null) {
                 candidates.add(new Material(id, category, index));
             }
         }
-        return new BlockCatalog(candidates, ids, kinds, states,
+        return new BlockCatalog(candidates, gravity, ids, kinds, states,
                 byId.get("minecraft:air"), byId.get("minecraft:water"), byId.get("minecraft:lava"), byId);
     }
 
@@ -169,6 +175,72 @@ public final class BlockCatalog {
         return full || EXTRA.contains(name) ? BlockKind.REPLACE : BlockKind.SHAPED;
     }
 
+    // Stable-looking blocks that still change by themselves, so they cannot make up a chunk.
+    private static final java.util.Map<String, String> UNSTABLE = java.util.Map.ofEntries(
+            java.util.Map.entry("ice", "melts"),
+            java.util.Map.entry("sponge", "absorbs the natural water next to it"),
+            java.util.Map.entry("grass_block", "turns to dirt when covered"),
+            java.util.Map.entry("mycelium", "turns to dirt when covered"),
+            java.util.Map.entry("crimson_nylium", "turns to netherrack when covered"),
+            java.util.Map.entry("warped_nylium", "turns to netherrack when covered"),
+            java.util.Map.entry("dragon_egg", "falls"));
+
+    /** The reason a block can never fill a chunk, or null. Water, lava, air and TNT are the intentional specials. */
+    private static String exclusion(Block block, BlockState state, String name, FeatureFlagSet features) {
+        if (!block.isEnabled(features)) {
+            return "feature disabled";
+        }
+        if (state.isAir()) {
+            return "air";
+        }
+        if (block instanceof LiquidBlock) {
+            return "fluid";
+        }
+        String unstable = UNSTABLE.get(name);
+        if (unstable != null) {
+            return "unstable: " + unstable;
+        }
+        if (block instanceof FrostedIceBlock) {
+            return "unstable: melts";
+        }
+        if (block instanceof WeatheringCopper && WeatheringCopper.getNext(block).isPresent()) {
+            return "unstable: oxidises";
+        }
+        if (name.startsWith("chorus_")) {
+            return "unstable: pops off without support";
+        }
+        if (block instanceof CoralBlock) {
+            return "unstable: dies without water";
+        }
+        if (block instanceof Fallable) {
+            return "gravity: falls";
+        }
+        boolean fullCube = state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        if (!fullCube && !EXTRA.contains(name)) {
+            return "not a full block";
+        }
+        if (state.hasBlockEntity()) {
+            return "block entity";
+        }
+        if (block.defaultDestroyTime() < 0 || KEEP.contains(name)) {
+            return "unbreakable or structural";
+        }
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART)
+                || block.getStateDefinition().getPossibleStates().stream().anyMatch(PoiTypes::hasPoi)) {
+            return "villager block";
+        }
+        boolean plant = Plants.isPlant(block) && !(block instanceof LeavesBlock);
+        if (plant) {
+            return "plant";
+        }
+        boolean power = state.isSignalSource() || block instanceof PistonBaseBlock
+                || block instanceof RedstoneLampBlock || block instanceof NoteBlock;
+        if (power && !name.equals("redstone_block")) {
+            return "redstone component";
+        }
+        return null;
+    }
+
     /** Null if the block can never fill a chunk. */
     private static Category categoryOf(Block block, BlockState state, String id, String name,
                                        FeatureFlagSet features) {
@@ -184,32 +256,11 @@ public final class BlockCatalog {
             default:
                 break;
         }
-        if (!block.isEnabled(features) || state.isAir() || block instanceof LiquidBlock) {
-            return null;
-        }
-        boolean extra = EXTRA.contains(name);
-        boolean fullCube = state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-        if (!fullCube && !extra) {
-            return null;
-        }
-        if (state.hasBlockEntity() || block.defaultDestroyTime() < 0 || KEEP.contains(name)
-                || state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                || state.hasProperty(BlockStateProperties.BED_PART)
-                || block.getStateDefinition().getPossibleStates().stream().anyMatch(PoiTypes::hasPoi)) {
-            return null;
-        }
-        // Chorus pops off without support, live coral dies without water and frosted ice melts into water.
-        if (name.startsWith("chorus_") || block instanceof CoralBlock || block instanceof FrostedIceBlock) {
-            return null;
-        }
-        boolean plant = Plants.isPlant(block) && !(block instanceof LeavesBlock);
-        boolean power = state.isSignalSource() || block instanceof PistonBaseBlock
-                || block instanceof RedstoneLampBlock || block instanceof NoteBlock;
-        if (plant || (power && !name.equals("redstone_block"))) {
-            return null;
-        }
-        if (block instanceof Fallable) {
-            return Category.GRAVITY;
+        String reason = exclusion(block, state, name, features);
+        if (reason != null) {
+            boolean forceable = reason.startsWith("gravity") && !state.hasBlockEntity()
+                    && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+            return forceable ? Category.GRAVITY : null;
         }
         if (block instanceof InfestedBlock) {
             return Category.INFESTED;
@@ -232,8 +283,26 @@ public final class BlockCatalog {
         return Category.DECORATIVE;
     }
 
+    /** Why a block cannot fill a chunk, for every block that cannot; for the audit report. */
+    public static String exclusionReason(Block block) {
+        String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+        String name = id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
+        if (java.util.Set.of("water", "lava", "air", "tnt").contains(name)) {
+            return null;
+        }
+        return exclusion(block, safeState(block), name, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS);
+    }
+
+    /** The blocks that may fill a chunk: every one counts once. */
     public List<Material> candidates() {
         return candidates;
+    }
+
+    /** Falling blocks. Never drawn; only a test configuration can force one into a chunk. */
+    public List<Material> forceable() {
+        List<Material> all = new ArrayList<>(candidates);
+        all.addAll(gravity);
+        return all;
     }
 
     public byte[] kinds() {

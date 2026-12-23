@@ -34,7 +34,6 @@ final class Fixtures {
                 new Material("minecraft:dirt", Category.COMMON, DIRT),
                 new Material("minecraft:oak_log", Category.DECORATIVE, OAK),
                 new Material("minecraft:diamond_block", Category.VALUABLE, DIAMOND),
-                new Material("minecraft:sand", Category.GRAVITY, SAND),
                 new Material("minecraft:water", Category.WATER, WATER),
                 new Material("minecraft:lava", Category.LAVA, LAVA),
                 new Material("minecraft:air", Category.VOID, AIR),
@@ -54,7 +53,7 @@ final class Fixtures {
                 {"magma_block"},
                 {"infested_stone", "infested_deepslate"}};
         Category[] categories = {Category.COMMON, Category.BUILDING, Category.DECORATIVE, Category.VALUABLE,
-                Category.FUNCTIONAL, Category.GRAVITY, Category.HAZARDOUS, Category.INFESTED};
+                Category.FUNCTIONAL, Category.HAZARDOUS, Category.INFESTED};
         int index = 100;
         for (int c = 0; c < categories.length; c++) {
             for (String name : extra[c]) {
@@ -65,8 +64,8 @@ final class Fixtures {
     }
 
     static ChunkPlan plan(long seed) throws ChunkPlan.EmptyPoolException {
-        return ChunkPlan.compile(seed, widePool(), Preset.CLASSIC.ranges(), Map.of(), Map.of(), Set.of(),
-                Adjacency.of(true, true, Adjacency.defaultRules()), 32);
+        return ChunkPlan.compile(seed, widePool(), Map.of(), Map.of(), Set.of(),
+                Adjacency.of(true, true, Adjacency.defaultRules()));
     }
 
     /** A column-based hill with a cave, frames and a chest, filled bottom-up in a 384 high chunk. */

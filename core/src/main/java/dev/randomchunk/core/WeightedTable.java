@@ -6,6 +6,7 @@ public final class WeightedTable {
     private final double[] threshold;
     private final int[] alias;
     private final double[] probability;
+    private final boolean uniform;
 
     public WeightedTable(int[] values, double[] weights) {
         if (values.length == 0 || values.length != weights.length) {
@@ -19,6 +20,11 @@ public final class WeightedTable {
             }
             total += w;
         }
+        boolean same = true;
+        for (double w : weights) {
+            same &= w == weights[0];
+        }
+        this.uniform = same;
         this.values = values.clone();
         this.threshold = new double[n];
         this.alias = new int[n];
@@ -60,6 +66,9 @@ public final class WeightedTable {
 
     public int sample(long hash) {
         int column = Hashing.bounded(hash, values.length);
+        if (uniform) {
+            return values[column];
+        }
         return Hashing.unit(Hashing.mix(hash)) < threshold[column] ? values[column] : values[alias[column]];
     }
 

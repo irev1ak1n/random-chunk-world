@@ -2,57 +2,51 @@ package dev.randomchunk.core;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Decides which material a chunk is made of. A pure function of the seed, the configuration and the chunk
  * position: no chunk ever has to be generated, loaded or looked at first.
  *
- * <p>Each region of chunks draws its own weight for every category, a chunk then draws a category and a
- * material from that regional table, and finally the adjacency rules may replace a hazardous candidate with
- * a plain solid one.
+ * <p>Every material in the pool has the same weight (1 unless the configuration changes it), so each one is
+ * equally likely whatever its category. After the draw only the adjacency rules may replace a hazardous
+ * candidate with a plain solid one; they never make a special chunk more likely.
  */
 public final class ChunkPlan {
-    private static final long CATEGORY_SALT = Hashing.string("rcw:category");
     private static final long MATERIAL_SALT = Hashing.string("rcw:material");
     private static final long SAFE_SALT = Hashing.string("rcw:safe");
-    private static final long REGION_SALT = Hashing.string("rcw:region");
     private static final long PRIORITY_SALT = Hashing.string("rcw:priority");
-    private static final int REGION_CACHE_LIMIT = 16_384;
 
     private final long seed;
-    private final int regionSize;
     private final List<Material> materials;
-    private final Category[] usable;
-    private final WeightRange[] ranges;
-    private final EnumMap<Category, WeightedTable> tables;
+    private final double[] weights;
+    private final double totalWeight;
+    private final WeightedTable table;
+    private final Material[] plain;
+    private final WeightedTable plainTable;
     private final Adjacency adjacency;
     private final Map<Long, Material> forced;
     private final Set<Long> safeChunks;
-    private final boolean hasSafe;
-    private final ConcurrentHashMap<Long, double[]> regions = new ConcurrentHashMap<>();
 
-    private ChunkPlan(long seed, int regionSize, List<Material> materials, Category[] usable, WeightRange[] ranges,
-                      EnumMap<Category, WeightedTable> tables, Adjacency adjacency, Map<Long, Material> forced,
+    private ChunkPlan(long seed, List<Material> materials, double[] weights, WeightedTable table, Material[] plain,
+                      WeightedTable plainTable, Adjacency adjacency, Map<Long, Material> forced,
                       Set<Long> safeChunks) {
         this.seed = seed;
-        this.regionSize = regionSize;
         this.materials = materials;
-        this.usable = usable;
-        this.ranges = ranges;
-        this.tables = tables;
+        this.weights = weights;
+        double sum = 0;
+        for (double w : weights) {
+            sum += w;
+        }
+        this.totalWeight = sum;
+        this.table = table;
+        this.plain = plain;
+        this.plainTable = plainTable;
         this.adjacency = adjacency;
         this.forced = forced;
         this.safeChunks = safeChunks;
-        boolean plain = false;
-        for (Category category : usable) {
-            plain |= category.isPlainSolid();
-        }
-        this.hasSafe = plain;
     }
 
     public static final class EmptyPoolException extends Exception {
@@ -67,15 +61,14 @@ public final class ChunkPlan {
     }
 
     /**
-     * @param drawn    what the regional table gave this chunk
+     * @param drawn    what the draw gave this chunk
      * @param result   the final material
      * @param blocker  the neighbouring candidate that caused a move, or null
-     * @param regionX  the region this chunk belongs to
-     * @param weight   this region's weight for the final category
-     * @param total    the sum of this region's weights
+     * @param weight   the weight of the final material
+     * @param total    the sum of the weights of the whole pool
      */
     public record Decision(Material drawn, Material result, Outcome outcome, Material blocker, int blockerX,
-                           int blockerZ, int regionX, int regionZ, double weight, double total) {
+                           int blockerZ, double weight, double total) {
     }
 
     public static long dimensionSeed(long worldSeed, String customSeed, String dimension) {
@@ -88,58 +81,41 @@ public final class ChunkPlan {
     }
 
     /**
-     * @param candidates      every material that may appear, already filtered
-     * @param ranges          weight range of each category; a range ending at zero removes the category
-     * @param materialWeights weight of a material inside its category, default 1
+     * @param candidates      every material that may appear, already filtered; each appears once
+     * @param materialWeights weight of a material, default 1; zero removes it
      * @param forced          chunks with a fixed material, used by tests
      * @param safeChunks      chunks that must be plain solid terrain
-     * @param regionSize      side of a distribution region, in chunks
      */
-    public static ChunkPlan compile(long seed, List<Material> candidates, Map<Category, WeightRange> ranges,
-                                    Map<String, Double> materialWeights, Map<Long, Material> forced,
-                                    Set<Long> safeChunks, Adjacency adjacency, int regionSize)
+    public static ChunkPlan compile(long seed, List<Material> candidates, Map<String, Double> materialWeights,
+                                    Map<Long, Material> forced, Set<Long> safeChunks, Adjacency adjacency)
             throws EmptyPoolException {
-        if (regionSize < 1) {
-            throw new IllegalArgumentException("region size must be at least 1");
-        }
         // Sorted by id so the result does not depend on registry numbering or mod load order.
         List<Material> materials = candidates.stream().filter(m -> materialWeights.getOrDefault(m.id(), 1.0) > 0)
                 .sorted(Comparator.comparing(Material::id)).toList();
-        EnumMap<Category, List<Integer>> grouped = new EnumMap<>(Category.class);
-        for (int i = 0; i < materials.size(); i++) {
-            grouped.computeIfAbsent(materials.get(i).category(), c -> new ArrayList<>()).add(i);
+        if (materials.isEmpty()) {
+            throw new EmptyPoolException("no material is left in the pool");
         }
-
-        List<Category> usable = new ArrayList<>();
-        EnumMap<Category, WeightedTable> tables = new EnumMap<>(Category.class);
-        for (Category category : Category.values()) {
-            WeightRange range = ranges.getOrDefault(category, WeightRange.ZERO);
-            List<Integer> group = grouped.get(category);
-            if (range.isZero() || group == null) {
-                continue;
+        double[] weights = new double[materials.size()];
+        int[] all = new int[weights.length];
+        List<Integer> solid = new ArrayList<>();
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = materialWeights.getOrDefault(materials.get(i).id(), 1.0);
+            all[i] = i;
+            if (materials.get(i).category().isPlainSolid()) {
+                solid.add(i);
             }
-            tables.put(category, table(materials, group, materialWeights));
-            usable.add(category);
         }
-        if (usable.isEmpty()) {
-            throw new EmptyPoolException("no chunk category has both a positive weight and at least one material");
+        Material[] plain = new Material[solid.size()];
+        int[] plainIndex = new int[plain.length];
+        double[] plainWeights = new double[plain.length];
+        for (int i = 0; i < plain.length; i++) {
+            plainIndex[i] = i;
+            plain[i] = materials.get(solid.get(i));
+            plainWeights[i] = weights[solid.get(i)];
         }
-        WeightRange[] ordered = new WeightRange[usable.size()];
-        for (int i = 0; i < ordered.length; i++) {
-            ordered[i] = ranges.get(usable.get(i));
-        }
-        return new ChunkPlan(seed, regionSize, materials, usable.toArray(Category[]::new), ordered, tables,
+        WeightedTable plainTable = plain.length == 0 ? null : new WeightedTable(plainIndex, plainWeights);
+        return new ChunkPlan(seed, materials, weights, new WeightedTable(all, weights), plain, plainTable,
                 adjacency, Map.copyOf(forced), Set.copyOf(safeChunks));
-    }
-
-    private static WeightedTable table(List<Material> all, List<Integer> group, Map<String, Double> materialWeights) {
-        int[] values = new int[group.size()];
-        double[] weights = new double[group.size()];
-        for (int i = 0; i < values.length; i++) {
-            values[i] = group.get(i);
-            weights[i] = materialWeights.getOrDefault(all.get(values[i]).id(), 1.0);
-        }
-        return new WeightedTable(values, weights);
     }
 
     /** The material this chunk is made of. */
@@ -148,19 +124,11 @@ public final class ChunkPlan {
     }
 
     public Decision decide(int chunkX, int chunkZ) {
-        int regionX = Math.floorDiv(chunkX, regionSize);
-        int regionZ = Math.floorDiv(chunkZ, regionSize);
-        double[] weights = regionWeights(regionX, regionZ);
-        double total = 0;
-        for (double w : weights) {
-            total += w;
-        }
         Material fixed = forced.get(key(chunkX, chunkZ));
         if (fixed != null) {
-            return new Decision(fixed, fixed, Outcome.FORCED, null, 0, 0, regionX, regionZ,
-                    weightOf(weights, fixed.category()), total);
+            return new Decision(fixed, fixed, Outcome.FORCED, null, 0, 0, weightOf(fixed), totalWeight);
         }
-        Material drawn = draw(chunkX, chunkZ, weights);
+        Material drawn = draw(chunkX, chunkZ);
         Material candidate = candidate(chunkX, chunkZ, drawn);
         Outcome outcome = candidate == drawn ? Outcome.DRAWN : Outcome.SAFE_CHUNK;
         Material result = candidate;
@@ -168,7 +136,7 @@ public final class ChunkPlan {
         int blockerX = 0;
         int blockerZ = 0;
 
-        if (adjacency.restricts(candidate.category()) && hasSafe) {
+        if (adjacency.restricts(candidate.category()) && plain.length > 0) {
             int reach = adjacency.reach();
             long mine = priority(chunkX, chunkZ);
             search:
@@ -188,19 +156,16 @@ public final class ChunkPlan {
                 }
             }
             if (blocker != null) {
-                result = safeMaterial(chunkX, chunkZ, weights);
+                result = safeMaterial(chunkX, chunkZ);
                 outcome = Outcome.MOVED_BY_ADJACENCY;
             }
         }
-        return new Decision(drawn, result, outcome, blocker, blockerX, blockerZ, regionX, regionZ,
-                weightOf(weights, result.category()), total);
+        return new Decision(drawn, result, outcome, blocker, blockerX, blockerZ, weightOf(result), totalWeight);
     }
 
     /** The material a chunk gets when it may not be what it drew: always plain solid, never one fixed block. */
     public Material safeAlternative(int chunkX, int chunkZ) {
-        int regionX = Math.floorDiv(chunkX, regionSize);
-        int regionZ = Math.floorDiv(chunkZ, regionSize);
-        return hasSafe ? safeMaterial(chunkX, chunkZ, regionWeights(regionX, regionZ)) : candidateAt(chunkX, chunkZ);
+        return plain.length > 0 ? safeMaterial(chunkX, chunkZ) : candidateAt(chunkX, chunkZ);
     }
 
     // What a neighbour would be before the adjacency rules; chunk fixed by tests or safety count as they are.
@@ -209,14 +174,12 @@ public final class ChunkPlan {
         if (fixed != null) {
             return fixed;
         }
-        double[] weights = regionWeights(Math.floorDiv(chunkX, regionSize), Math.floorDiv(chunkZ, regionSize));
-        return candidate(chunkX, chunkZ, draw(chunkX, chunkZ, weights));
+        return candidate(chunkX, chunkZ, draw(chunkX, chunkZ));
     }
 
     private Material candidate(int chunkX, int chunkZ, Material drawn) {
-        if (hasSafe && !drawn.category().isPlainSolid() && safeChunks.contains(key(chunkX, chunkZ))) {
-            return safeMaterial(chunkX, chunkZ, regionWeights(Math.floorDiv(chunkX, regionSize),
-                    Math.floorDiv(chunkZ, regionSize)));
+        if (plain.length > 0 && !drawn.category().isPlainSolid() && safeChunks.contains(key(chunkX, chunkZ))) {
+            return safeMaterial(chunkX, chunkZ);
         }
         return drawn;
     }
@@ -234,105 +197,29 @@ public final class ChunkPlan {
         return Hashing.position(seed ^ PRIORITY_SALT, chunkX, 0, chunkZ);
     }
 
-    private Material draw(int chunkX, int chunkZ, double[] weights) {
+    /** One draw from the whole pool: every material has its own weight, whatever its category. */
+    private Material draw(int chunkX, int chunkZ) {
         long hash = Hashing.position(seed, chunkX, 0, chunkZ);
-        Category category = usable[pickIndex(weights, null, Hashing.combine(hash, CATEGORY_SALT))];
-        return materials.get(tables.get(category).sample(Hashing.combine(hash, MATERIAL_SALT)));
+        return materials.get(table.sample(Hashing.combine(hash, MATERIAL_SALT)));
     }
 
-    private Material safeMaterial(int chunkX, int chunkZ, double[] weights) {
+    private Material safeMaterial(int chunkX, int chunkZ) {
         long hash = Hashing.position(seed ^ SAFE_SALT, chunkX, 0, chunkZ);
-        Category category = usable[pickIndex(weights, Category::isPlainSolid, Hashing.combine(hash, CATEGORY_SALT))];
-        return materials.get(tables.get(category).sample(Hashing.combine(hash, MATERIAL_SALT)));
+        return plain[plainTable.sample(Hashing.combine(hash, MATERIAL_SALT))];
     }
 
-    private interface Filter {
-        boolean accepts(Category category);
-    }
-
-    // Cumulative walk over at most a dozen categories.
-    private int pickIndex(double[] weights, Filter filter, long hash) {
-        double total = 0;
-        for (int i = 0; i < weights.length; i++) {
-            if (filter == null || filter.accepts(usable[i])) {
-                total += weights[i];
-            }
-        }
-        if (total <= 0) {
-            // Every drawn weight was zero; fall back to the first category that qualifies.
-            for (int i = 0; i < weights.length; i++) {
-                if (filter == null || filter.accepts(usable[i])) {
-                    return i;
-                }
-            }
-            return 0;
-        }
-        double point = Hashing.unit(hash) * total;
-        int last = 0;
-        for (int i = 0; i < weights.length; i++) {
-            if (filter != null && !filter.accepts(usable[i]) || weights[i] <= 0) {
-                continue;
-            }
-            last = i;
-            point -= weights[i];
-            if (point < 0) {
-                return i;
-            }
-        }
-        return last;
-    }
-
-    private double weightOf(double[] weights, Category category) {
-        for (int i = 0; i < usable.length; i++) {
-            if (usable[i] == category) {
-                return weights[i];
-            }
-        }
-        return 0;
-    }
-
-    /** The weight every usable category has in one region, in the order of {@link #categories()}. */
-    public double[] regionWeights(int regionX, int regionZ) {
-        long key = key(regionX, regionZ);
-        double[] cached = regions.get(key);
-        if (cached != null) {
-            return cached;
-        }
-        double[] weights = new double[usable.length];
-        for (int i = 0; i < weights.length; i++) {
-            double unit = Hashing.unit(Hashing.position(seed ^ REGION_SALT, regionX, usable[i].ordinal(), regionZ));
-            weights[i] = ranges[i].at(unit);
-        }
-        if (regions.size() >= REGION_CACHE_LIMIT) {
-            regions.clear();
-        }
-        regions.put(key, weights);
-        return weights;
-    }
-
-    public Category[] categories() {
-        return usable.clone();
-    }
-
-    public int regionSize() {
-        return regionSize;
+    private double weightOf(Material material) {
+        int index = java.util.Collections.binarySearch(materials, material, Comparator.comparing(Material::id));
+        return index >= 0 ? weights[index] : 0;
     }
 
     public Adjacency adjacency() {
         return adjacency;
     }
 
-    /** Expected chance of a category before regional variation: the share of the mean weights. */
-    public double probabilityOf(Category category) {
-        double total = 0;
-        double mine = 0;
-        for (int i = 0; i < usable.length; i++) {
-            total += ranges[i].mean();
-            if (usable[i] == category) {
-                mine = ranges[i].mean();
-            }
-        }
-        return total <= 0 ? 0 : mine / total;
+    /** The chance that a draw gives this material, before the adjacency rules; zero if it is not in the pool. */
+    public double probabilityOf(Material material) {
+        return totalWeight <= 0 ? 0 : weightOf(material) / totalWeight;
     }
 
     public List<Material> materials() {

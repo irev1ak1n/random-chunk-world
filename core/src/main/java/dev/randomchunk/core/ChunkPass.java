@@ -102,7 +102,7 @@ public final class ChunkPass {
                         continue;
                     }
                     if (kind == BlockKind.FLUID || kind == BlockKind.LAVA) {
-                        if (keepsFluid(job, kind, category)) {
+                        if (keepsFluid(job, kind)) {
                             continue;
                         }
                     } else if (kind == BlockKind.PLANT && !supportsLost) {
@@ -148,17 +148,8 @@ public final class ChunkPass {
         return new Result(examined, replaced, kept, ticks, protectedBlocks);
     }
 
-    // Natural water and lava stay unless the chunk itself is a fluid or void chunk, which overrides them.
-    private static boolean keepsFluid(Job job, byte kind, Category category) {
-        if (category == Category.VOID) {
-            return false;
-        }
-        if (category == Category.WATER) {
-            return kind == BlockKind.FLUID;
-        }
-        if (category == Category.LAVA) {
-            return kind == BlockKind.LAVA;
-        }
+    // Natural water and lava stay in every kind of chunk, void, water and lava chunks included.
+    private static boolean keepsFluid(Job job, byte kind) {
         return kind == BlockKind.FLUID ? job.preserveWater() : job.preserveLava();
     }
 
