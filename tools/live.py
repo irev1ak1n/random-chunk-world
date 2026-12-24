@@ -79,6 +79,27 @@ def explore(server, label):
           f"worst {max(samples):.1f}; overload warnings {overloads(server)}")
 
 
+def multi(server, label):
+    """Three players explore in different directions at the same time, so their chunks generate concurrently."""
+    names = ["BotA", "BotB", "BotC"]
+    bots = [botclient.Bot(name, server) for name in names]
+    for name in names:
+        server.text(f"op {name}")
+        server.text(f"gamemode creative {name}")
+    directions = [(96, 0), (-96, 48), (0, -96)]
+    samples = []
+    started = time.time()
+    for i in range(30):
+        for name, (dx, dz) in zip(names, directions):
+            server.text(f"execute in minecraft:overworld run tp {name} {(i + 1) * dx} 110 {(i + 1) * dz}")
+        time.sleep(2)
+        samples.append(mspt(server) or 0)
+    for bot in bots:
+        bot.quit()
+    print(f"   three players, 30 stops each, in {time.time() - started:.0f} s: mean {sum(samples) / len(samples):.1f} ms per tick, "
+          f"worst {max(samples):.1f}; overload warnings {overloads(server)}")
+
+
 def main():
     version, scenario, label = sys.argv[1:4]
     extra = json.loads(sys.argv[4]) if len(sys.argv) > 4 else {}
@@ -96,7 +117,7 @@ def main():
     server.start()
     try:
         print(f"[{version} {scenario} {label}]")
-        {"tnt": tnt, "fluid": fluid, "explore": explore}[scenario](server, label)
+        {"tnt": tnt, "fluid": fluid, "explore": explore, "multi": multi}[scenario](server, label)
     finally:
         server.stop()
 

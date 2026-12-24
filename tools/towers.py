@@ -51,10 +51,14 @@ def main():
             actual = modded_chunks[(x >> 4, z >> 4)].block(x, y, z)
             if actual != name:
                 mismatches.append(((x, y, z), name, actual))
-        extra = [p for p, n in tower_blocks(modded_chunks).items() if p not in vanilla]
+        # A chunk whose own material is obsidian legitimately holds obsidian, so only other chunks can have extras.
+        obsidian_chunks = {pos for pos, c in modded_chunks.items() if c.mark() in TOWER}
+        extra = [p for p, n in tower_blocks(modded_chunks).items()
+                 if p not in vanilla and (p[0] >> 4, p[2] >> 4) not in obsidian_chunks]
         columns = {(x, z) for x, y, z in vanilla if vanilla[(x, y, z)] == "minecraft:obsidian"}
         print(f"[{version}] seed {seed}: {len(vanilla)} tower blocks in {len(columns)} obsidian columns, "
-              f"{len(mismatches)} differ from vanilla, {len(extra)} extra tower blocks with the mod")
+              f"{len(mismatches)} differ from vanilla, {len(extra)} extra tower blocks with the mod "
+              f"({len(obsidian_chunks)} obsidian chunks in the area skipped: {sorted(obsidian_chunks)})")
         for item in mismatches[:5]:
             print("   ", item)
         ok &= not mismatches and not extra

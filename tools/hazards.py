@@ -66,7 +66,6 @@ def run(version, dimension, size, seed):
               f"({total_before} TNT blocks); TNT chunks with TNT touching lava: {len(lava)} "
               f"({sum(lava.values())} blocks), touching fire: {len(fire)}")
         server.sprint(3000)
-        server.wait_for("Sprint completed|ticks per second", 900)
         after = read(server, dimension, reduce=lambda c: (c.mark(), composition(c).get("minecraft:tnt", 0)))
         total_after = sum(n for mark, n in after.values() if mark == "minecraft:tnt")
         print(f"[{version} {dimension} seed {seed}] TNT blocks after 3000 ticks of running: {total_before} -> {total_after}")

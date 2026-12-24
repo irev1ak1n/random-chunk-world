@@ -1,0 +1,189 @@
+[1.21.11 minecraft:overworld seed 8675309] 256 chunks per world
+   512 chunk materials seen, outside the pool: 0, unstable ones: 0
+   -- ordinary chunks, right after generation, ticks frozen (the algorithm alone)
+         water cell appeared where vanilla had minecraft:deepslate: 14
+         water cell appeared where vanilla had minecraft:dripstone_block: 5
+         water cell appeared where vanilla had minecraft:glow_lichen: 3
+         water cell appeared where vanilla had minecraft:stone: 8
+         water cell became minecraft:crimson_hyphae: 1
+         water cell became minecraft:dead_tube_coral_block: 4
+         water cell became minecraft:yellow_wool: 8
+      lava floors: 1399
+      lava floors identical to vanilla: 4
+      lava floors that became the chunk material: 1399
+      plain lava cells added by the mod: 0
+      plain lava cells in vanilla: 5155
+      plain lava cells missing with the mod: 0
+      plain lava cells turned into the chunk material: 0
+      plain lava source cells that are no liquid at all with the mod: 0
+      plain water cells added by the mod: 30
+      plain water cells in vanilla: 379415
+      plain water cells missing with the mod: 13
+      plain water cells turned into the chunk material: 13
+      plain water source cells that are no liquid at all with the mod: 13
+      water floors: 34746
+      water floors identical to vanilla: 24
+      water floors that became the chunk material: 34746
+   -- ordinary chunks, after 1200 ticks of physics, default fluids
+         lava cell became minecraft:obsidian: 82
+         lava cell became minecraft:stone: 1
+         lava cell became minecraft:water_flowing: 3
+         water cell appeared where vanilla had minecraft:deepslate: 14
+         water cell appeared where vanilla had minecraft:dripstone_block: 5
+         water cell appeared where vanilla had minecraft:glow_lichen: 3
+         water cell appeared where vanilla had minecraft:gravel: 160
+         water cell appeared where vanilla had minecraft:sand: 4
+         water cell appeared where vanilla had minecraft:stone: 8
+         water cell became minecraft:crimson_hyphae: 1
+         water cell became minecraft:dead_tube_coral_block: 4
+         water cell became minecraft:orange_concrete: 6
+         water cell became minecraft:raw_copper_block: 2
+         water cell became minecraft:waxed_weathered_copper_grate: 2
+         water cell became minecraft:yellow_terracotta: 1
+         water cell became minecraft:yellow_wool: 8
+      lava floors: 1399
+      lava floors identical to vanilla: 4
+      lava floors that became the chunk material: 1399
+      plain lava cells added by the mod: 0
+      plain lava cells in vanilla: 5155
+      plain lava cells missing with the mod: 86
+      plain lava cells turned into the chunk material: 0
+      plain lava source cells that are no liquid at all with the mod: 86
+      plain water cells added by the mod: 194
+      plain water cells in vanilla: 379251
+      plain water cells missing with the mod: 24
+      plain water cells turned into the chunk material: 24
+      plain water source cells that are no liquid at all with the mod: 24
+      water floors: 34732
+      water floors identical to vanilla: 24
+      water floors that became the chunk material: 34680
+   -- special chunks right after generation: ticks frozen (the algorithm alone)
+      lava chunks: natural water cells erased (no liquid left): 0
+      lava chunks: natural water cells in vanilla: 11608
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 1
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 3823
+      void chunks: solid blocks in vanilla: 181705
+      void chunks: solid blocks left (vanilla -> mod): 730
+      water chunks: natural lava cells erased (no liquid left): 0
+      water chunks: natural lava cells in vanilla: 1
+      sample: lava chunk (-6, 0), water at x 13 y 3 z 0, now minecraft:stone
+         column vanilla: ['deepslate_lapis_ore', 'deepslate', 'water', 'deepslate', 'deepslate']
+         column mod    : ['lava', 'obsidian', 'stone', 'lava', 'obsidian']
+         sides vanilla : ['deepslate', 'water', 'water']
+         sides mod     : ['obsidian', 'water', 'water']
+      sample: lava chunk (-3, -3), water at x 13 y -36 z 11, now minecraft:stone
+         column vanilla: ['water', 'water', 'water', 'deepslate', 'deepslate']
+         column mod    : ['water', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['water', 'deepslate', 'water', 'deepslate']
+         sides mod     : ['stone', 'obsidian', 'stone', 'lava']
+      sample: water chunk (-3, 3), lava at x 14 y -47 z 4, now minecraft:obsidian
+         column vanilla: ['deepslate', 'deepslate', 'lava', 'deepslate', 'deepslate']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['deepslate', 'deepslate', 'deepslate', 'lava_flowing']
+         sides mod     : ['water', 'water', 'water', 'water_flowing']
+      sample: lava chunk (0, -6), water at x 11 y 3 z 12, now minecraft:stone
+         column vanilla: ['water', 'water', 'water', 'stone', 'stone']
+         column mod    : ['water', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['deepslate', 'water', 'water', 'stone']
+         sides mod     : ['obsidian', 'water', 'stone', 'obsidian']
+   -- special chunks right after generation: after 1200 ticks (physics included)
+         lava chunks: water cell became minecraft:stone: 844
+         lava chunks: water samples: 3
+         water chunks: lava cell became minecraft:obsidian: 1
+         water chunks: lava samples: 1
+      lava chunks: natural water cells erased (no liquid left): 844
+      lava chunks: natural water cells in vanilla: 11608
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 1
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 3823
+      void chunks: solid blocks in vanilla: 181728
+      void chunks: solid blocks left (vanilla -> mod): 38282
+      water chunks: natural lava cells erased (no liquid left): 1
+      water chunks: natural lava cells in vanilla: 1
+[1.21.11 minecraft:the_nether seed 8675309] 256 chunks per world
+   512 chunk materials seen, outside the pool: 0, unstable ones: 0
+   -- ordinary chunks, right after generation, ticks frozen (the algorithm alone)
+         lava cell appeared where vanilla had minecraft:nether_wart_block: 3
+         lava cell became minecraft:quartz_bricks: 1
+      lava floors: 38731
+      lava floors identical to vanilla: 16
+      lava floors that became the chunk material: 38731
+      plain lava cells added by the mod: 3
+      plain lava cells in vanilla: 426455
+      plain lava cells missing with the mod: 1
+      plain lava cells turned into the chunk material: 1
+      plain lava source cells that are no liquid at all with the mod: 1
+      plain water cells added by the mod: 0
+      plain water cells in vanilla: 0
+      plain water cells missing with the mod: 0
+      plain water cells turned into the chunk material: 0
+      plain water source cells that are no liquid at all with the mod: 0
+   -- ordinary chunks, after 1200 ticks of physics, default fluids
+         lava cell appeared where vanilla had minecraft:nether_wart_block: 3
+         lava cell became minecraft:obsidian: 338
+         lava cell became minecraft:quartz_bricks: 1
+         lava cell became minecraft:stone: 1
+         lava cell became minecraft:water_flowing: 3
+      lava floors: 38731
+      lava floors identical to vanilla: 16
+      lava floors that became the chunk material: 38731
+      plain lava cells added by the mod: 3
+      plain lava cells in vanilla: 426455
+      plain lava cells missing with the mod: 343
+      plain lava cells turned into the chunk material: 1
+      plain lava source cells that are no liquid at all with the mod: 343
+      plain water cells added by the mod: 0
+      plain water cells in vanilla: 0
+      plain water cells missing with the mod: 0
+      plain water cells turned into the chunk material: 0
+      plain water source cells that are no liquid at all with the mod: 0
+   -- special chunks right after generation: ticks frozen (the algorithm alone)
+      lava chunks: natural water cells erased (no liquid left): 0
+      lava chunks: natural water cells in vanilla: 0
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 9763
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 0
+      void chunks: solid blocks in vanilla: 131311
+      void chunks: solid blocks left (vanilla -> mod): 4541
+      water chunks: natural lava cells erased (no liquid left): 0
+      water chunks: natural lava cells in vanilla: 3775
+      sample: water chunk (-6, -3), lava at x 12 y 11 z 10, now minecraft:obsidian
+         column vanilla: ['netherrack', 'netherrack', 'lava', 'netherrack', 'netherrack']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['netherrack', 'netherrack', 'netherrack', 'netherrack']
+         sides mod     : ['water', 'water', 'water', 'water']
+      sample: water chunk (-3, -6), lava at x 13 y 14 z 8, now minecraft:obsidian
+         column vanilla: ['netherrack', 'netherrack', 'lava', 'netherrack', 'netherrack']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['netherrack', 'netherrack', 'netherrack', 'netherrack']
+         sides mod     : ['water', 'water', 'water', 'water']
+      sample: water chunk (-3, 3), lava at x 5 y 2 z 2, now minecraft:obsidian
+         column vanilla: ['bedrock', 'bedrock', 'lava', 'lava', 'bedrock']
+         column mod    : ['bedrock', 'bedrock', 'obsidian', 'lava', 'bedrock']
+         sides vanilla : ['bedrock', 'bedrock', 'lava', 'bedrock']
+         sides mod     : ['bedrock', 'bedrock', 'water', 'bedrock']
+   -- special chunks right after generation: after 1200 ticks (physics included)
+         water chunks: lava cell became minecraft:obsidian: 718
+         water chunks: lava cell became minecraft:stone: 14
+         water chunks: lava cell became minecraft:water: 14
+         water chunks: lava cell became minecraft:water_flowing: 5
+         water chunks: lava samples: 3
+      lava chunks: natural water cells erased (no liquid left): 0
+      lava chunks: natural water cells in vanilla: 0
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 9763
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 0
+      void chunks: solid blocks in vanilla: 131323
+      void chunks: solid blocks left (vanilla -> mod): 19742
+      water chunks: natural lava cells erased (no liquid left): 751
+      water chunks: natural lava cells in vanilla: 3775
+   -- normal fluid physics in a randomized world
+   floor and source: Test passed | Test passed
+   water source spreads sideways: True
+   lava source touched by water became: obsidian
+[1.21.11] natural liquid checks: False

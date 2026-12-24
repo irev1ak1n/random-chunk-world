@@ -1,89 +1,113 @@
 # Testing
 
-Everything below was run by scripts against the packaged jars (`dist/`, the same bytes the tests load) on dedicated offline servers (localhost) and with scripted clients. Bots are not a human player: no human play session has been done yet, see `PLAY_TEST.md`.
+Everything below was run by scripts against the packaged jars (`dist/`, the same bytes the tests load) on dedicated offline servers (localhost) and with scripted clients. Bots are not a human player: no human play session has been done yet, see `PLAY_TEST.md`. Raw logs of the liquid and parity runs are in `docs/liquids-*.txt` and `docs/parity-*.txt`.
+
+Test code was wrong in several places during this round, and those results were discarded and rerun: `tick sprint` returns at once, so earlier steps read the world mid-sprint (fixed: `Server.sprint` waits for the end of the sprint); a water-spread check expected water to flow towards a fixed side (vanilla flows towards the nearest drop); the End tower check counted an obsidian-material chunk as extra tower blocks.
 
 ## Unit tests
 
-`:core:test` (37 tests) covers determinism in any order and in parallel, negative and large coordinates, regional weight draws, zero and fixed ranges, gravity exclusion, more than a million adjacency pairs checked in both orders (no TNT next to lava, infested or TNT, including diagonals; no water next to lava or void), diversity of moved chunks, forced and safe chunks, empty pools, one material per chunk, natural water and lava, vegetation modes, functional and vanilla structure zones, End towers kept whole, void and bedrock rules, fluid tick budgets and config validation. All pass.
+`:core:test`: 36 tests, 0 failures, 0 skipped. They cover determinism in any order and in parallel, negative and large coordinates, uniform selection (chi-square over one million draws), special chunks never more likely than any other block, adjacency never raising the share of a special chunk, configured weights changing only the listed blocks, more than a million adjacency pairs checked in both orders, the chunk pass keeping natural water and lava in void, water and lava chunks, config parsing and removed keys, and the real catalogs.
 
 ## Frequencies (`FrequencyReportTest`, no chunks generated)
 
-131,072 chunk positions (8 seeds, 128x128 chunks each) per preset, over the real material catalogs dumped from running servers (`/randomchunks catalog`, 382 materials on 1.21.11, 398 on 26.3). Results and regional extremes: [docs/FREQUENCIES.md](docs/FREQUENCIES.md). Classic: about 88% ordinary materials, TNT, water, lava, void and infested 2.0 to 2.3% each, gravity 0, no remaining adjacency violation, 3.3% of chunks moved by the adjacency rules.
+10 seeds of 400x400 chunk positions (1.6 million selections) per version, over the real block catalogs dumped from running servers (341 eligible blocks on 1.21.11, 357 on 26.3). The test asks the same `ChunkPlan` production compiles.
 
-## Terrain
+| | 1.21.11 | 26.3 |
+|---|---|---|
+| expected per block | 0.2933% | 0.2801% |
+| chi-square (df) / z | 356.5 (340) / 0.63 | 370.5 (356) / 0.54 |
+| largest single deviation | 2.95 sigma | 2.76 sigma |
+| chunks moved by adjacency | 0.231% | 0.216% |
+| TNT / water / lava / void, final | 0.265 / 0.286 / 0.291 / 0.281% | 0.254 / 0.272 / 0.269 / 0.271% |
+| diamond block / ancient debris / stone / oak planks | 0.288 / 0.300 / 0.298 / 0.293% | 0.280 / 0.280 / 0.275 / 0.282% |
 
-[docs/TERRAIN.md](docs/TERRAIN.md): same seed with and without the mod; surface heights and the share of flat chunks match vanilla.
+Zero adjacency violations. The previous implementation gave each of water, lava, void and TNT about 2.0 to 2.3% of all chunks, eight times an ordinary block. Every block and the full before and after comparison are in [docs/FREQUENCIES.md](docs/FREQUENCIES.md); the eligible and excluded lists with reasons are in [docs/MATERIALS.md](docs/MATERIALS.md).
 
-## Dedicated server checks (`tools/verify.py`)
+## Production uses the tested selection (`tools/parity.py`)
+
+Default configuration, 48x48 chunks generated, then `/randomchunks plan` asked the running server for its plan of the same area. 1.21.11 and 26.3, seed 8675309: 2,304 chunks each, 2 differ per version, and every difference is a planned TNT chunk that held natural lava and became an ordinary chunk (the lava veto). Nothing is forced in production; forcing exists only behind `debug.forcedChunks`.
+
+## Natural liquids (`tools/liquids.py`, seed 8675309, 16x16 chunks per dimension)
+
+Vanilla and randomized worlds with the same seed. Game ticks are frozen while chunks generate, so both worlds are read before any fluid moved ("algorithm alone"); then ticks run for 1200 and both are read again ("physics"). A vanilla source block still counts as kept if the mod world has any liquid there (flowing or source, seagrass and kelp hold water).
+
+Algorithm alone:
+
+| | 1.21.11 Overworld | 1.21.11 Nether | 26.3 Overworld | 26.3 Nether |
+|---|---|---|---|---|
+| ordinary chunks: natural water source cells with no liquid left | 13 of 379,415 | n/a | 6 of 386,752 | n/a |
+| ordinary chunks: natural lava source cells with no liquid left | 0 of 5,155 | 1 of 426,455 | 0 of 5,228 | 5 of 430,898 |
+| floors under water or lava that became the chunk material | 34,746 of 34,746 and 1,399 of 1,399 | 38,731 of 38,731 | 35,352 of 35,352 and 1,429 of 1,429 | 39,035 of 39,035 |
+| void, water and lava chunks (forced, spaced two chunks apart): natural liquid erased | 0 | 0 | 0 | 0 |
+
+The special-chunk row covers 11,608 natural water cells inside lava chunks and 3,823 inside void chunks (1.21.11 Overworld), 9,763 natural lava cells inside void chunks and 3,775 inside water chunks (Nether), and the matching numbers on 26.3. The remaining few ordinary-chunk cells (13, 6, 1, 5) are not explained; they are 0.003% or less of the liquid cells, and I did not trace them.
+
+After 1200 ticks, with default fluids, liquid is lost where vanilla physics would also destroy it: lava chunks next to natural water (844 of 11,608 water cells on 1.21.11, 885 of 11,672 on 26.3, the water cells turn lava into obsidian or become stone), water chunks next to Nether lava (751 of 3,775 on 1.21.11, 842 of 3,866 on 26.3), and ordinary chunks (86 lava cells lost on the 1.21.11 Overworld, 343 on the 1.21.11 Nether; I did not trace these, but they are absent before the ticks run). On 26.3 void chunks lost 12 of 15 (Overworld) and 29 of 9,795 (Nether) natural lava cells after the ticks, and water chunks 8 of 8; I did not trace those, so I cannot say whether they are fluid reactions. The water-spreads and lava-meets-water-makes-obsidian checks passed on both versions.
+
+The overall script verdict printed "False" on both versions because it requires exactly zero liquid cells lost in ordinary chunks; the 13, 6, 1 and 5 above fail that strict rule.
+
+A control with the mod switched off against vanilla differed by 0 to 4 source cells (26.3, 398,776 water cells), so the comparison itself is sound. Before the ticks were frozen, the comparison reported hundreds to thousands of lost cells because vanilla's own queued fluid ticks (water turning into new source blocks, mostly) fire in vanilla and not in a world whose ticks the mod's `contained` mode discards; those numbers measured vanilla's ticks, not the algorithm, and are not used.
+
+## Terrain (`tools/terrain.py`)
+
+Seeds 8675309 and 11, both versions: the surface is identical to vanilla in all 196 chunks per run, and no column height changes (50,176 of 50,176 columns in `replace` mode). Details: [docs/TERRAIN.md](docs/TERRAIN.md).
+
+## Dedicated server checks (`tools/verify.py overworld forced end spawn progression dragon leak restart`)
 
 | Check | 1.21.11 | 26.3 |
 |---|---|---|
-| One material per chunk (144 chunks, structures full) | pass | pass |
-| Forced water, lava, void, TNT (natural-lava veto skipped when forced), sand, diamond block; Overworld and Nether | pass | pass |
-| Nether water survives a restart (31,262 blocks before and after) | pass | pass |
+| One material per chunk, forced water, lava, void, TNT, sand, diamond block; Overworld and Nether | pass | pass |
 | End towers: whole obsidian cylinders, crystal bedrock, cages (10 of 10) | pass | pass |
-| Spawn safety, three seeds, never in water or lava | pass | pass |
-| Commands: help, status, locate, inspect, stats, catalog, preset, reload, enable, disable | pass | pass |
-| Stronghold: 12 frames with floors, blaze spawner: as assigned, forced void, forced water | pass | pass |
+| Spawn safety, three seeds | pass | pass |
+| Commands run (help, status, locate, inspect, stats, catalog, reload, enable, disable; `plan` is exercised by the parity test) | pass | pass |
+| Stronghold portal frames with floors (12 of 12), fortress spawners, as assigned, forced void, forced water | pass | pass |
 | Ender dragon fight with a connected player | pass | pass |
-| Fluid leak with a control world, restart check | pass | pass |
+| Restart: 0 chunks reprocessed | pass | pass |
+| Chunks that differ after a restart (vanilla fluid physics, not regenerated) | 0 of 144 | 6 of 144 |
+| Nether water blocks before and after a restart | 31,238 / 31,238 | 31,161 / 31,238 |
+| Server log errors | 0 | 2 Windows Perflib messages from Minecraft's own system information, not from the mod |
 
-## Structures against vanilla (`tools/structures.py`, functional mode, seed 8675309, 1.21.11)
+Fluid leak (water chunk ringed by stone, a stone-centre control; beyond-the-control water blocks after 6,000 ticks): contained 1 (1.21.11) and 0 (26.3), controlled 167 and 50, natural 965 and 835.
 
-The nearest village, stronghold, ancient city, trial chambers, mineshaft, fortress, bastion and End city were generated with and without the mod; the saved blocks in a 5x5 chunk area were counted. Beds, doors, bells, workstations, farmland, crops, stairs, slabs, fences, rails, ladders, spawners, portal frames, chests and light sources are the same in both, with these exceptions: ancient city sculk 107 of 116, light sources 29 of 30; fortress fences 398 of 401; the bastion area has about 10,000 more light blocks (glowstone or sea lantern in a chunk that was assigned that material). Ordinary full blocks (planks, logs, bricks, cobblestone) become the chunk's material, as intended. This shows blocks are present; it does not show villagers behave. Only 1.21.11 was compared, 26.3 was not.
+## Structures, villages, locate, TNT
+
+- **Structures** (`tools/structures.py`, seed 8675309, functional mode, both versions, the nearest village, stronghold, ancient city, trial chambers, mineshaft, fortress, bastion and End city, 5x5 chunks each, vanilla against the mod): beds, bells, workstations, farmland, crops, stairs, slabs, spawners, portal frames, chests and light blocks have identical counts, with these exceptions: stronghold doors 84 against 82 and ladders 17 against 10 (1.21.11 only), ancient city sculk 120 against 116 (1.21.11) and 125 against 114 (26.3), Nether fortress fences 401 against 398 (both). I did not trace the stronghold differences; a void or water chunk in a stronghold would remove a door or ladder that has lost its support, which is the rule for those chunk kinds, but I have not confirmed that this is the cause. Only ordinary full blocks are meant to change.
+- **Villages** (`tools/village.py`, 6 villagers summoned, bread, one night): 26.3 matches vanilla (12 villagers, 5 with beds, 6 with workstations, 5 slept, 2 farmers in both). 1.21.11 does not: vanilla 12 villagers and 5 job sites claimed, with the mod 6 villagers and 1 job site (the composters and cauldrons are present in both worlds; the cauldrons stand in a powder-snow chunk, which I think blocks the path, but I have not verified that). Village behaviour depends on the layout of the chunks around it.
+- **Locate** (`tools/locate.py`): 32 queries per run, both versions, 0 named the wrong material (4 confirmed against generated chunks, 28 predicted).
+- **TNT chains** (`tools/tnt.py`): a chunk of about 30,000 TNT blocks lit on dry ground; primed TNT stays capped at 2,000; quiet after about 140 seconds, 1 to 2 overload warnings, the server stays up (both versions).
+- **Generation-induced explosions** (`tools/hazards.py`, 3,000 ticks after generating 400 chunks, with a TNT chunk forced every fourth chunk): TNT counts unchanged in every run (1.21.11 Overworld 431,489 and 554,653; 26.3 Overworld 405,227 and 594,098; Nether 318,410 and 318,278), no fire. TNT chunks with TNT touching natural lava: 6 to 8 per run in the Overworld, all 16 in the Nether. Lava does not ignite TNT by touching.
+- **End towers** (`tools/towers.py`, seeds 4242 and 777, both versions): 40,655 tower blocks, 0 differ from vanilla, 0 extra. The check skips chunks whose own material is obsidian (it found 0 to 2 per run).
 
 ## Connected clients (`tools/play.py`)
 
-Mineflayer on 1.21.11 and MCProtocolLib on 26.3: client view matches the saved chunk, a second player sees breaking and placing, Nether water is seen by the client, a TNT chunk ignites with flint and steel on dry ground (about 30,000 TNT blocks, see the TNT section), sand falls when support is removed (the forced sand chunk lies under a natural ocean, which now stays water), reconnect after restart works, no server errors. Both versions pass.
+Mineflayer on 1.21.11 and MCProtocolLib on 26.3. Both versions: the client view matches the saved chunk, a second player sees breaking and placing, Nether water is seen by the client, a TNT chunk ignites, sand falls when support is removed, a client reconnects after a restart, no server errors.
 
-## Fluid behaviour (`tools/verify.py leak`)
+## Performance
 
-A water chunk ringed by stone chunks; the same layout with a stone centre is the control, and only water beyond the control counts as a leak. After 6000 ticks:
+One run each on one developer machine that also runs other servers; the numbers move by 2 to 4 times between identical runs, so read them as orders of magnitude only. Previous implementation = the jars from commit `b641a91`, built in a worktree.
 
-| Mode | 1.21.11 | 26.3 |
-|---|---|---|
-| contained | 2 | 0 |
-| controlled (budget 1024) | 56 | 13 |
-| natural | 887 | 835 |
+Wall-clock chunk generation with `forceload` (`tools/perf.py`, Overworld 20x20 chunks, Nether 14x14), ms per chunk, and the mod's own pass per chunk:
 
-Restart check: re-reading the same 144 chunks after a restart, 4 differ, none was re-marked, and the mod processed 0 chunks. The four differ through vanilla physics: water washing cobweb away, mycelium and grass turning to dirt, water spreading, budding amethyst growing buds. Nothing is regenerated.
-
-## Performance (`tools/perf.py`)
-
-Wall-clock time to generate chunks with `forceload`, one run each on one developer machine. Overworld 20x20 chunks, Nether 14x14. Noisy: differences under about 20% are not meaningful. Mod pass is the mod's own time per chunk.
-
-| ms per chunk (wall) | 1.21.11 Overworld | 1.21.11 Nether | 26.3 Overworld | 26.3 Nether |
+| | 1.21.11 Overworld | 1.21.11 Nether | 26.3 Overworld | 26.3 Nether |
 |---|---|---|---|---|
-| Mod disabled | 164 | 146 | 136 | 105 |
-| Classic | 157 | 158 | 122 | 105 |
-| Extreme (auto = controlled) | 131 | 146 | 134 | 124 |
-| Extreme, natural fluids | 145 | 231 | not run | not run |
-| Extreme, contained | 169 | 186 | not run | not run |
+| Mod disabled | 145 | 153 | 85 | 81 |
+| Current | 165 (pass 7.7 ms) | 151 (3.6 ms) | 93 (4.8 ms) | 90 (4.4 ms) |
+| Previous | 153 (7.6 ms) | 166 (4.0 ms) | 148 (11.8 ms) | 114 (8.7 ms) |
 
-The mod pass takes 4 to 10 ms per chunk. These numbers are far better than the previous implementation, which measured 217 and 1124 ms (1.21.11 Overworld, Classic and Extreme): special chunks are much rarer now and natural fluids are no longer converted, so far fewer fluid updates are queued. The previous figures were taken with older settings and are not a controlled comparison. Chunk generation was measured, not play-time lag from flowing fluids or lit TNT, and expensive block-entity blocks are not in the pool at all.
+Live server load (`tools/live.py`), mean ms per tick sampled once per stop (lower is better):
 
-## Follow-up round (rebuilt jars, 1.21.11 and 26.3)
+| | vanilla | previous | current |
+|---|---|---|---|
+| 1.21.11, one player, 40 stops | 341 | 429 | 505 |
+| 1.21.11, three players, 30 stops each | 687 | 545 | 785 |
+| 26.3, one player, three runs | 37, 28, 53 | 110, 55, 59 | 112, 66, 47 |
+| 26.3, three players, 30 stops each | 35 | 54 | 27 |
 
-**TNT chains.** An earlier "one TNT primed" result was a test error: the lit block touched natural water (explosions under water destroy nothing) and the primed count was parsed with the wrong case ("Test passed. Count: N"). On dry ground (`tools/tnt.py`, flint and steel or a summoned primed TNT) a TNT chunk of about 30,000 blocks chains normally: 30,070 to 573 blocks after 40 s on 1.21.11 (cap 2000 primed at once, so it takes longer than uncapped), 30,117 to 2,581 on 26.3 (the rest sits under water or out of reach). Vanilla control (7,936 TNT filled): fully cleared, peak 122 ms per tick.
-Generation-induced explosions (`tools/hazards.py`, 3000 ticks after generating about 1,000 chunks per seed): TNT counts did not change on seeds 11 and 22 (680,737 and 680,302 blocks) or in the Nether (447,762). About a third of TNT chunks still have some blocks touching lava across a chunk border (351 to 554 blocks per seed); none ignited. Natural lava inside a TNT chunk now becomes TNT, so no lava touches the charges in the chunk itself (previously the chunk was swapped for a safe material).
-
-**End towers** (`tools/towers.py`, seeds 4242 and 777, both versions): 40,655 tower blocks in 434 obsidian columns, 0 differ from vanilla, 0 extra.
-
-**Structures** (`tools/structures.py`, seed 8675309, both versions, nearest structures, vanilla vs mod): beds, doors, bells, workstations, farmland, crops, spawners, portal frames, fences and light blocks match, except the Nether fortress fences (401 vs 398 on 26.3) and the ancient city. The earlier "10,000 extra light blocks" in the bastion was a test bug (`sea_lantern` matched the lantern pattern); light blocks are 1 vs 1. Ancient city: sculk catalysts were replaced because they are full cubes; they are now kept (9 vs 10 on 1.21.11, 10 vs 7 on 26.3). Remaining gaps are sculk sensors (52 vs 49, 56 vs 49), shriekers (3 vs 2) and sculk veins, which the generator also places outside the structure pieces; those count as ordinary terrain.
-
-**Villages** (`tools/village.py`, 6 villagers summoned, crops ripened, bread given, then a night): vanilla and mod both go from 6 to 12 villagers (breeding works), 5 claim beds and all 5 sleep by night; job-site claims 6 vs 5 (1.21.11 seed 8675309), 6 vs 5 (26.3), 3 vs 3 (seed 424242); farmers 2 vs 1; ripe crops left after five minutes 22 vs 39 (1.21.11) and 33 vs 43 (26.3), with all 54 crops ripened. Differences are within what two vanilla runs also show, but this is a small sample. Workstation blocks in the villages found are the same. Navigation was not measured directly; sleeping and job claims need a path to the bed or site.
-
-**Locate** (`tools/locate.py`, 32 queries per run, both versions, 3 seeds): 0 named the wrong material. Because natural lava in a TNT chunk no longer changes its material, an ungenerated chunk's plan is its final material, so locate no longer generates chunks. Loaded chunks report their saved material.
-
-**Fluid leakage (same-mode control, 1.21.11, 6000 ticks):** contained 2 blocks in 1 chunk (constant from generation), controlled 77 in 8 chunks, natural 962 in 9 chunks. Controlled leakage is bounded by `fluids.updateBudgetPerChunk` (default 1024).
-
-**Live server performance** (`tools/live.py`, 1.21.11, one run each, noisy). Sprint of 2400 ticks of a TNT chunk chain: vanilla 8.9 ms per tick (566 blocks left), current 8.1 (cap 2000), previous implementation 8.2. A water chunk for 3000 ticks: vanilla 0.7, current 0.2, previous 0.2 ms per tick. Exploring 40 stops 96 blocks apart (every chunk new): vanilla 443 ms per tick mean, current 419, previous 786, extreme preset 612. 26.3 TNT chain: peak 139 ms for one tick at the start, 5 ms afterwards, 2 overload warnings.
-
-**Final regression on the packaged jars:** verify (forced, end, spawn, progression, dragon, restart) and play (bot clients: view, sync, Nether water, TNT, sand, reconnect, no server errors) pass on 1.21.11 and 26.3; 38 unit tests pass.
+On 26.3 the current and previous jars are within the run-to-run spread of each other and sit above vanilla; on 1.21.11 the three differ by less than the spread between repeated 26.3 runs, but 1.21.11 was run once and the machine was busy. I cannot claim the mod costs more or less than the previous version in live play; generation is about 10% slower than vanilla in the runs above, and the mod's own pass is well under 10 ms per chunk.
 
 ## Open observations
 
-- Contained mode keeps generated fluids still, but a player breaking a block next to one starts a normal vanilla flow.
+- Contained mode keeps generated fluids still, but a player breaking a block next to one starts a normal vanilla flow. Contained mode also discards the fluid ticks vanilla queued at generation, so a few water cells that vanilla would have turned into source blocks stay flowing.
 - Entity chunks are not implemented.
 - The test harness writes `eula=true` for its throwaway servers.
 - Covered grass and mycelium chunks turn partly to dirt over time (vanilla random ticks).

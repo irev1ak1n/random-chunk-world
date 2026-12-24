@@ -1,0 +1,4 @@
+[1.21.11 seed 8675309] 2304 chunks compared, 2 differ
+   planned minecraft:tnt, generated minecraft:bone_block: 1
+   planned minecraft:tnt, generated minecraft:light_gray_glazed_terracotta: 1
+every difference is a planned TNT chunk that held natural lava: True

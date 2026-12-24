@@ -1,0 +1,4 @@
+[26.3 seed 8675309] 2304 chunks compared, 2 differ
+   planned minecraft:tnt, generated minecraft:stripped_dark_oak_wood: 1
+   planned minecraft:tnt, generated minecraft:purpur_block: 1
+every difference is a planned TNT chunk that held natural lava: True

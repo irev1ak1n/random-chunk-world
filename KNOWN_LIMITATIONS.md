@@ -38,3 +38,15 @@
   room and the blaze spawner room. It does not guarantee a seed can be completed.
 - Spawn safety only runs for brand new worlds and only moves the overworld spawn.
 - Hundreds of thousands of lit TNT blocks are capped (default 2000 per dimension); the extra charges fizzle.
+- Natural water and lava are kept in every chunk kind, so they react with each other as in vanilla: a lava chunk next to
+  natural water makes obsidian and stone, a water chunk over the Nether lava ocean does too, and a void chunk lets liquid
+  flow into the gap. Measured on one seed per version, the generation step itself erased none of it in void, water or lava
+  chunks, and 0.003% or less of the liquid in ordinary chunks changed for reasons I did not trace
+  ([TESTING.md](TESTING.md)).
+- Villages can lose job sites or beds when the chunks around them are blocks villagers cannot cross (powder snow, for
+  example). One seed on 1.21.11 claimed 1 job site against vanilla's 5; the blocks themselves were intact.
+- In structures, a stronghold's doors and ladders and an ancient city's sculk blocks differed slightly from vanilla in the
+  sampled seed (see [TESTING.md](TESTING.md)); the cause is not confirmed.
+- Performance was measured on a busy machine, one to three runs each. Chunk generation was about 10% slower than vanilla
+  and no better or worse than the previous implementation in live play within the noise.
+- No human has played this version. Everything above comes from scripted servers and bot clients.
