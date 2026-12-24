@@ -49,13 +49,20 @@ def flat_share(heights_by_chunk, limit=FLAT):
     return flat, len(heights_by_chunk)
 
 
-def run(version, port, seed, label, config, mod, area):
+def run(version, port, seed, label, config, mod, area, quadrants=False):
     server = mcserver.Server(f"terrain-{version}-{label}", version, port=port, mod=mod,
                              properties={"level-seed": seed})
     server.setup(config=json.dumps(config))
     server.start()
     try:
-        server.forceload(*area)
+        if quadrants:
+            # same chunks, generated in another order, to see how much vanilla differs from itself
+            x1, z1, x2, z2 = area
+            mx, mz = (x1 + x2) // 2, (z1 + z2) // 2
+            for part in ((mx + 1, mz + 1, x2, z2), (x1, z1, mx, mz), (mx + 1, z1, x2, mz), (x1, mz + 1, mx, z2)):
+                server.forceload(*part)
+        else:
+            server.forceload(*area)
         server.command("save-all flush", 240)
         return anvil.read_world(server.dir / "world", "minecraft:overworld")
     finally:
@@ -74,6 +81,18 @@ def main():
         v_surface = heights(vanilla, False)
         v_ground = heights(vanilla, True)
         print(f"\nseed {seed}: {len(v_surface)} vanilla chunks compared")
+        if len(sys.argv) > 4 and sys.argv[4] == "control":
+            again = heights(run(version, port, seed, "vanilla-again", {"enabled": False}, False, area,
+                                quadrants=True), False)
+            common = [k for k in again if k in v_surface]
+            same = sum(1 for k in common if again[k] == v_surface[k])
+            moved = Counter()
+            for k in common:
+                for a, b in zip(again[k], v_surface[k]):
+                    moved[a - b] += 1
+            print(f"  control, vanilla against vanilla generated in another order: {len(common)} chunks, "
+                  f"surface identical in {same}; column height change {dict(moved.most_common(5))}")
+            continue
         for limit in (1, 2, 4, 8):
             fs, n = flat_share(v_surface, limit)
             fg, _ = flat_share(v_ground, limit)

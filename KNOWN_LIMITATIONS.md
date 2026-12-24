@@ -1,6 +1,15 @@
 # Known limitations
 
-- Only 1.21.11 and 26.3 are supported, and neither has been played by a human yet.
+- Supported versions are 1.20.1, 1.21.1, 1.21.11 and 26.3. None of them has been played by a human yet; the tests
+  use scripted bots and real servers.
+- Each jar is pinned to one exact Minecraft version, and a world made on one version should not be moved to another:
+  the pool is a little different on each (312, 331, 341 and 357 materials), so the layout would change.
+- On 1.20.1 the mod rebuilds the vanilla chunk status table so that the neighbours of a chunk have finished their
+  features before it is processed. This adds one ring of generated chunks around loaded areas on that version and is
+  the one place where it works differently from the others. Marks are saved as a plain string in the chunk data
+  there, since Fabric API 0.92 has no data attachments.
+- 1.20.1 has no `/tick` command, so its tests wait in real time and cannot freeze ticks. The "algorithm alone" liquid
+  comparison and the per-tick timing are therefore not available for 1.20.1; its liquid numbers include early physics.
 - Every block in the pool has the same weight. The frequencies were sampled offline over 1.6 million selections per
   version ([docs/FREQUENCIES.md](docs/FREQUENCIES.md)), not tuned by play testing.
 - The layout depends on the pool, adjacency rules, weights and seed. Changing any of them gives a new layout for
@@ -14,9 +23,9 @@
 - `/randomchunks locate` gives the planned material of chunks that are not generated yet, which is the material they
   will get, and the saved material of chunks that are loaded. Changing the configuration after chunks were generated
   makes the saved material differ from the plan; locate shows the saved one for loaded chunks and says so.
-- Natural water and lava stay in ordinary chunks. Natural lava inside a water chunk becomes water, natural water inside
-  a lava chunk becomes lava, and void chunks remove both. Structures in a void, water or lava chunk use a safe solid
-  material for their full blocks.
+- Natural water and lava stay in every kind of chunk, including void, water and lava chunks. Fluids that meet
+  afterwards follow vanilla physics (lava meeting water turns to obsidian or stone). Structures in a void, water or
+  lava chunk use a safe solid material for their full blocks.
 - `fluids.mode: contained` drops vanilla's queued fluid ticks and post-processing marks for the chunk, so
   generated fluids stay put until a player or a neighbouring block change disturbs them. No barriers are
   built. `controlled` lets up to `updateBudgetPerChunk` blocks per chunk flow, so a little spills over edges.

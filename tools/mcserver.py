@@ -95,6 +95,8 @@ class Server:
     def __init__(self, name, version, port=25599, mod=True, extra_mods=(), properties=None, memory=None,
                  jvm_args=()):
         self.version = version
+        # the /tick command arrived in 1.20.3; on 1.20.1 time can only be waited out at 20 ticks a second
+        self.has_tick = version != "1.20.1"
         self.dir = SERVERS / name
         self.port = port
         self.mod = mod
@@ -226,8 +228,23 @@ class Server:
         `tick sprint` answers at once and keeps going in the background, so commands sent right after it
         would otherwise see a half-run world.
         """
+        if not self.has_tick:
+            time.sleep(ticks / 20 + 3)
+            self.text("say sprint over")
+            return "waited in real time"
         self.send(f"tick sprint {ticks}")
         return self.wait_for("Sprint completed|ticks per second", timeout)
+
+    def freeze(self):
+        """Stops ticking where the server can; returns whether it did."""
+        if not self.has_tick:
+            return False
+        self.text("tick freeze")
+        return True
+
+    def unfreeze(self):
+        if self.has_tick:
+            self.text("tick unfreeze")
 
     def text(self, command, timeout=120):
         return "\n".join(self.command(command, timeout))

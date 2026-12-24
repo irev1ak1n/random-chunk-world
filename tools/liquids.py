@@ -27,6 +27,7 @@ os.environ.setdefault("JAVA_HOME_25_X64", r"D:\random-block-world\.jdks\jdk-25.0
 # "water" and "lava" below are source blocks only; flowing ones are separate names and only report as a block.
 PLAIN = {"common", "building", "decorative", "valuable", "functional"}
 IDS = {}
+LOST = []
 
 
 NAMES = {}
@@ -107,7 +108,7 @@ def snapshot(server, dim, size):
 
 
 def settle(server, ticks=1200):
-    server.text("tick unfreeze")
+    server.unfreeze()
     server.sprint(ticks)
 
 
@@ -127,6 +128,16 @@ def compare(vanilla, mod, eligible):
             totals[f"{kind} {name} cells in vanilla"] += int(vmask.sum())
             kept = np.isin(ma, LIQUID[cid])
             totals[f"{kind} {name} source cells that are no liquid at all with the mod"] += int((vmask & ~kept).sum())
+            lost = vmask & ~kept
+            if lost.any() and len(LOST) < 12:
+                # where the first lost cells are, and what is above and below them in vanilla
+                ys, zs, xs = np.nonzero(lost)
+                for y, z, x in list(zip(ys, zs, xs))[:2]:
+                    above = NAMES[int(va[y + 1, z, x])] if y + 1 < va.shape[0] else "-"
+                    below = NAMES[int(va[y - 1, z, x])] if y > 0 else "-"
+                    LOST.append(f"{name} lost in chunk {pos} ({mark}) at x {x} y {int(y) + low} z {z}: "
+                                f"vanilla above {above}, below {below}; mod has {NAMES[int(ma[y, z, x])]}; "
+                                f"{int(lost.sum())} lost in this chunk")
             totals[f"{kind} {name} cells missing with the mod"] += int((vmask & ~mmask).sum())
             totals[f"{kind} {name} cells added by the mod"] += int((~vmask & mmask).sum())
             for found, count in zip(*np.unique(ma[vmask & ~kept], return_counts=True)):
@@ -252,7 +263,7 @@ def main():
                                                              "debug": {"forcedChunks": forced}})):
                 server = start(f"liquids-{version}", version, config, seed, port, mod=mod)
                 try:
-                    server.text("tick freeze")
+                    frozen = server.freeze()
                     generated = snapshot(server, dim, size)
                     settle(server)
                     server.text("randomchunks stats") if mod else None
@@ -269,17 +280,23 @@ def main():
             ok &= not bad and not unstable
             for phase, index, world in (("right after generation, ticks frozen (the algorithm alone)", 0, "mod natural"),
                                         ("after 1200 ticks of physics, default fluids", 1, "mod natural")):
+                LOST.clear()
                 plain = compare(runs["vanilla"][index], runs[world][index], eligible)
                 print(f"   -- ordinary chunks, {phase}")
                 for key in sorted(plain):
                     print(f"      {key}: {plain[key]}")
-                if index == 0:
+                for line in LOST:
+                    print("      example:", line)
+                if index == 0 and not frozen:
+                    print("      (ticks could not be frozen on this version, so these numbers include early fluid physics "
+                          "and are not checked)")
+                if index == 0 and frozen:
                     for name in ("water", "lava"):
                         ok &= plain[f"plain {name} cells missing with the mod"] == 0
                         ok &= plain[f"plain {name} cells turned into the chunk material"] == 0
                     floors = plain["water floors"]
                     ok &= floors == 0 or plain["water floors that became the chunk material"] / floors > 0.97
-            for label, index, title, strict in (("mod+forced", 0, "ticks frozen (the algorithm alone)", True),
+            for label, index, title, strict in (("mod+forced", 0, "ticks frozen (the algorithm alone)", frozen),
                                                ("mod+forced", 1, "after 1200 ticks (physics included)", False)):
                 ok &= special_chunks(runs["vanilla"][index], runs[label][index], kinds_forced, title, strict)
     print("   -- normal fluid physics in a randomized world")

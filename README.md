@@ -11,8 +11,18 @@ lava, TNT, sand or void.
 It is a server-side mod. Unmodded clients can join a dedicated server, and it works in
 single player (the integrated server runs it).
 
-Supported: Minecraft **1.21.11** (Java 21) and **26.3** (Java 25), Fabric Loader 0.20.1+ and
-Fabric API.
+Supported Minecraft versions, one jar each (the details are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)):
+
+| Minecraft | Java | Fabric API tested with |
+|---|---|---|
+| 1.20.1 | 17 | 0.92.13+1.20.1 |
+| 1.21.1 | 21 | 0.116.19+1.21.1 |
+| 1.21.11 | 21 | 0.141.7+1.21.11 |
+| 26.3 | 25 | 0.169.0+26.3 |
+
+All of them need Fabric Loader 0.20.1 or newer (what the tests used) and the matching Fabric API. Every version has the
+same features, commands, configuration and rules; the block pool follows what each version has (312 blocks on 1.20.1,
+331 on 1.21.1, 341 on 1.21.11, 357 on 26.3).
 
 ## Install
 
@@ -55,7 +65,9 @@ New worlds get their spawn moved to dry, solid ground with plain solid chunks ar
 
 ## Build
 
-Gradle must run on JDK 25 (Fabric Loom requires it); each Minecraft version compiles with its own toolchain.
+Gradle must run on JDK 25 (Fabric Loom requires it); each Minecraft version compiles with its own toolchain (Java 17, 21
+or 25). The shared code is in `core` (no Minecraft types) and `mod`; what differs between versions lives in small
+`compat/<layer>` folders that `versions.json` lists per version.
 
 ```powershell
 .\gw.ps1 build
@@ -66,7 +78,7 @@ if `D:\random-block-world` is present; edit it if your layout differs.
 
 ## Docs
 
-[CONFIGURATION.md](CONFIGURATION.md), [docs/FREQUENCIES.md](docs/FREQUENCIES.md), [TESTING.md](TESTING.md), [PLAY_TEST.md](PLAY_TEST.md),
+[CONFIGURATION.md](CONFIGURATION.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), [docs/FREQUENCIES.md](docs/FREQUENCIES.md), [TESTING.md](TESTING.md), [PLAY_TEST.md](PLAY_TEST.md),
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## License

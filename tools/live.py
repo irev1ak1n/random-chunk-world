@@ -31,8 +31,7 @@ def mspt(server):
 
 def sprint(server, ticks):
     started = time.time()
-    server.send(f"tick sprint {ticks}")
-    line = server.wait_for("Sprint completed|ticks per second", 1200)
+    line = server.sprint(ticks, 1200)
     return time.time() - started, line.strip()[-90:]
 
 
