@@ -41,7 +41,7 @@ def tower_blocks(chunks):
 
 def main():
     version = sys.argv[1]
-    port = 25720 if version == "1.21.11" else 25730
+    port = mcserver.port_for(version, 25720, 25730)
     ok = True
     for seed in sys.argv[2].split(","):
         vanilla = tower_blocks(generate(version, seed, "vanilla", {"enabled": False}, port))

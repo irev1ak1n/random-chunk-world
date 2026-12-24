@@ -73,7 +73,7 @@ def mature(server, crops):
 
 
 def run(version, seed, mod):
-    port = 25760 if version == "1.21.11" else 25770
+    port = mcserver.port_for(version, 25760, 25770)
     label = "mod" if mod else "vanilla"
     server = mcserver.Server(f"village-{version}-{label}", version, port=port, properties={"level-seed": seed})
     server.setup(config=json.dumps({} if mod else {"enabled": False}))

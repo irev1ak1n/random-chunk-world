@@ -132,7 +132,9 @@ class Chunk:
                 yield (self.x * 16 + (index & 15), section_y * 16 + (index >> 8), self.z * 16 + ((index >> 4) & 15)), name
 
     def mark(self):
-        return self.nbt.get("fabric:attachments", {}).get("randomchunkworld:processed")
+        # 1.20.1 has no attachment API, so the mod stores the mark as a plain tag
+        return (self.nbt.get("fabric:attachments", {}).get("randomchunkworld:processed")
+                or self.nbt.get("randomchunkworld_processed"))
 
 
 def read_world(world_dir, dimension="minecraft:overworld", only_full=True, reduce=None):

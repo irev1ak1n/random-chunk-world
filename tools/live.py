@@ -111,7 +111,7 @@ def main():
         ring = [f"minecraft:overworld {x} {z} minecraft:stone" for x in range(-3, 4) for z in range(-3, 4)]
         ring.remove("minecraft:overworld 0 0 minecraft:stone")
         config["debug"] = {"forcedChunks": ring + ["minecraft:overworld 0 0 minecraft:water"]}
-    port = 25800 if version == "1.21.11" else 25810
+    port = mcserver.port_for(version, 25800, 25810)
     server = mcserver.Server(f"live-{version}", version, port=port, properties={"level-seed": "4242"})
     server.setup(config=json.dumps(config))
     server.start()

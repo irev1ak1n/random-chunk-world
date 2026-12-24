@@ -22,13 +22,18 @@ MOD_VERSION = re.search(r"^mod_version=(\S+)", (ROOT / "gradle.properties").read
 RUNTIME_DIRS = ("libraries", "versions", ".fabric")
 
 
+def port_for(version, modern, newest):
+    """One port per version so servers of different versions never collide."""
+    return {"1.21.11": modern, "26.3": newest, "1.21.1": modern + 200, "1.20.1": modern + 400}[version]
+
+
 def java_executable(major):
     binary = Path("bin") / ("java.exe" if os.name == "nt" else "java")
     for name in (f"JAVA_HOME_{major}_X64", f"JAVA_HOME_{major}", "JAVA_HOME"):
         home = os.environ.get(name)
         if home and java_major(Path(home)) == major:
             return str(Path(home) / binary)
-    for folder in (ROOT / ".jdks", Path.home() / ".jdks"):
+    for folder in (ROOT / ".jdks", Path.home() / ".jdks", Path(r"D:\random-block-world\.jdks")):
         for home in sorted(folder.glob("*")):
             if java_major(home) == major:
                 return str(home / binary)

@@ -49,7 +49,7 @@ def forced_tnt(dimension, size):
 
 
 def run(version, dimension, size, seed):
-    port = 25740 if version == "1.21.11" else 25750
+    port = mcserver.port_for(version, 25740, 25750)
     server = mcserver.Server(f"hazards-{version}", version, port=port, properties={"level-seed": seed})
     server.setup(config=json.dumps({"spawnSafety": {"enabled": False}, "debug": {"forcedChunks": forced_tnt(dimension, size)}}))
     server.start()

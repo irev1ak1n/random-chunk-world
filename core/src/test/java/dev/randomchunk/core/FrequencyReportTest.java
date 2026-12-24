@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Samples the real material pools of both Minecraft versions through the same ChunkPlan that production uses:
+ * Samples the real material pools of every supported Minecraft version through the same ChunkPlan that production uses:
  * no chunk is generated, only the plan is asked. Writes build/frequencies-VERSION.tsv and a summary.
  */
 class FrequencyReportTest {
@@ -92,9 +92,9 @@ class FrequencyReportTest {
     }
 
     @Test
-    void sampleBothCatalogs() throws Exception {
+    void sampleEveryCatalog() throws Exception {
         boolean any = false;
-        for (String version : new String[]{"1.21.11", "26.3"}) {
+        for (String version : new String[]{"1.20.1", "1.21.1", "1.21.11", "26.3"}) {
             List<Material> pool = catalog(version);
             if (pool == null) {
                 continue;

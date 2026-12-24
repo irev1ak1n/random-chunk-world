@@ -1,4 +1,4 @@
-"""Connected-client checks: a bot (Mineflayer on 1.21.11, MCProtocolLib client on 26.3) joins a real dedicated server."""
+"""Connected-client checks: a bot (Mineflayer, or an MCProtocolLib client on 26.3) joins a real dedicated server."""
 import json
 import os
 import random
@@ -170,4 +170,4 @@ def run(version, port):
 
 if __name__ == "__main__":
     version = sys.argv[1]
-    run(version, 25640 if version == "1.21.11" else 25650)
+    run(version, mcserver.port_for(version, 25640, 25650))

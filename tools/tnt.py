@@ -30,7 +30,7 @@ def mspt(server):
 
 
 def run(version, mode, cap):
-    port = 25700 if version == "1.21.11" else 25710
+    port = mcserver.port_for(version, 25700, 25710)
     config = {"spawnSafety": {"enabled": False}, "tnt": {"maxPrimedPerDimension": cap}}
     if mode == "vanilla":
         config = {"enabled": False}

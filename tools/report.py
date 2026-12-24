@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 root = Path(__file__).parent.parent
-VERSIONS = ("1.21.11", "26.3")
+VERSIONS = ("1.20.1", "1.21.1", "1.21.11", "26.3")
 PREVIOUS = "4abf36a"
 SPECIAL = ("minecraft:tnt", "minecraft:water", "minecraft:lava", "minecraft:air")
 

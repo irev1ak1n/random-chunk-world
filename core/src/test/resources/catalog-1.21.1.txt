@@ -1,0 +1,1060 @@
+minecraft:acacia_button excluded not a full block
+minecraft:acacia_door excluded not a full block
+minecraft:acacia_fence excluded not a full block
+minecraft:acacia_fence_gate excluded not a full block
+minecraft:acacia_hanging_sign excluded not a full block
+minecraft:acacia_leaves decorative
+minecraft:acacia_log decorative
+minecraft:acacia_planks decorative
+minecraft:acacia_pressure_plate excluded not a full block
+minecraft:acacia_sapling excluded not a full block
+minecraft:acacia_sign excluded not a full block
+minecraft:acacia_slab excluded not a full block
+minecraft:acacia_stairs excluded not a full block
+minecraft:acacia_trapdoor excluded not a full block
+minecraft:acacia_wall_hanging_sign excluded not a full block
+minecraft:acacia_wall_sign excluded not a full block
+minecraft:acacia_wood decorative
+minecraft:activator_rail excluded not a full block
+minecraft:air void
+minecraft:allium excluded not a full block
+minecraft:amethyst_block decorative
+minecraft:amethyst_cluster excluded not a full block
+minecraft:ancient_debris valuable
+minecraft:andesite common
+minecraft:andesite_slab excluded not a full block
+minecraft:andesite_stairs excluded not a full block
+minecraft:andesite_wall excluded not a full block
+minecraft:anvil excluded gravity: falls
+minecraft:attached_melon_stem excluded not a full block
+minecraft:attached_pumpkin_stem excluded not a full block
+minecraft:azalea excluded not a full block
+minecraft:azalea_leaves decorative
+minecraft:azure_bluet excluded not a full block
+minecraft:bamboo excluded not a full block
+minecraft:bamboo_block decorative
+minecraft:bamboo_button excluded not a full block
+minecraft:bamboo_door excluded not a full block
+minecraft:bamboo_fence excluded not a full block
+minecraft:bamboo_fence_gate excluded not a full block
+minecraft:bamboo_hanging_sign excluded not a full block
+minecraft:bamboo_mosaic decorative
+minecraft:bamboo_mosaic_slab excluded not a full block
+minecraft:bamboo_mosaic_stairs excluded not a full block
+minecraft:bamboo_planks decorative
+minecraft:bamboo_pressure_plate excluded not a full block
+minecraft:bamboo_sapling excluded not a full block
+minecraft:bamboo_sign excluded not a full block
+minecraft:bamboo_slab excluded not a full block
+minecraft:bamboo_stairs excluded not a full block
+minecraft:bamboo_trapdoor excluded not a full block
+minecraft:bamboo_wall_hanging_sign excluded not a full block
+minecraft:bamboo_wall_sign excluded not a full block
+minecraft:barrel excluded block entity
+minecraft:barrier excluded unbreakable or structural
+minecraft:basalt common
+minecraft:beacon excluded block entity
+minecraft:bedrock excluded unbreakable or structural
+minecraft:bee_nest excluded block entity
+minecraft:beehive excluded block entity
+minecraft:beetroots excluded not a full block
+minecraft:bell excluded not a full block
+minecraft:big_dripleaf excluded not a full block
+minecraft:big_dripleaf_stem excluded not a full block
+minecraft:birch_button excluded not a full block
+minecraft:birch_door excluded not a full block
+minecraft:birch_fence excluded not a full block
+minecraft:birch_fence_gate excluded not a full block
+minecraft:birch_hanging_sign excluded not a full block
+minecraft:birch_leaves decorative
+minecraft:birch_log decorative
+minecraft:birch_planks decorative
+minecraft:birch_pressure_plate excluded not a full block
+minecraft:birch_sapling excluded not a full block
+minecraft:birch_sign excluded not a full block
+minecraft:birch_slab excluded not a full block
+minecraft:birch_stairs excluded not a full block
+minecraft:birch_trapdoor excluded not a full block
+minecraft:birch_wall_hanging_sign excluded not a full block
+minecraft:birch_wall_sign excluded not a full block
+minecraft:birch_wood decorative
+minecraft:black_banner excluded not a full block
+minecraft:black_bed excluded not a full block
+minecraft:black_candle excluded not a full block
+minecraft:black_candle_cake excluded not a full block
+minecraft:black_carpet excluded not a full block
+minecraft:black_concrete building
+minecraft:black_concrete_powder excluded gravity: falls
+minecraft:black_glazed_terracotta decorative
+minecraft:black_shulker_box excluded block entity
+minecraft:black_stained_glass decorative
+minecraft:black_stained_glass_pane excluded not a full block
+minecraft:black_terracotta common
+minecraft:black_wall_banner excluded not a full block
+minecraft:black_wool decorative
+minecraft:blackstone common
+minecraft:blackstone_slab excluded not a full block
+minecraft:blackstone_stairs excluded not a full block
+minecraft:blackstone_wall excluded not a full block
+minecraft:blast_furnace excluded block entity
+minecraft:blue_banner excluded not a full block
+minecraft:blue_bed excluded not a full block
+minecraft:blue_candle excluded not a full block
+minecraft:blue_candle_cake excluded not a full block
+minecraft:blue_carpet excluded not a full block
+minecraft:blue_concrete building
+minecraft:blue_concrete_powder excluded gravity: falls
+minecraft:blue_glazed_terracotta decorative
+minecraft:blue_ice common
+minecraft:blue_orchid excluded not a full block
+minecraft:blue_shulker_box excluded block entity
+minecraft:blue_stained_glass decorative
+minecraft:blue_stained_glass_pane excluded not a full block
+minecraft:blue_terracotta common
+minecraft:blue_wall_banner excluded not a full block
+minecraft:blue_wool decorative
+minecraft:bone_block functional
+minecraft:bookshelf functional
+minecraft:brain_coral excluded not a full block
+minecraft:brain_coral_block excluded unstable: dies without water
+minecraft:brain_coral_fan excluded not a full block
+minecraft:brain_coral_wall_fan excluded not a full block
+minecraft:brewing_stand excluded not a full block
+minecraft:brick_slab excluded not a full block
+minecraft:brick_stairs excluded not a full block
+minecraft:brick_wall excluded not a full block
+minecraft:bricks building
+minecraft:brown_banner excluded not a full block
+minecraft:brown_bed excluded not a full block
+minecraft:brown_candle excluded not a full block
+minecraft:brown_candle_cake excluded not a full block
+minecraft:brown_carpet excluded not a full block
+minecraft:brown_concrete building
+minecraft:brown_concrete_powder excluded gravity: falls
+minecraft:brown_glazed_terracotta decorative
+minecraft:brown_mushroom excluded not a full block
+minecraft:brown_mushroom_block decorative
+minecraft:brown_shulker_box excluded block entity
+minecraft:brown_stained_glass decorative
+minecraft:brown_stained_glass_pane excluded not a full block
+minecraft:brown_terracotta common
+minecraft:brown_wall_banner excluded not a full block
+minecraft:brown_wool decorative
+minecraft:bubble_column excluded not a full block
+minecraft:bubble_coral excluded not a full block
+minecraft:bubble_coral_block excluded unstable: dies without water
+minecraft:bubble_coral_fan excluded not a full block
+minecraft:bubble_coral_wall_fan excluded not a full block
+minecraft:budding_amethyst decorative
+minecraft:cactus excluded not a full block
+minecraft:cake excluded not a full block
+minecraft:calcite common
+minecraft:calibrated_sculk_sensor excluded not a full block
+minecraft:campfire excluded not a full block
+minecraft:candle excluded not a full block
+minecraft:candle_cake excluded not a full block
+minecraft:carrots excluded not a full block
+minecraft:cartography_table excluded villager block
+minecraft:carved_pumpkin functional
+minecraft:cauldron excluded not a full block
+minecraft:cave_air excluded air
+minecraft:cave_vines excluded not a full block
+minecraft:cave_vines_plant excluded not a full block
+minecraft:chain excluded not a full block
+minecraft:chain_command_block excluded block entity
+minecraft:cherry_button excluded not a full block
+minecraft:cherry_door excluded not a full block
+minecraft:cherry_fence excluded not a full block
+minecraft:cherry_fence_gate excluded not a full block
+minecraft:cherry_hanging_sign excluded not a full block
+minecraft:cherry_leaves decorative
+minecraft:cherry_log decorative
+minecraft:cherry_planks decorative
+minecraft:cherry_pressure_plate excluded not a full block
+minecraft:cherry_sapling excluded not a full block
+minecraft:cherry_sign excluded not a full block
+minecraft:cherry_slab excluded not a full block
+minecraft:cherry_stairs excluded not a full block
+minecraft:cherry_trapdoor excluded not a full block
+minecraft:cherry_wall_hanging_sign excluded not a full block
+minecraft:cherry_wall_sign excluded not a full block
+minecraft:cherry_wood decorative
+minecraft:chest excluded not a full block
+minecraft:chipped_anvil excluded gravity: falls
+minecraft:chiseled_bookshelf excluded block entity
+minecraft:chiseled_copper excluded unstable: oxidises
+minecraft:chiseled_deepslate building
+minecraft:chiseled_nether_bricks building
+minecraft:chiseled_polished_blackstone building
+minecraft:chiseled_quartz_block building
+minecraft:chiseled_red_sandstone building
+minecraft:chiseled_sandstone building
+minecraft:chiseled_stone_bricks building
+minecraft:chiseled_tuff building
+minecraft:chiseled_tuff_bricks building
+minecraft:chorus_flower excluded unstable: pops off without support
+minecraft:chorus_plant excluded unstable: pops off without support
+minecraft:clay common
+minecraft:coal_block valuable
+minecraft:coal_ore valuable
+minecraft:coarse_dirt common
+minecraft:cobbled_deepslate decorative
+minecraft:cobbled_deepslate_slab excluded not a full block
+minecraft:cobbled_deepslate_stairs excluded not a full block
+minecraft:cobbled_deepslate_wall excluded not a full block
+minecraft:cobblestone building
+minecraft:cobblestone_slab excluded not a full block
+minecraft:cobblestone_stairs excluded not a full block
+minecraft:cobblestone_wall excluded not a full block
+minecraft:cobweb hazardous
+minecraft:cocoa excluded not a full block
+minecraft:command_block excluded block entity
+minecraft:comparator excluded not a full block
+minecraft:composter excluded not a full block
+minecraft:conduit excluded not a full block
+minecraft:copper_block excluded unstable: oxidises
+minecraft:copper_bulb excluded unstable: oxidises
+minecraft:copper_door excluded unstable: oxidises
+minecraft:copper_grate excluded unstable: oxidises
+minecraft:copper_ore valuable
+minecraft:copper_trapdoor excluded unstable: oxidises
+minecraft:cornflower excluded not a full block
+minecraft:cracked_deepslate_bricks building
+minecraft:cracked_deepslate_tiles decorative
+minecraft:cracked_nether_bricks building
+minecraft:cracked_polished_blackstone_bricks building
+minecraft:cracked_stone_bricks building
+minecraft:crafter excluded block entity
+minecraft:crafting_table functional
+minecraft:creeper_head excluded not a full block
+minecraft:creeper_wall_head excluded not a full block
+minecraft:crimson_button excluded not a full block
+minecraft:crimson_door excluded not a full block
+minecraft:crimson_fence excluded not a full block
+minecraft:crimson_fence_gate excluded not a full block
+minecraft:crimson_fungus excluded not a full block
+minecraft:crimson_hanging_sign excluded not a full block
+minecraft:crimson_hyphae decorative
+minecraft:crimson_nylium excluded unstable: turns to netherrack when covered
+minecraft:crimson_planks decorative
+minecraft:crimson_pressure_plate excluded not a full block
+minecraft:crimson_roots excluded not a full block
+minecraft:crimson_sign excluded not a full block
+minecraft:crimson_slab excluded not a full block
+minecraft:crimson_stairs excluded not a full block
+minecraft:crimson_stem decorative
+minecraft:crimson_trapdoor excluded not a full block
+minecraft:crimson_wall_hanging_sign excluded not a full block
+minecraft:crimson_wall_sign excluded not a full block
+minecraft:crying_obsidian decorative
+minecraft:cut_copper excluded unstable: oxidises
+minecraft:cut_copper_slab excluded unstable: oxidises
+minecraft:cut_copper_stairs excluded unstable: oxidises
+minecraft:cut_red_sandstone building
+minecraft:cut_red_sandstone_slab excluded not a full block
+minecraft:cut_sandstone building
+minecraft:cut_sandstone_slab excluded not a full block
+minecraft:cyan_banner excluded not a full block
+minecraft:cyan_bed excluded not a full block
+minecraft:cyan_candle excluded not a full block
+minecraft:cyan_candle_cake excluded not a full block
+minecraft:cyan_carpet excluded not a full block
+minecraft:cyan_concrete building
+minecraft:cyan_concrete_powder excluded gravity: falls
+minecraft:cyan_glazed_terracotta decorative
+minecraft:cyan_shulker_box excluded block entity
+minecraft:cyan_stained_glass decorative
+minecraft:cyan_stained_glass_pane excluded not a full block
+minecraft:cyan_terracotta common
+minecraft:cyan_wall_banner excluded not a full block
+minecraft:cyan_wool decorative
+minecraft:damaged_anvil excluded gravity: falls
+minecraft:dandelion excluded not a full block
+minecraft:dark_oak_button excluded not a full block
+minecraft:dark_oak_door excluded not a full block
+minecraft:dark_oak_fence excluded not a full block
+minecraft:dark_oak_fence_gate excluded not a full block
+minecraft:dark_oak_hanging_sign excluded not a full block
+minecraft:dark_oak_leaves decorative
+minecraft:dark_oak_log decorative
+minecraft:dark_oak_planks decorative
+minecraft:dark_oak_pressure_plate excluded not a full block
+minecraft:dark_oak_sapling excluded not a full block
+minecraft:dark_oak_sign excluded not a full block
+minecraft:dark_oak_slab excluded not a full block
+minecraft:dark_oak_stairs excluded not a full block
+minecraft:dark_oak_trapdoor excluded not a full block
+minecraft:dark_oak_wall_hanging_sign excluded not a full block
+minecraft:dark_oak_wall_sign excluded not a full block
+minecraft:dark_oak_wood decorative
+minecraft:dark_prismarine building
+minecraft:dark_prismarine_slab excluded not a full block
+minecraft:dark_prismarine_stairs excluded not a full block
+minecraft:daylight_detector excluded not a full block
+minecraft:dead_brain_coral excluded not a full block
+minecraft:dead_brain_coral_block decorative
+minecraft:dead_brain_coral_fan excluded not a full block
+minecraft:dead_brain_coral_wall_fan excluded not a full block
+minecraft:dead_bubble_coral excluded not a full block
+minecraft:dead_bubble_coral_block decorative
+minecraft:dead_bubble_coral_fan excluded not a full block
+minecraft:dead_bubble_coral_wall_fan excluded not a full block
+minecraft:dead_bush excluded not a full block
+minecraft:dead_fire_coral excluded not a full block
+minecraft:dead_fire_coral_block decorative
+minecraft:dead_fire_coral_fan excluded not a full block
+minecraft:dead_fire_coral_wall_fan excluded not a full block
+minecraft:dead_horn_coral excluded not a full block
+minecraft:dead_horn_coral_block decorative
+minecraft:dead_horn_coral_fan excluded not a full block
+minecraft:dead_horn_coral_wall_fan excluded not a full block
+minecraft:dead_tube_coral excluded not a full block
+minecraft:dead_tube_coral_block decorative
+minecraft:dead_tube_coral_fan excluded not a full block
+minecraft:dead_tube_coral_wall_fan excluded not a full block
+minecraft:decorated_pot excluded not a full block
+minecraft:deepslate common
+minecraft:deepslate_brick_slab excluded not a full block
+minecraft:deepslate_brick_stairs excluded not a full block
+minecraft:deepslate_brick_wall excluded not a full block
+minecraft:deepslate_bricks building
+minecraft:deepslate_coal_ore valuable
+minecraft:deepslate_copper_ore valuable
+minecraft:deepslate_diamond_ore valuable
+minecraft:deepslate_emerald_ore valuable
+minecraft:deepslate_gold_ore valuable
+minecraft:deepslate_iron_ore valuable
+minecraft:deepslate_lapis_ore valuable
+minecraft:deepslate_redstone_ore valuable
+minecraft:deepslate_tile_slab excluded not a full block
+minecraft:deepslate_tile_stairs excluded not a full block
+minecraft:deepslate_tile_wall excluded not a full block
+minecraft:deepslate_tiles decorative
+minecraft:detector_rail excluded not a full block
+minecraft:diamond_block valuable
+minecraft:diamond_ore valuable
+minecraft:diorite common
+minecraft:diorite_slab excluded not a full block
+minecraft:diorite_stairs excluded not a full block
+minecraft:diorite_wall excluded not a full block
+minecraft:dirt common
+minecraft:dirt_path excluded not a full block
+minecraft:dispenser excluded block entity
+minecraft:dragon_egg excluded unstable: falls
+minecraft:dragon_head excluded not a full block
+minecraft:dragon_wall_head excluded not a full block
+minecraft:dried_kelp_block functional
+minecraft:dripstone_block common
+minecraft:dropper excluded block entity
+minecraft:emerald_block valuable
+minecraft:emerald_ore valuable
+minecraft:enchanting_table excluded not a full block
+minecraft:end_gateway excluded not a full block
+minecraft:end_portal excluded not a full block
+minecraft:end_portal_frame excluded not a full block
+minecraft:end_rod excluded not a full block
+minecraft:end_stone common
+minecraft:end_stone_brick_slab excluded not a full block
+minecraft:end_stone_brick_stairs excluded not a full block
+minecraft:end_stone_brick_wall excluded not a full block
+minecraft:end_stone_bricks building
+minecraft:ender_chest excluded not a full block
+minecraft:exposed_chiseled_copper excluded unstable: oxidises
+minecraft:exposed_copper excluded unstable: oxidises
+minecraft:exposed_copper_bulb excluded unstable: oxidises
+minecraft:exposed_copper_door excluded unstable: oxidises
+minecraft:exposed_copper_grate excluded unstable: oxidises
+minecraft:exposed_copper_trapdoor excluded unstable: oxidises
+minecraft:exposed_cut_copper excluded unstable: oxidises
+minecraft:exposed_cut_copper_slab excluded unstable: oxidises
+minecraft:exposed_cut_copper_stairs excluded unstable: oxidises
+minecraft:farmland excluded not a full block
+minecraft:fern excluded not a full block
+minecraft:fire excluded not a full block
+minecraft:fire_coral excluded not a full block
+minecraft:fire_coral_block excluded unstable: dies without water
+minecraft:fire_coral_fan excluded not a full block
+minecraft:fire_coral_wall_fan excluded not a full block
+minecraft:fletching_table excluded villager block
+minecraft:flower_pot excluded not a full block
+minecraft:flowering_azalea excluded not a full block
+minecraft:flowering_azalea_leaves decorative
+minecraft:frogspawn excluded not a full block
+minecraft:frosted_ice excluded unstable: melts
+minecraft:furnace excluded block entity
+minecraft:gilded_blackstone valuable
+minecraft:glass decorative
+minecraft:glass_pane excluded not a full block
+minecraft:glow_lichen excluded not a full block
+minecraft:glowstone functional
+minecraft:gold_block valuable
+minecraft:gold_ore valuable
+minecraft:granite common
+minecraft:granite_slab excluded not a full block
+minecraft:granite_stairs excluded not a full block
+minecraft:granite_wall excluded not a full block
+minecraft:grass_block excluded unstable: turns to dirt when covered
+minecraft:gravel excluded gravity: falls
+minecraft:gray_banner excluded not a full block
+minecraft:gray_bed excluded not a full block
+minecraft:gray_candle excluded not a full block
+minecraft:gray_candle_cake excluded not a full block
+minecraft:gray_carpet excluded not a full block
+minecraft:gray_concrete building
+minecraft:gray_concrete_powder excluded gravity: falls
+minecraft:gray_glazed_terracotta decorative
+minecraft:gray_shulker_box excluded block entity
+minecraft:gray_stained_glass decorative
+minecraft:gray_stained_glass_pane excluded not a full block
+minecraft:gray_terracotta common
+minecraft:gray_wall_banner excluded not a full block
+minecraft:gray_wool decorative
+minecraft:green_banner excluded not a full block
+minecraft:green_bed excluded not a full block
+minecraft:green_candle excluded not a full block
+minecraft:green_candle_cake excluded not a full block
+minecraft:green_carpet excluded not a full block
+minecraft:green_concrete building
+minecraft:green_concrete_powder excluded gravity: falls
+minecraft:green_glazed_terracotta decorative
+minecraft:green_shulker_box excluded block entity
+minecraft:green_stained_glass decorative
+minecraft:green_stained_glass_pane excluded not a full block
+minecraft:green_terracotta common
+minecraft:green_wall_banner excluded not a full block
+minecraft:green_wool decorative
+minecraft:grindstone excluded not a full block
+minecraft:hanging_roots excluded not a full block
+minecraft:hay_block functional
+minecraft:heavy_core excluded not a full block
+minecraft:heavy_weighted_pressure_plate excluded not a full block
+minecraft:honey_block functional
+minecraft:honeycomb_block decorative
+minecraft:hopper excluded not a full block
+minecraft:horn_coral excluded not a full block
+minecraft:horn_coral_block excluded unstable: dies without water
+minecraft:horn_coral_fan excluded not a full block
+minecraft:horn_coral_wall_fan excluded not a full block
+minecraft:ice excluded unstable: melts
+minecraft:infested_chiseled_stone_bricks infested
+minecraft:infested_cobblestone infested
+minecraft:infested_cracked_stone_bricks infested
+minecraft:infested_deepslate infested
+minecraft:infested_mossy_stone_bricks infested
+minecraft:infested_stone infested
+minecraft:infested_stone_bricks infested
+minecraft:iron_bars excluded not a full block
+minecraft:iron_block valuable
+minecraft:iron_door excluded not a full block
+minecraft:iron_ore valuable
+minecraft:iron_trapdoor excluded not a full block
+minecraft:jack_o_lantern functional
+minecraft:jigsaw excluded block entity
+minecraft:jukebox excluded block entity
+minecraft:jungle_button excluded not a full block
+minecraft:jungle_door excluded not a full block
+minecraft:jungle_fence excluded not a full block
+minecraft:jungle_fence_gate excluded not a full block
+minecraft:jungle_hanging_sign excluded not a full block
+minecraft:jungle_leaves decorative
+minecraft:jungle_log decorative
+minecraft:jungle_planks decorative
+minecraft:jungle_pressure_plate excluded not a full block
+minecraft:jungle_sapling excluded not a full block
+minecraft:jungle_sign excluded not a full block
+minecraft:jungle_slab excluded not a full block
+minecraft:jungle_stairs excluded not a full block
+minecraft:jungle_trapdoor excluded not a full block
+minecraft:jungle_wall_hanging_sign excluded not a full block
+minecraft:jungle_wall_sign excluded not a full block
+minecraft:jungle_wood decorative
+minecraft:kelp excluded not a full block
+minecraft:kelp_plant excluded not a full block
+minecraft:ladder excluded not a full block
+minecraft:lantern excluded not a full block
+minecraft:lapis_block valuable
+minecraft:lapis_ore valuable
+minecraft:large_amethyst_bud excluded not a full block
+minecraft:large_fern excluded not a full block
+minecraft:lava lava
+minecraft:lava_cauldron excluded not a full block
+minecraft:lectern excluded not a full block
+minecraft:lever excluded not a full block
+minecraft:light excluded not a full block
+minecraft:light_blue_banner excluded not a full block
+minecraft:light_blue_bed excluded not a full block
+minecraft:light_blue_candle excluded not a full block
+minecraft:light_blue_candle_cake excluded not a full block
+minecraft:light_blue_carpet excluded not a full block
+minecraft:light_blue_concrete building
+minecraft:light_blue_concrete_powder excluded gravity: falls
+minecraft:light_blue_glazed_terracotta decorative
+minecraft:light_blue_shulker_box excluded block entity
+minecraft:light_blue_stained_glass decorative
+minecraft:light_blue_stained_glass_pane excluded not a full block
+minecraft:light_blue_terracotta common
+minecraft:light_blue_wall_banner excluded not a full block
+minecraft:light_blue_wool decorative
+minecraft:light_gray_banner excluded not a full block
+minecraft:light_gray_bed excluded not a full block
+minecraft:light_gray_candle excluded not a full block
+minecraft:light_gray_candle_cake excluded not a full block
+minecraft:light_gray_carpet excluded not a full block
+minecraft:light_gray_concrete building
+minecraft:light_gray_concrete_powder excluded gravity: falls
+minecraft:light_gray_glazed_terracotta decorative
+minecraft:light_gray_shulker_box excluded block entity
+minecraft:light_gray_stained_glass decorative
+minecraft:light_gray_stained_glass_pane excluded not a full block
+minecraft:light_gray_terracotta common
+minecraft:light_gray_wall_banner excluded not a full block
+minecraft:light_gray_wool decorative
+minecraft:light_weighted_pressure_plate excluded not a full block
+minecraft:lightning_rod excluded not a full block
+minecraft:lilac excluded not a full block
+minecraft:lily_of_the_valley excluded not a full block
+minecraft:lily_pad excluded not a full block
+minecraft:lime_banner excluded not a full block
+minecraft:lime_bed excluded not a full block
+minecraft:lime_candle excluded not a full block
+minecraft:lime_candle_cake excluded not a full block
+minecraft:lime_carpet excluded not a full block
+minecraft:lime_concrete building
+minecraft:lime_concrete_powder excluded gravity: falls
+minecraft:lime_glazed_terracotta decorative
+minecraft:lime_shulker_box excluded block entity
+minecraft:lime_stained_glass decorative
+minecraft:lime_stained_glass_pane excluded not a full block
+minecraft:lime_terracotta common
+minecraft:lime_wall_banner excluded not a full block
+minecraft:lime_wool decorative
+minecraft:lodestone excluded villager block
+minecraft:loom excluded villager block
+minecraft:magenta_banner excluded not a full block
+minecraft:magenta_bed excluded not a full block
+minecraft:magenta_candle excluded not a full block
+minecraft:magenta_candle_cake excluded not a full block
+minecraft:magenta_carpet excluded not a full block
+minecraft:magenta_concrete building
+minecraft:magenta_concrete_powder excluded gravity: falls
+minecraft:magenta_glazed_terracotta decorative
+minecraft:magenta_shulker_box excluded block entity
+minecraft:magenta_stained_glass decorative
+minecraft:magenta_stained_glass_pane excluded not a full block
+minecraft:magenta_terracotta common
+minecraft:magenta_wall_banner excluded not a full block
+minecraft:magenta_wool decorative
+minecraft:magma_block hazardous
+minecraft:mangrove_button excluded not a full block
+minecraft:mangrove_door excluded not a full block
+minecraft:mangrove_fence excluded not a full block
+minecraft:mangrove_fence_gate excluded not a full block
+minecraft:mangrove_hanging_sign excluded not a full block
+minecraft:mangrove_leaves decorative
+minecraft:mangrove_log decorative
+minecraft:mangrove_planks decorative
+minecraft:mangrove_pressure_plate excluded not a full block
+minecraft:mangrove_propagule excluded not a full block
+minecraft:mangrove_roots decorative
+minecraft:mangrove_sign excluded not a full block
+minecraft:mangrove_slab excluded not a full block
+minecraft:mangrove_stairs excluded not a full block
+minecraft:mangrove_trapdoor excluded not a full block
+minecraft:mangrove_wall_hanging_sign excluded not a full block
+minecraft:mangrove_wall_sign excluded not a full block
+minecraft:mangrove_wood decorative
+minecraft:medium_amethyst_bud excluded not a full block
+minecraft:melon functional
+minecraft:melon_stem excluded not a full block
+minecraft:moss_block common
+minecraft:moss_carpet excluded not a full block
+minecraft:mossy_cobblestone building
+minecraft:mossy_cobblestone_slab excluded not a full block
+minecraft:mossy_cobblestone_stairs excluded not a full block
+minecraft:mossy_cobblestone_wall excluded not a full block
+minecraft:mossy_stone_brick_slab excluded not a full block
+minecraft:mossy_stone_brick_stairs excluded not a full block
+minecraft:mossy_stone_brick_wall excluded not a full block
+minecraft:mossy_stone_bricks building
+minecraft:moving_piston excluded not a full block
+minecraft:mud common
+minecraft:mud_brick_slab excluded not a full block
+minecraft:mud_brick_stairs excluded not a full block
+minecraft:mud_brick_wall excluded not a full block
+minecraft:mud_bricks building
+minecraft:muddy_mangrove_roots decorative
+minecraft:mushroom_stem decorative
+minecraft:mycelium excluded unstable: turns to dirt when covered
+minecraft:nether_brick_fence excluded not a full block
+minecraft:nether_brick_slab excluded not a full block
+minecraft:nether_brick_stairs excluded not a full block
+minecraft:nether_brick_wall excluded not a full block
+minecraft:nether_bricks building
+minecraft:nether_gold_ore valuable
+minecraft:nether_portal excluded not a full block
+minecraft:nether_quartz_ore valuable
+minecraft:nether_sprouts excluded not a full block
+minecraft:nether_wart excluded not a full block
+minecraft:nether_wart_block decorative
+minecraft:netherite_block valuable
+minecraft:netherrack common
+minecraft:note_block excluded redstone component
+minecraft:oak_button excluded not a full block
+minecraft:oak_door excluded not a full block
+minecraft:oak_fence excluded not a full block
+minecraft:oak_fence_gate excluded not a full block
+minecraft:oak_hanging_sign excluded not a full block
+minecraft:oak_leaves decorative
+minecraft:oak_log decorative
+minecraft:oak_planks decorative
+minecraft:oak_pressure_plate excluded not a full block
+minecraft:oak_sapling excluded not a full block
+minecraft:oak_sign excluded not a full block
+minecraft:oak_slab excluded not a full block
+minecraft:oak_stairs excluded not a full block
+minecraft:oak_trapdoor excluded not a full block
+minecraft:oak_wall_hanging_sign excluded not a full block
+minecraft:oak_wall_sign excluded not a full block
+minecraft:oak_wood decorative
+minecraft:observer excluded redstone component
+minecraft:obsidian decorative
+minecraft:ochre_froglight functional
+minecraft:orange_banner excluded not a full block
+minecraft:orange_bed excluded not a full block
+minecraft:orange_candle excluded not a full block
+minecraft:orange_candle_cake excluded not a full block
+minecraft:orange_carpet excluded not a full block
+minecraft:orange_concrete building
+minecraft:orange_concrete_powder excluded gravity: falls
+minecraft:orange_glazed_terracotta decorative
+minecraft:orange_shulker_box excluded block entity
+minecraft:orange_stained_glass decorative
+minecraft:orange_stained_glass_pane excluded not a full block
+minecraft:orange_terracotta common
+minecraft:orange_tulip excluded not a full block
+minecraft:orange_wall_banner excluded not a full block
+minecraft:orange_wool decorative
+minecraft:oxeye_daisy excluded not a full block
+minecraft:oxidized_chiseled_copper decorative
+minecraft:oxidized_copper decorative
+minecraft:oxidized_copper_bulb decorative
+minecraft:oxidized_copper_door excluded not a full block
+minecraft:oxidized_copper_grate decorative
+minecraft:oxidized_copper_trapdoor excluded not a full block
+minecraft:oxidized_cut_copper decorative
+minecraft:oxidized_cut_copper_slab excluded not a full block
+minecraft:oxidized_cut_copper_stairs excluded not a full block
+minecraft:packed_ice common
+minecraft:packed_mud common
+minecraft:pearlescent_froglight functional
+minecraft:peony excluded not a full block
+minecraft:petrified_oak_slab excluded not a full block
+minecraft:piglin_head excluded not a full block
+minecraft:piglin_wall_head excluded not a full block
+minecraft:pink_banner excluded not a full block
+minecraft:pink_bed excluded not a full block
+minecraft:pink_candle excluded not a full block
+minecraft:pink_candle_cake excluded not a full block
+minecraft:pink_carpet excluded not a full block
+minecraft:pink_concrete building
+minecraft:pink_concrete_powder excluded gravity: falls
+minecraft:pink_glazed_terracotta decorative
+minecraft:pink_petals excluded not a full block
+minecraft:pink_shulker_box excluded block entity
+minecraft:pink_stained_glass decorative
+minecraft:pink_stained_glass_pane excluded not a full block
+minecraft:pink_terracotta common
+minecraft:pink_tulip excluded not a full block
+minecraft:pink_wall_banner excluded not a full block
+minecraft:pink_wool decorative
+minecraft:piston excluded redstone component
+minecraft:piston_head excluded not a full block
+minecraft:pitcher_crop excluded not a full block
+minecraft:pitcher_plant excluded not a full block
+minecraft:player_head excluded not a full block
+minecraft:player_wall_head excluded not a full block
+minecraft:podzol common
+minecraft:pointed_dripstone excluded gravity: falls
+minecraft:polished_andesite building
+minecraft:polished_andesite_slab excluded not a full block
+minecraft:polished_andesite_stairs excluded not a full block
+minecraft:polished_basalt building
+minecraft:polished_blackstone building
+minecraft:polished_blackstone_brick_slab excluded not a full block
+minecraft:polished_blackstone_brick_stairs excluded not a full block
+minecraft:polished_blackstone_brick_wall excluded not a full block
+minecraft:polished_blackstone_bricks building
+minecraft:polished_blackstone_button excluded not a full block
+minecraft:polished_blackstone_pressure_plate excluded not a full block
+minecraft:polished_blackstone_slab excluded not a full block
+minecraft:polished_blackstone_stairs excluded not a full block
+minecraft:polished_blackstone_wall excluded not a full block
+minecraft:polished_deepslate building
+minecraft:polished_deepslate_slab excluded not a full block
+minecraft:polished_deepslate_stairs excluded not a full block
+minecraft:polished_deepslate_wall excluded not a full block
+minecraft:polished_diorite building
+minecraft:polished_diorite_slab excluded not a full block
+minecraft:polished_diorite_stairs excluded not a full block
+minecraft:polished_granite building
+minecraft:polished_granite_slab excluded not a full block
+minecraft:polished_granite_stairs excluded not a full block
+minecraft:polished_tuff building
+minecraft:polished_tuff_slab excluded not a full block
+minecraft:polished_tuff_stairs excluded not a full block
+minecraft:polished_tuff_wall excluded not a full block
+minecraft:poppy excluded not a full block
+minecraft:potatoes excluded not a full block
+minecraft:potted_acacia_sapling excluded not a full block
+minecraft:potted_allium excluded not a full block
+minecraft:potted_azalea_bush excluded not a full block
+minecraft:potted_azure_bluet excluded not a full block
+minecraft:potted_bamboo excluded not a full block
+minecraft:potted_birch_sapling excluded not a full block
+minecraft:potted_blue_orchid excluded not a full block
+minecraft:potted_brown_mushroom excluded not a full block
+minecraft:potted_cactus excluded not a full block
+minecraft:potted_cherry_sapling excluded not a full block
+minecraft:potted_cornflower excluded not a full block
+minecraft:potted_crimson_fungus excluded not a full block
+minecraft:potted_crimson_roots excluded not a full block
+minecraft:potted_dandelion excluded not a full block
+minecraft:potted_dark_oak_sapling excluded not a full block
+minecraft:potted_dead_bush excluded not a full block
+minecraft:potted_fern excluded not a full block
+minecraft:potted_flowering_azalea_bush excluded not a full block
+minecraft:potted_jungle_sapling excluded not a full block
+minecraft:potted_lily_of_the_valley excluded not a full block
+minecraft:potted_mangrove_propagule excluded not a full block
+minecraft:potted_oak_sapling excluded not a full block
+minecraft:potted_orange_tulip excluded not a full block
+minecraft:potted_oxeye_daisy excluded not a full block
+minecraft:potted_pink_tulip excluded not a full block
+minecraft:potted_poppy excluded not a full block
+minecraft:potted_red_mushroom excluded not a full block
+minecraft:potted_red_tulip excluded not a full block
+minecraft:potted_spruce_sapling excluded not a full block
+minecraft:potted_torchflower excluded not a full block
+minecraft:potted_warped_fungus excluded not a full block
+minecraft:potted_warped_roots excluded not a full block
+minecraft:potted_white_tulip excluded not a full block
+minecraft:potted_wither_rose excluded not a full block
+minecraft:powder_snow hazardous
+minecraft:powder_snow_cauldron excluded not a full block
+minecraft:powered_rail excluded not a full block
+minecraft:prismarine building
+minecraft:prismarine_brick_slab excluded not a full block
+minecraft:prismarine_brick_stairs excluded not a full block
+minecraft:prismarine_bricks building
+minecraft:prismarine_slab excluded not a full block
+minecraft:prismarine_stairs excluded not a full block
+minecraft:prismarine_wall excluded not a full block
+minecraft:pumpkin functional
+minecraft:pumpkin_stem excluded not a full block
+minecraft:purple_banner excluded not a full block
+minecraft:purple_bed excluded not a full block
+minecraft:purple_candle excluded not a full block
+minecraft:purple_candle_cake excluded not a full block
+minecraft:purple_carpet excluded not a full block
+minecraft:purple_concrete building
+minecraft:purple_concrete_powder excluded gravity: falls
+minecraft:purple_glazed_terracotta decorative
+minecraft:purple_shulker_box excluded block entity
+minecraft:purple_stained_glass decorative
+minecraft:purple_stained_glass_pane excluded not a full block
+minecraft:purple_terracotta common
+minecraft:purple_wall_banner excluded not a full block
+minecraft:purple_wool decorative
+minecraft:purpur_block building
+minecraft:purpur_pillar building
+minecraft:purpur_slab excluded not a full block
+minecraft:purpur_stairs excluded not a full block
+minecraft:quartz_block building
+minecraft:quartz_bricks building
+minecraft:quartz_pillar building
+minecraft:quartz_slab excluded not a full block
+minecraft:quartz_stairs excluded not a full block
+minecraft:rail excluded not a full block
+minecraft:raw_copper_block valuable
+minecraft:raw_gold_block valuable
+minecraft:raw_iron_block valuable
+minecraft:red_banner excluded not a full block
+minecraft:red_bed excluded not a full block
+minecraft:red_candle excluded not a full block
+minecraft:red_candle_cake excluded not a full block
+minecraft:red_carpet excluded not a full block
+minecraft:red_concrete building
+minecraft:red_concrete_powder excluded gravity: falls
+minecraft:red_glazed_terracotta decorative
+minecraft:red_mushroom excluded not a full block
+minecraft:red_mushroom_block decorative
+minecraft:red_nether_brick_slab excluded not a full block
+minecraft:red_nether_brick_stairs excluded not a full block
+minecraft:red_nether_brick_wall excluded not a full block
+minecraft:red_nether_bricks building
+minecraft:red_sand excluded gravity: falls
+minecraft:red_sandstone common
+minecraft:red_sandstone_slab excluded not a full block
+minecraft:red_sandstone_stairs excluded not a full block
+minecraft:red_sandstone_wall excluded not a full block
+minecraft:red_shulker_box excluded block entity
+minecraft:red_stained_glass decorative
+minecraft:red_stained_glass_pane excluded not a full block
+minecraft:red_terracotta common
+minecraft:red_tulip excluded not a full block
+minecraft:red_wall_banner excluded not a full block
+minecraft:red_wool decorative
+minecraft:redstone_block valuable
+minecraft:redstone_lamp excluded redstone component
+minecraft:redstone_ore valuable
+minecraft:redstone_torch excluded not a full block
+minecraft:redstone_wall_torch excluded not a full block
+minecraft:redstone_wire excluded not a full block
+minecraft:reinforced_deepslate excluded unbreakable or structural
+minecraft:repeater excluded not a full block
+minecraft:repeating_command_block excluded block entity
+minecraft:respawn_anchor decorative
+minecraft:rooted_dirt common
+minecraft:rose_bush excluded not a full block
+minecraft:sand excluded gravity: falls
+minecraft:sandstone common
+minecraft:sandstone_slab excluded not a full block
+minecraft:sandstone_stairs excluded not a full block
+minecraft:sandstone_wall excluded not a full block
+minecraft:scaffolding excluded not a full block
+minecraft:sculk decorative
+minecraft:sculk_catalyst excluded block entity
+minecraft:sculk_sensor excluded not a full block
+minecraft:sculk_shrieker excluded not a full block
+minecraft:sculk_vein excluded not a full block
+minecraft:sea_lantern functional
+minecraft:sea_pickle excluded not a full block
+minecraft:seagrass excluded not a full block
+minecraft:short_grass excluded not a full block
+minecraft:shroomlight functional
+minecraft:shulker_box excluded block entity
+minecraft:skeleton_skull excluded not a full block
+minecraft:skeleton_wall_skull excluded not a full block
+minecraft:slime_block functional
+minecraft:small_amethyst_bud excluded not a full block
+minecraft:small_dripleaf excluded not a full block
+minecraft:smithing_table excluded villager block
+minecraft:smoker excluded block entity
+minecraft:smooth_basalt common
+minecraft:smooth_quartz building
+minecraft:smooth_quartz_slab excluded not a full block
+minecraft:smooth_quartz_stairs excluded not a full block
+minecraft:smooth_red_sandstone building
+minecraft:smooth_red_sandstone_slab excluded not a full block
+minecraft:smooth_red_sandstone_stairs excluded not a full block
+minecraft:smooth_sandstone building
+minecraft:smooth_sandstone_slab excluded not a full block
+minecraft:smooth_sandstone_stairs excluded not a full block
+minecraft:smooth_stone building
+minecraft:smooth_stone_slab excluded not a full block
+minecraft:sniffer_egg excluded not a full block
+minecraft:snow excluded not a full block
+minecraft:snow_block common
+minecraft:soul_campfire excluded not a full block
+minecraft:soul_fire excluded not a full block
+minecraft:soul_lantern excluded not a full block
+minecraft:soul_sand common
+minecraft:soul_soil common
+minecraft:soul_torch excluded not a full block
+minecraft:soul_wall_torch excluded not a full block
+minecraft:spawner excluded block entity
+minecraft:sponge excluded unstable: absorbs the natural water next to it
+minecraft:spore_blossom excluded not a full block
+minecraft:spruce_button excluded not a full block
+minecraft:spruce_door excluded not a full block
+minecraft:spruce_fence excluded not a full block
+minecraft:spruce_fence_gate excluded not a full block
+minecraft:spruce_hanging_sign excluded not a full block
+minecraft:spruce_leaves decorative
+minecraft:spruce_log decorative
+minecraft:spruce_planks decorative
+minecraft:spruce_pressure_plate excluded not a full block
+minecraft:spruce_sapling excluded not a full block
+minecraft:spruce_sign excluded not a full block
+minecraft:spruce_slab excluded not a full block
+minecraft:spruce_stairs excluded not a full block
+minecraft:spruce_trapdoor excluded not a full block
+minecraft:spruce_wall_hanging_sign excluded not a full block
+minecraft:spruce_wall_sign excluded not a full block
+minecraft:spruce_wood decorative
+minecraft:sticky_piston excluded redstone component
+minecraft:stone common
+minecraft:stone_brick_slab excluded not a full block
+minecraft:stone_brick_stairs excluded not a full block
+minecraft:stone_brick_wall excluded not a full block
+minecraft:stone_bricks building
+minecraft:stone_button excluded not a full block
+minecraft:stone_pressure_plate excluded not a full block
+minecraft:stone_slab excluded not a full block
+minecraft:stone_stairs excluded not a full block
+minecraft:stonecutter excluded not a full block
+minecraft:stripped_acacia_log decorative
+minecraft:stripped_acacia_wood decorative
+minecraft:stripped_bamboo_block decorative
+minecraft:stripped_birch_log decorative
+minecraft:stripped_birch_wood decorative
+minecraft:stripped_cherry_log decorative
+minecraft:stripped_cherry_wood decorative
+minecraft:stripped_crimson_hyphae decorative
+minecraft:stripped_crimson_stem decorative
+minecraft:stripped_dark_oak_log decorative
+minecraft:stripped_dark_oak_wood decorative
+minecraft:stripped_jungle_log decorative
+minecraft:stripped_jungle_wood decorative
+minecraft:stripped_mangrove_log decorative
+minecraft:stripped_mangrove_wood decorative
+minecraft:stripped_oak_log decorative
+minecraft:stripped_oak_wood decorative
+minecraft:stripped_spruce_log decorative
+minecraft:stripped_spruce_wood decorative
+minecraft:stripped_warped_hyphae decorative
+minecraft:stripped_warped_stem decorative
+minecraft:structure_block excluded block entity
+minecraft:structure_void excluded not a full block
+minecraft:sugar_cane excluded not a full block
+minecraft:sunflower excluded not a full block
+minecraft:suspicious_gravel excluded gravity: falls
+minecraft:suspicious_sand excluded gravity: falls
+minecraft:sweet_berry_bush excluded not a full block
+minecraft:tall_grass excluded not a full block
+minecraft:tall_seagrass excluded not a full block
+minecraft:target excluded redstone component
+minecraft:terracotta common
+minecraft:tinted_glass decorative
+minecraft:tnt tnt
+minecraft:torch excluded not a full block
+minecraft:torchflower excluded not a full block
+minecraft:torchflower_crop excluded not a full block
+minecraft:trapped_chest excluded not a full block
+minecraft:trial_spawner excluded block entity
+minecraft:tripwire excluded not a full block
+minecraft:tripwire_hook excluded not a full block
+minecraft:tube_coral excluded not a full block
+minecraft:tube_coral_block excluded unstable: dies without water
+minecraft:tube_coral_fan excluded not a full block
+minecraft:tube_coral_wall_fan excluded not a full block
+minecraft:tuff common
+minecraft:tuff_brick_slab excluded not a full block
+minecraft:tuff_brick_stairs excluded not a full block
+minecraft:tuff_brick_wall excluded not a full block
+minecraft:tuff_bricks building
+minecraft:tuff_slab excluded not a full block
+minecraft:tuff_stairs excluded not a full block
+minecraft:tuff_wall excluded not a full block
+minecraft:turtle_egg excluded not a full block
+minecraft:twisting_vines excluded not a full block
+minecraft:twisting_vines_plant excluded not a full block
+minecraft:vault excluded block entity
+minecraft:verdant_froglight functional
+minecraft:vine excluded not a full block
+minecraft:void_air excluded air
+minecraft:wall_torch excluded not a full block
+minecraft:warped_button excluded not a full block
+minecraft:warped_door excluded not a full block
+minecraft:warped_fence excluded not a full block
+minecraft:warped_fence_gate excluded not a full block
+minecraft:warped_fungus excluded not a full block
+minecraft:warped_hanging_sign excluded not a full block
+minecraft:warped_hyphae decorative
+minecraft:warped_nylium excluded unstable: turns to netherrack when covered
+minecraft:warped_planks decorative
+minecraft:warped_pressure_plate excluded not a full block
+minecraft:warped_roots excluded not a full block
+minecraft:warped_sign excluded not a full block
+minecraft:warped_slab excluded not a full block
+minecraft:warped_stairs excluded not a full block
+minecraft:warped_stem decorative
+minecraft:warped_trapdoor excluded not a full block
+minecraft:warped_wall_hanging_sign excluded not a full block
+minecraft:warped_wall_sign excluded not a full block
+minecraft:warped_wart_block decorative
+minecraft:water water
+minecraft:water_cauldron excluded not a full block
+minecraft:waxed_chiseled_copper decorative
+minecraft:waxed_copper_block decorative
+minecraft:waxed_copper_bulb decorative
+minecraft:waxed_copper_door excluded not a full block
+minecraft:waxed_copper_grate decorative
+minecraft:waxed_copper_trapdoor excluded not a full block
+minecraft:waxed_cut_copper decorative
+minecraft:waxed_cut_copper_slab excluded not a full block
+minecraft:waxed_cut_copper_stairs excluded not a full block
+minecraft:waxed_exposed_chiseled_copper decorative
+minecraft:waxed_exposed_copper decorative
+minecraft:waxed_exposed_copper_bulb decorative
+minecraft:waxed_exposed_copper_door excluded not a full block
+minecraft:waxed_exposed_copper_grate decorative
+minecraft:waxed_exposed_copper_trapdoor excluded not a full block
+minecraft:waxed_exposed_cut_copper decorative
+minecraft:waxed_exposed_cut_copper_slab excluded not a full block
+minecraft:waxed_exposed_cut_copper_stairs excluded not a full block
+minecraft:waxed_oxidized_chiseled_copper decorative
+minecraft:waxed_oxidized_copper decorative
+minecraft:waxed_oxidized_copper_bulb decorative
+minecraft:waxed_oxidized_copper_door excluded not a full block
+minecraft:waxed_oxidized_copper_grate decorative
+minecraft:waxed_oxidized_copper_trapdoor excluded not a full block
+minecraft:waxed_oxidized_cut_copper decorative
+minecraft:waxed_oxidized_cut_copper_slab excluded not a full block
+minecraft:waxed_oxidized_cut_copper_stairs excluded not a full block
+minecraft:waxed_weathered_chiseled_copper decorative
+minecraft:waxed_weathered_copper decorative
+minecraft:waxed_weathered_copper_bulb decorative
+minecraft:waxed_weathered_copper_door excluded not a full block
+minecraft:waxed_weathered_copper_grate decorative
+minecraft:waxed_weathered_copper_trapdoor excluded not a full block
+minecraft:waxed_weathered_cut_copper decorative
+minecraft:waxed_weathered_cut_copper_slab excluded not a full block
+minecraft:waxed_weathered_cut_copper_stairs excluded not a full block
+minecraft:weathered_chiseled_copper excluded unstable: oxidises
+minecraft:weathered_copper excluded unstable: oxidises
+minecraft:weathered_copper_bulb excluded unstable: oxidises
+minecraft:weathered_copper_door excluded unstable: oxidises
+minecraft:weathered_copper_grate excluded unstable: oxidises
+minecraft:weathered_copper_trapdoor excluded unstable: oxidises
+minecraft:weathered_cut_copper excluded unstable: oxidises
+minecraft:weathered_cut_copper_slab excluded unstable: oxidises
+minecraft:weathered_cut_copper_stairs excluded unstable: oxidises
+minecraft:weeping_vines excluded not a full block
+minecraft:weeping_vines_plant excluded not a full block
+minecraft:wet_sponge functional
+minecraft:wheat excluded not a full block
+minecraft:white_banner excluded not a full block
+minecraft:white_bed excluded not a full block
+minecraft:white_candle excluded not a full block
+minecraft:white_candle_cake excluded not a full block
+minecraft:white_carpet excluded not a full block
+minecraft:white_concrete building
+minecraft:white_concrete_powder excluded gravity: falls
+minecraft:white_glazed_terracotta decorative
+minecraft:white_shulker_box excluded block entity
+minecraft:white_stained_glass decorative
+minecraft:white_stained_glass_pane excluded not a full block
+minecraft:white_terracotta common
+minecraft:white_tulip excluded not a full block
+minecraft:white_wall_banner excluded not a full block
+minecraft:white_wool decorative
+minecraft:wither_rose excluded not a full block
+minecraft:wither_skeleton_skull excluded not a full block
+minecraft:wither_skeleton_wall_skull excluded not a full block
+minecraft:yellow_banner excluded not a full block
+minecraft:yellow_bed excluded not a full block
+minecraft:yellow_candle excluded not a full block
+minecraft:yellow_candle_cake excluded not a full block
+minecraft:yellow_carpet excluded not a full block
+minecraft:yellow_concrete building
+minecraft:yellow_concrete_powder excluded gravity: falls
+minecraft:yellow_glazed_terracotta decorative
+minecraft:yellow_shulker_box excluded block entity
+minecraft:yellow_stained_glass decorative
+minecraft:yellow_stained_glass_pane excluded not a full block
+minecraft:yellow_terracotta common
+minecraft:yellow_wall_banner excluded not a full block
+minecraft:yellow_wool decorative
+minecraft:zombie_head excluded not a full block
+minecraft:zombie_wall_head excluded not a full block

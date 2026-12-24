@@ -455,7 +455,7 @@ def run_restart(version, port):
 if __name__ == "__main__":
     version = sys.argv[1]
     which = sys.argv[2:] or ["overworld", "forced", "end"]
-    base = 25610 if version == "1.21.11" else 25620
+    base = mcserver.port_for(version, 25610, 25620)
     if "overworld" in which:
         run_overworld(version, base)
     if "forced" in which:

@@ -22,7 +22,7 @@ ORIGINS = [(0, 0), (1500, -900), (-3000, 2200), (700, 4100)]
 
 def main():
     version, seed = sys.argv[1], sys.argv[2]
-    port = 25780 if version == "1.21.11" else 25790
+    port = mcserver.port_for(version, 25780, 25790)
     server = mcserver.Server(f"locate-{version}", version, port=port, properties={"level-seed": seed})
     server.setup(config=json.dumps({"spawnSafety": {"enabled": False}}))
     server.start()

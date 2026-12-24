@@ -8,13 +8,14 @@ import sys
 from collections import Counter
 
 import anvil
+import mcserver
 import verify
 
 version, seed = sys.argv[1], sys.argv[2]
 radius = int(sys.argv[3]) if len(sys.argv) > 3 else 24
 dim = "minecraft:overworld"
 server = verify.new_server(version, f"parity-{version}", {"spawnSafety": {"enabled": False}},
-                           25780 if version == "1.21.11" else 25781, seed)
+                           mcserver.port_for(version, 25780, 25781), seed)
 server.start()
 try:
     verify.load(server, dim, -radius, -radius, radius - 1, radius - 1)

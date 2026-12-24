@@ -1,4 +1,6 @@
 {
-  "1.21.11": {"java": 21, "fabricApi": "0.141.7+1.21.11", "layers": ["names-identifier", "chunk-modern", "pos-field", "upgrade-retrogen", "plants-vegetation", "marks-attachment", "pipeline-pyramid", "spikes-classic", "args-brigadier"]},
-  "26.3": {"java": 25, "fabricApi": "0.169.0+26.3", "layers": ["names-identifier", "chunk-modern", "pos-record", "upgrade-retrogen", "plants-vegetation", "marks-attachment", "pipeline-pyramid", "spikes-end", "args-brigadier"]}
+  "1.20.1": {"java": 17, "fabricApi": "0.92.13+1.20.1", "layers": ["names-resloc-old", "chunk-legacy", "pos-field", "upgrade-retrogen", "spawn-legacy", "plants-bush", "marks-chunknbt", "pipeline-light", "ticks-proto", "spikes-classic", "args-brigadier"]},
+  "1.21.1": {"java": 21, "fabricApi": "0.116.19+1.21.1", "layers": ["names-resloc", "chunk-legacy", "pos-field", "upgrade-retrogen", "spawn-legacy", "plants-bush", "marks-attachment", "pipeline-pyramid", "ticks-proto", "spikes-classic", "args-brigadier"]},
+  "1.21.11": {"java": 21, "fabricApi": "0.141.7+1.21.11", "layers": ["names-identifier", "chunk-modern", "pos-field", "upgrade-retrogen", "plants-vegetation", "marks-attachment", "pipeline-pyramid", "ticks-proto", "spikes-classic", "args-brigadier", "spawn-modern"]},
+  "26.3": {"java": 25, "fabricApi": "0.169.0+26.3", "layers": ["names-identifier", "chunk-modern", "pos-record", "upgrade-retrogen", "plants-vegetation", "marks-attachment", "pipeline-pyramid", "ticks-proto", "spikes-end", "args-brigadier", "spawn-modern"]}
 }

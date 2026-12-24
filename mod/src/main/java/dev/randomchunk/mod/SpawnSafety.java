@@ -5,9 +5,7 @@ import dev.randomchunk.core.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
@@ -38,7 +36,7 @@ final class SpawnSafety {
             return;
         }
         ChunkPlan chunks = plan.get().chunks();
-        BlockPos current = server.getRespawnData().pos();
+        BlockPos current = SpawnCompat.get(server);
         int originX = current.getX() >> 4;
         int originZ = current.getZ() >> 4;
         int radius = generation.config().spawnSearchRadius();
@@ -111,7 +109,7 @@ final class SpawnSafety {
     }
 
     private static void move(MinecraftServer server, Path marker, BlockPos spawn, BlockPos old) {
-        server.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, spawn, 0.0f, 0.0f));
+        SpawnCompat.set(server, spawn);
         RandomChunkWorld.LOGGER.info("spawn safety: moved the world spawn from {} to {}", old.toShortString(),
                 spawn.toShortString());
         write(marker);

@@ -232,7 +232,7 @@ def main():
     seeds = sys.argv[2].split(",")
     size = int(sys.argv[3]) if len(sys.argv) > 3 else 8
     eligible, excluded = catalog(version)
-    port = 25740 if version == "1.21.11" else 25750
+    port = mcserver.port_for(version, 25740, 25750)
     ok = True
     for seed in seeds:
         for dim in ("minecraft:overworld", "minecraft:the_nether"):
