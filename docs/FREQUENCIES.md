@@ -6,6 +6,782 @@ The numbers below come from `FrequencyReportTest`, which asks the same `ChunkPla
 Raw counts for every block are in `core/build/frequencies-VERSION.tsv` after the test has run;
 the per-block table is reproduced at the end of each section.
 
+## Minecraft 1.20.1
+
+```
+version 1.20.1: 312 materials, 1600000 chunk selections over 10 seeds
+expected per material 0.3205%
+chi-square 328.8 for 311 degrees of freedom (z 0.72)
+largest single-material deviation 2.74 standard deviations
+moved by adjacency 4478 (0.2799%)
+minecraft:tnt                drawn 0.3159% final 0.2819%
+minecraft:water              drawn 0.3160% final 0.3091%
+minecraft:lava               drawn 0.3148% final 0.3034%
+minecraft:air                drawn 0.3108% final 0.3034%
+minecraft:diamond_block      drawn 0.3279% final 0.3286%
+minecraft:ancient_debris     drawn 0.3236% final 0.3241%
+minecraft:stone              drawn 0.3234% final 0.3244%
+minecraft:oak_planks         drawn 0.3273% final 0.3284%
+```
+
+Before the safety rules (the draw) and after them (the final chunk material), each over 1,600,000 chunk selections:
+
+| material | expected | drawn | after safety rules |
+|---|---|---|---|
+| minecraft:tnt | 0.3205% | 0.3159% | 0.2819% |
+| minecraft:water | 0.3205% | 0.3160% | 0.3091% |
+| minecraft:lava | 0.3205% | 0.3147% | 0.3034% |
+| minecraft:air | 0.3205% | 0.3108% | 0.3034% |
+| minecraft:diamond_block | 0.3205% | 0.3279% | 0.3286% |
+| minecraft:ancient_debris | 0.3205% | 0.3236% | 0.3241% |
+| minecraft:stone | 0.3205% | 0.3234% | 0.3244% |
+| minecraft:oak_planks | 0.3205% | 0.3273% | 0.3284% |
+| minecraft:cobblestone | 0.3205% | 0.3161% | 0.3170% |
+| minecraft:white_wool | 0.3205% | 0.3186% | 0.3198% |
+
+Every one of the 312 blocks is drawn with 0.3205%.
+
+Final share by category (this is only the number of blocks in the category, not a weight):
+
+| category | blocks | final share |
+|---|---|---|
+| building | 58 | 18.65% |
+| common | 45 | 14.47% |
+| decorative | 146 | 46.97% |
+| functional | 18 | 5.75% |
+| hazardous | 3 | 0.96% |
+| infested | 7 | 2.02% |
+| lava | 1 | 0.30% |
+| tnt | 1 | 0.28% |
+| valuable | 31 | 9.98% |
+| void | 1 | 0.30% |
+| water | 1 | 0.31% |
+
+<details><summary>Every block: expected, drawn, deviation, final</summary>
+
+| block | category | expected | drawn | z | final |
+|---|---|---|---|---|---|
+| minecraft:acacia_leaves | decorative | 5128.2 | 5189 | +0.85 | 5202 |
+| minecraft:acacia_log | decorative | 5128.2 | 5188 | +0.84 | 5206 |
+| minecraft:acacia_planks | decorative | 5128.2 | 5085 | -0.60 | 5097 |
+| minecraft:acacia_wood | decorative | 5128.2 | 5089 | -0.55 | 5112 |
+| minecraft:air | void | 5128.2 | 4973 | -2.17 | 4855 |
+| minecraft:amethyst_block | decorative | 5128.2 | 5100 | -0.39 | 5115 |
+| minecraft:ancient_debris | valuable | 5128.2 | 5177 | +0.68 | 5185 |
+| minecraft:andesite | common | 5128.2 | 5214 | +1.20 | 5234 |
+| minecraft:azalea_leaves | decorative | 5128.2 | 4994 | -1.88 | 5015 |
+| minecraft:bamboo_block | decorative | 5128.2 | 5122 | -0.09 | 5142 |
+| minecraft:bamboo_mosaic | decorative | 5128.2 | 5119 | -0.13 | 5135 |
+| minecraft:bamboo_planks | decorative | 5128.2 | 5187 | +0.82 | 5205 |
+| minecraft:basalt | common | 5128.2 | 5148 | +0.28 | 5158 |
+| minecraft:birch_leaves | decorative | 5128.2 | 5025 | -1.44 | 5040 |
+| minecraft:birch_log | decorative | 5128.2 | 5166 | +0.53 | 5181 |
+| minecraft:birch_planks | decorative | 5128.2 | 5109 | -0.27 | 5132 |
+| minecraft:birch_wood | decorative | 5128.2 | 5200 | +1.00 | 5217 |
+| minecraft:black_concrete | building | 5128.2 | 5081 | -0.66 | 5092 |
+| minecraft:black_glazed_terracotta | decorative | 5128.2 | 5181 | +0.74 | 5194 |
+| minecraft:black_stained_glass | decorative | 5128.2 | 5135 | +0.10 | 5155 |
+| minecraft:black_terracotta | common | 5128.2 | 5097 | -0.44 | 5105 |
+| minecraft:black_wool | decorative | 5128.2 | 5145 | +0.23 | 5157 |
+| minecraft:blackstone | common | 5128.2 | 5206 | +1.09 | 5224 |
+| minecraft:blue_concrete | building | 5128.2 | 5214 | +1.20 | 5227 |
+| minecraft:blue_glazed_terracotta | decorative | 5128.2 | 5051 | -1.08 | 5068 |
+| minecraft:blue_ice | common | 5128.2 | 5038 | -1.26 | 5052 |
+| minecraft:blue_stained_glass | decorative | 5128.2 | 5008 | -1.68 | 5025 |
+| minecraft:blue_terracotta | common | 5128.2 | 5062 | -0.93 | 5077 |
+| minecraft:blue_wool | decorative | 5128.2 | 5169 | +0.57 | 5177 |
+| minecraft:bone_block | functional | 5128.2 | 5069 | -0.83 | 5087 |
+| minecraft:bookshelf | functional | 5128.2 | 5229 | +1.41 | 5243 |
+| minecraft:bricks | building | 5128.2 | 5168 | +0.56 | 5192 |
+| minecraft:brown_concrete | building | 5128.2 | 5324 | +2.74 | 5340 |
+| minecraft:brown_glazed_terracotta | decorative | 5128.2 | 5151 | +0.32 | 5163 |
+| minecraft:brown_mushroom_block | decorative | 5128.2 | 5181 | +0.74 | 5193 |
+| minecraft:brown_stained_glass | decorative | 5128.2 | 5215 | +1.21 | 5230 |
+| minecraft:brown_terracotta | common | 5128.2 | 5200 | +1.00 | 5215 |
+| minecraft:brown_wool | decorative | 5128.2 | 5171 | +0.60 | 5186 |
+| minecraft:budding_amethyst | decorative | 5128.2 | 5173 | +0.63 | 5186 |
+| minecraft:calcite | common | 5128.2 | 5201 | +1.02 | 5214 |
+| minecraft:carved_pumpkin | functional | 5128.2 | 5075 | -0.74 | 5091 |
+| minecraft:cherry_leaves | decorative | 5128.2 | 5007 | -1.70 | 5027 |
+| minecraft:cherry_log | decorative | 5128.2 | 5073 | -0.77 | 5089 |
+| minecraft:cherry_planks | decorative | 5128.2 | 5128 | -0.00 | 5144 |
+| minecraft:cherry_wood | decorative | 5128.2 | 5173 | +0.63 | 5185 |
+| minecraft:chiseled_deepslate | building | 5128.2 | 5053 | -1.05 | 5059 |
+| minecraft:chiseled_nether_bricks | building | 5128.2 | 5054 | -1.04 | 5071 |
+| minecraft:chiseled_polished_blackstone | building | 5128.2 | 5008 | -1.68 | 5026 |
+| minecraft:chiseled_quartz_block | building | 5128.2 | 5250 | +1.70 | 5279 |
+| minecraft:chiseled_red_sandstone | building | 5128.2 | 5116 | -0.17 | 5133 |
+| minecraft:chiseled_sandstone | building | 5128.2 | 5179 | +0.71 | 5191 |
+| minecraft:chiseled_stone_bricks | building | 5128.2 | 5035 | -1.30 | 5046 |
+| minecraft:clay | common | 5128.2 | 5162 | +0.47 | 5173 |
+| minecraft:coal_block | valuable | 5128.2 | 5144 | +0.22 | 5154 |
+| minecraft:coal_ore | valuable | 5128.2 | 5208 | +1.12 | 5220 |
+| minecraft:coarse_dirt | common | 5128.2 | 5016 | -1.57 | 5033 |
+| minecraft:cobbled_deepslate | decorative | 5128.2 | 5274 | +2.04 | 5296 |
+| minecraft:cobblestone | building | 5128.2 | 5058 | -0.98 | 5072 |
+| minecraft:cobweb | hazardous | 5128.2 | 5115 | -0.18 | 5115 |
+| minecraft:copper_ore | valuable | 5128.2 | 5031 | -1.36 | 5048 |
+| minecraft:cracked_deepslate_bricks | building | 5128.2 | 5172 | +0.61 | 5184 |
+| minecraft:cracked_deepslate_tiles | decorative | 5128.2 | 4962 | -2.32 | 4973 |
+| minecraft:cracked_nether_bricks | building | 5128.2 | 5124 | -0.06 | 5137 |
+| minecraft:cracked_polished_blackstone_bricks | building | 5128.2 | 5119 | -0.13 | 5129 |
+| minecraft:cracked_stone_bricks | building | 5128.2 | 5116 | -0.17 | 5132 |
+| minecraft:crafting_table | functional | 5128.2 | 5044 | -1.18 | 5059 |
+| minecraft:crimson_hyphae | decorative | 5128.2 | 4980 | -2.07 | 4994 |
+| minecraft:crimson_planks | decorative | 5128.2 | 5080 | -0.67 | 5094 |
+| minecraft:crimson_stem | decorative | 5128.2 | 5073 | -0.77 | 5086 |
+| minecraft:crying_obsidian | decorative | 5128.2 | 5281 | +2.14 | 5293 |
+| minecraft:cut_red_sandstone | building | 5128.2 | 5276 | +2.07 | 5284 |
+| minecraft:cut_sandstone | building | 5128.2 | 5019 | -1.53 | 5037 |
+| minecraft:cyan_concrete | building | 5128.2 | 5095 | -0.46 | 5116 |
+| minecraft:cyan_glazed_terracotta | decorative | 5128.2 | 5136 | +0.11 | 5149 |
+| minecraft:cyan_stained_glass | decorative | 5128.2 | 5122 | -0.09 | 5135 |
+| minecraft:cyan_terracotta | common | 5128.2 | 5108 | -0.28 | 5124 |
+| minecraft:cyan_wool | decorative | 5128.2 | 5074 | -0.76 | 5093 |
+| minecraft:dark_oak_leaves | decorative | 5128.2 | 5084 | -0.62 | 5096 |
+| minecraft:dark_oak_log | decorative | 5128.2 | 5162 | +0.47 | 5175 |
+| minecraft:dark_oak_planks | decorative | 5128.2 | 5185 | +0.79 | 5200 |
+| minecraft:dark_oak_wood | decorative | 5128.2 | 5174 | +0.64 | 5187 |
+| minecraft:dark_prismarine | building | 5128.2 | 5266 | +1.93 | 5287 |
+| minecraft:dead_brain_coral_block | decorative | 5128.2 | 5092 | -0.51 | 5101 |
+| minecraft:dead_bubble_coral_block | decorative | 5128.2 | 5113 | -0.21 | 5131 |
+| minecraft:dead_fire_coral_block | decorative | 5128.2 | 5001 | -1.78 | 5011 |
+| minecraft:dead_horn_coral_block | decorative | 5128.2 | 5167 | +0.54 | 5181 |
+| minecraft:dead_tube_coral_block | decorative | 5128.2 | 5189 | +0.85 | 5203 |
+| minecraft:deepslate | common | 5128.2 | 5156 | +0.39 | 5166 |
+| minecraft:deepslate_bricks | building | 5128.2 | 5110 | -0.25 | 5125 |
+| minecraft:deepslate_coal_ore | valuable | 5128.2 | 5169 | +0.57 | 5182 |
+| minecraft:deepslate_copper_ore | valuable | 5128.2 | 5058 | -0.98 | 5073 |
+| minecraft:deepslate_diamond_ore | valuable | 5128.2 | 5210 | +1.14 | 5232 |
+| minecraft:deepslate_emerald_ore | valuable | 5128.2 | 5030 | -1.37 | 5048 |
+| minecraft:deepslate_gold_ore | valuable | 5128.2 | 5102 | -0.37 | 5117 |
+| minecraft:deepslate_iron_ore | valuable | 5128.2 | 5153 | +0.35 | 5165 |
+| minecraft:deepslate_lapis_ore | valuable | 5128.2 | 5199 | +0.99 | 5213 |
+| minecraft:deepslate_redstone_ore | valuable | 5128.2 | 5058 | -0.98 | 5075 |
+| minecraft:deepslate_tiles | decorative | 5128.2 | 5210 | +1.14 | 5220 |
+| minecraft:diamond_block | valuable | 5128.2 | 5246 | +1.65 | 5257 |
+| minecraft:diamond_ore | valuable | 5128.2 | 5228 | +1.40 | 5244 |
+| minecraft:diorite | common | 5128.2 | 5078 | -0.70 | 5088 |
+| minecraft:dirt | common | 5128.2 | 5244 | +1.62 | 5260 |
+| minecraft:dried_kelp_block | functional | 5128.2 | 5020 | -1.51 | 5032 |
+| minecraft:dripstone_block | common | 5128.2 | 5099 | -0.41 | 5115 |
+| minecraft:emerald_block | valuable | 5128.2 | 5127 | -0.02 | 5142 |
+| minecraft:emerald_ore | valuable | 5128.2 | 5033 | -1.33 | 5047 |
+| minecraft:end_stone | common | 5128.2 | 5157 | +0.40 | 5171 |
+| minecraft:end_stone_bricks | building | 5128.2 | 5091 | -0.52 | 5107 |
+| minecraft:flowering_azalea_leaves | decorative | 5128.2 | 5137 | +0.12 | 5147 |
+| minecraft:gilded_blackstone | valuable | 5128.2 | 5096 | -0.45 | 5109 |
+| minecraft:glass | decorative | 5128.2 | 5072 | -0.79 | 5081 |
+| minecraft:glowstone | functional | 5128.2 | 5201 | +1.02 | 5215 |
+| minecraft:gold_block | valuable | 5128.2 | 5237 | +1.52 | 5258 |
+| minecraft:gold_ore | valuable | 5128.2 | 5082 | -0.65 | 5090 |
+| minecraft:granite | common | 5128.2 | 5132 | +0.05 | 5147 |
+| minecraft:gray_concrete | building | 5128.2 | 5213 | +1.19 | 5230 |
+| minecraft:gray_glazed_terracotta | decorative | 5128.2 | 5131 | +0.04 | 5144 |
+| minecraft:gray_stained_glass | decorative | 5128.2 | 5230 | +1.42 | 5246 |
+| minecraft:gray_terracotta | common | 5128.2 | 5209 | +1.13 | 5218 |
+| minecraft:gray_wool | decorative | 5128.2 | 5161 | +0.46 | 5179 |
+| minecraft:green_concrete | building | 5128.2 | 5038 | -1.26 | 5057 |
+| minecraft:green_glazed_terracotta | decorative | 5128.2 | 5043 | -1.19 | 5056 |
+| minecraft:green_stained_glass | decorative | 5128.2 | 4994 | -1.88 | 5002 |
+| minecraft:green_terracotta | common | 5128.2 | 5086 | -0.59 | 5107 |
+| minecraft:green_wool | decorative | 5128.2 | 5246 | +1.65 | 5262 |
+| minecraft:hay_block | functional | 5128.2 | 5108 | -0.28 | 5119 |
+| minecraft:honey_block | functional | 5128.2 | 5004 | -1.74 | 5025 |
+| minecraft:honeycomb_block | decorative | 5128.2 | 5112 | -0.23 | 5126 |
+| minecraft:infested_chiseled_stone_bricks | infested | 5128.2 | 5129 | +0.01 | 4626 |
+| minecraft:infested_cobblestone | infested | 5128.2 | 5114 | -0.20 | 4623 |
+| minecraft:infested_cracked_stone_bricks | infested | 5128.2 | 5140 | +0.16 | 4613 |
+| minecraft:infested_deepslate | infested | 5128.2 | 5148 | +0.28 | 4631 |
+| minecraft:infested_mossy_stone_bricks | infested | 5128.2 | 5075 | -0.74 | 4593 |
+| minecraft:infested_stone | infested | 5128.2 | 5056 | -1.01 | 4574 |
+| minecraft:infested_stone_bricks | infested | 5128.2 | 5262 | +1.87 | 4738 |
+| minecraft:iron_block | valuable | 5128.2 | 5183 | +0.77 | 5192 |
+| minecraft:iron_ore | valuable | 5128.2 | 5266 | +1.93 | 5282 |
+| minecraft:jack_o_lantern | functional | 5128.2 | 5076 | -0.73 | 5088 |
+| minecraft:jungle_leaves | decorative | 5128.2 | 5221 | +1.30 | 5233 |
+| minecraft:jungle_log | decorative | 5128.2 | 5250 | +1.70 | 5276 |
+| minecraft:jungle_planks | decorative | 5128.2 | 5110 | -0.25 | 5131 |
+| minecraft:jungle_wood | decorative | 5128.2 | 5217 | +1.24 | 5231 |
+| minecraft:lapis_block | valuable | 5128.2 | 5132 | +0.05 | 5144 |
+| minecraft:lapis_ore | valuable | 5128.2 | 5151 | +0.32 | 5164 |
+| minecraft:lava | lava | 5128.2 | 5036 | -1.29 | 4855 |
+| minecraft:light_blue_concrete | building | 5128.2 | 5267 | +1.94 | 5285 |
+| minecraft:light_blue_glazed_terracotta | decorative | 5128.2 | 5103 | -0.35 | 5118 |
+| minecraft:light_blue_stained_glass | decorative | 5128.2 | 5104 | -0.34 | 5126 |
+| minecraft:light_blue_terracotta | common | 5128.2 | 5174 | +0.64 | 5191 |
+| minecraft:light_blue_wool | decorative | 5128.2 | 5196 | +0.95 | 5216 |
+| minecraft:light_gray_concrete | building | 5128.2 | 5055 | -1.02 | 5069 |
+| minecraft:light_gray_glazed_terracotta | decorative | 5128.2 | 5313 | +2.58 | 5327 |
+| minecraft:light_gray_stained_glass | decorative | 5128.2 | 5232 | +1.45 | 5245 |
+| minecraft:light_gray_terracotta | common | 5128.2 | 5194 | +0.92 | 5215 |
+| minecraft:light_gray_wool | decorative | 5128.2 | 4981 | -2.06 | 4995 |
+| minecraft:lime_concrete | building | 5128.2 | 5172 | +0.61 | 5192 |
+| minecraft:lime_glazed_terracotta | decorative | 5128.2 | 5075 | -0.74 | 5093 |
+| minecraft:lime_stained_glass | decorative | 5128.2 | 5143 | +0.21 | 5160 |
+| minecraft:lime_terracotta | common | 5128.2 | 5000 | -1.79 | 5017 |
+| minecraft:lime_wool | decorative | 5128.2 | 5058 | -0.98 | 5070 |
+| minecraft:magenta_concrete | building | 5128.2 | 5174 | +0.64 | 5191 |
+| minecraft:magenta_glazed_terracotta | decorative | 5128.2 | 5119 | -0.13 | 5138 |
+| minecraft:magenta_stained_glass | decorative | 5128.2 | 5120 | -0.11 | 5134 |
+| minecraft:magenta_terracotta | common | 5128.2 | 5081 | -0.66 | 5093 |
+| minecraft:magenta_wool | decorative | 5128.2 | 5242 | +1.59 | 5250 |
+| minecraft:magma_block | hazardous | 5128.2 | 5118 | -0.14 | 5118 |
+| minecraft:mangrove_leaves | decorative | 5128.2 | 5220 | +1.28 | 5242 |
+| minecraft:mangrove_log | decorative | 5128.2 | 5048 | -1.12 | 5066 |
+| minecraft:mangrove_planks | decorative | 5128.2 | 4976 | -2.13 | 4986 |
+| minecraft:mangrove_roots | decorative | 5128.2 | 5150 | +0.30 | 5167 |
+| minecraft:mangrove_wood | decorative | 5128.2 | 5078 | -0.70 | 5091 |
+| minecraft:melon | functional | 5128.2 | 4987 | -1.97 | 5007 |
+| minecraft:moss_block | common | 5128.2 | 5103 | -0.35 | 5117 |
+| minecraft:mossy_cobblestone | building | 5128.2 | 5191 | +0.88 | 5205 |
+| minecraft:mossy_stone_bricks | building | 5128.2 | 5044 | -1.18 | 5057 |
+| minecraft:mud | common | 5128.2 | 5110 | -0.25 | 5126 |
+| minecraft:mud_bricks | building | 5128.2 | 5111 | -0.24 | 5127 |
+| minecraft:muddy_mangrove_roots | decorative | 5128.2 | 5087 | -0.58 | 5105 |
+| minecraft:mushroom_stem | decorative | 5128.2 | 5016 | -1.57 | 5024 |
+| minecraft:nether_bricks | building | 5128.2 | 5128 | -0.00 | 5144 |
+| minecraft:nether_gold_ore | valuable | 5128.2 | 5101 | -0.38 | 5115 |
+| minecraft:nether_quartz_ore | valuable | 5128.2 | 5105 | -0.32 | 5127 |
+| minecraft:nether_wart_block | decorative | 5128.2 | 5106 | -0.31 | 5124 |
+| minecraft:netherite_block | valuable | 5128.2 | 5207 | +1.10 | 5223 |
+| minecraft:netherrack | common | 5128.2 | 5097 | -0.44 | 5114 |
+| minecraft:oak_leaves | decorative | 5128.2 | 5194 | +0.92 | 5212 |
+| minecraft:oak_log | decorative | 5128.2 | 5146 | +0.25 | 5161 |
+| minecraft:oak_planks | decorative | 5128.2 | 5237 | +1.52 | 5255 |
+| minecraft:oak_wood | decorative | 5128.2 | 5125 | -0.04 | 5136 |
+| minecraft:obsidian | decorative | 5128.2 | 5055 | -1.02 | 5066 |
+| minecraft:ochre_froglight | functional | 5128.2 | 5124 | -0.06 | 5135 |
+| minecraft:orange_concrete | building | 5128.2 | 5169 | +0.57 | 5184 |
+| minecraft:orange_glazed_terracotta | decorative | 5128.2 | 5038 | -1.26 | 5053 |
+| minecraft:orange_stained_glass | decorative | 5128.2 | 5116 | -0.17 | 5133 |
+| minecraft:orange_terracotta | common | 5128.2 | 5119 | -0.13 | 5141 |
+| minecraft:orange_wool | decorative | 5128.2 | 5251 | +1.72 | 5266 |
+| minecraft:oxidized_copper | decorative | 5128.2 | 5207 | +1.10 | 5218 |
+| minecraft:oxidized_cut_copper | decorative | 5128.2 | 5222 | +1.31 | 5232 |
+| minecraft:packed_ice | common | 5128.2 | 5082 | -0.65 | 5096 |
+| minecraft:packed_mud | common | 5128.2 | 5055 | -1.02 | 5069 |
+| minecraft:pearlescent_froglight | functional | 5128.2 | 5113 | -0.21 | 5132 |
+| minecraft:pink_concrete | building | 5128.2 | 5180 | +0.72 | 5197 |
+| minecraft:pink_glazed_terracotta | decorative | 5128.2 | 5138 | +0.14 | 5158 |
+| minecraft:pink_stained_glass | decorative | 5128.2 | 5086 | -0.59 | 5100 |
+| minecraft:pink_terracotta | common | 5128.2 | 5080 | -0.67 | 5093 |
+| minecraft:pink_wool | decorative | 5128.2 | 5085 | -0.60 | 5106 |
+| minecraft:podzol | common | 5128.2 | 5100 | -0.39 | 5111 |
+| minecraft:polished_andesite | building | 5128.2 | 5078 | -0.70 | 5090 |
+| minecraft:polished_basalt | building | 5128.2 | 5121 | -0.10 | 5129 |
+| minecraft:polished_blackstone | building | 5128.2 | 5159 | +0.43 | 5175 |
+| minecraft:polished_blackstone_bricks | building | 5128.2 | 5113 | -0.21 | 5133 |
+| minecraft:polished_deepslate | building | 5128.2 | 5173 | +0.63 | 5182 |
+| minecraft:polished_diorite | building | 5128.2 | 5065 | -0.88 | 5076 |
+| minecraft:polished_granite | building | 5128.2 | 5035 | -1.30 | 5048 |
+| minecraft:powder_snow | hazardous | 5128.2 | 5166 | +0.53 | 5166 |
+| minecraft:prismarine | building | 5128.2 | 5037 | -1.28 | 5059 |
+| minecraft:prismarine_bricks | building | 5128.2 | 5197 | +0.96 | 5215 |
+| minecraft:pumpkin | functional | 5128.2 | 4987 | -1.97 | 5000 |
+| minecraft:purple_concrete | building | 5128.2 | 5140 | +0.16 | 5150 |
+| minecraft:purple_glazed_terracotta | decorative | 5128.2 | 5189 | +0.85 | 5208 |
+| minecraft:purple_stained_glass | decorative | 5128.2 | 5172 | +0.61 | 5187 |
+| minecraft:purple_terracotta | common | 5128.2 | 5177 | +0.68 | 5195 |
+| minecraft:purple_wool | decorative | 5128.2 | 5149 | +0.29 | 5161 |
+| minecraft:purpur_block | building | 5128.2 | 4957 | -2.39 | 4974 |
+| minecraft:purpur_pillar | building | 5128.2 | 5148 | +0.28 | 5165 |
+| minecraft:quartz_block | building | 5128.2 | 5119 | -0.13 | 5138 |
+| minecraft:quartz_bricks | building | 5128.2 | 5135 | +0.10 | 5150 |
+| minecraft:quartz_pillar | building | 5128.2 | 5069 | -0.83 | 5091 |
+| minecraft:raw_copper_block | valuable | 5128.2 | 5146 | +0.25 | 5158 |
+| minecraft:raw_gold_block | valuable | 5128.2 | 5085 | -0.60 | 5100 |
+| minecraft:raw_iron_block | valuable | 5128.2 | 5098 | -0.42 | 5115 |
+| minecraft:red_concrete | building | 5128.2 | 5126 | -0.03 | 5140 |
+| minecraft:red_glazed_terracotta | decorative | 5128.2 | 4995 | -1.86 | 5008 |
+| minecraft:red_mushroom_block | decorative | 5128.2 | 5189 | +0.85 | 5203 |
+| minecraft:red_nether_bricks | building | 5128.2 | 5186 | +0.81 | 5195 |
+| minecraft:red_sandstone | common | 5128.2 | 5193 | +0.91 | 5210 |
+| minecraft:red_stained_glass | decorative | 5128.2 | 5137 | +0.12 | 5158 |
+| minecraft:red_terracotta | common | 5128.2 | 5192 | +0.89 | 5212 |
+| minecraft:red_wool | decorative | 5128.2 | 5182 | +0.75 | 5195 |
+| minecraft:redstone_block | valuable | 5128.2 | 5106 | -0.31 | 5118 |
+| minecraft:redstone_ore | valuable | 5128.2 | 5050 | -1.09 | 5066 |
+| minecraft:respawn_anchor | decorative | 5128.2 | 5212 | +1.17 | 5220 |
+| minecraft:rooted_dirt | common | 5128.2 | 5113 | -0.21 | 5129 |
+| minecraft:sandstone | common | 5128.2 | 5093 | -0.49 | 5110 |
+| minecraft:sculk | decorative | 5128.2 | 5162 | +0.47 | 5172 |
+| minecraft:sea_lantern | functional | 5128.2 | 5131 | +0.04 | 5142 |
+| minecraft:shroomlight | functional | 5128.2 | 5277 | +2.08 | 5296 |
+| minecraft:slime_block | functional | 5128.2 | 5086 | -0.59 | 5094 |
+| minecraft:smooth_basalt | common | 5128.2 | 5071 | -0.80 | 5089 |
+| minecraft:smooth_quartz | building | 5128.2 | 5082 | -0.65 | 5092 |
+| minecraft:smooth_red_sandstone | building | 5128.2 | 5168 | +0.56 | 5183 |
+| minecraft:smooth_sandstone | building | 5128.2 | 5124 | -0.06 | 5143 |
+| minecraft:smooth_stone | building | 5128.2 | 5120 | -0.11 | 5134 |
+| minecraft:snow_block | common | 5128.2 | 5148 | +0.28 | 5166 |
+| minecraft:soul_sand | common | 5128.2 | 5020 | -1.51 | 5037 |
+| minecraft:soul_soil | common | 5128.2 | 5182 | +0.75 | 5200 |
+| minecraft:spruce_leaves | decorative | 5128.2 | 5295 | +2.33 | 5322 |
+| minecraft:spruce_log | decorative | 5128.2 | 5062 | -0.93 | 5084 |
+| minecraft:spruce_planks | decorative | 5128.2 | 5112 | -0.23 | 5128 |
+| minecraft:spruce_wood | decorative | 5128.2 | 5253 | +1.75 | 5264 |
+| minecraft:stone | common | 5128.2 | 5174 | +0.64 | 5190 |
+| minecraft:stone_bricks | building | 5128.2 | 5123 | -0.07 | 5141 |
+| minecraft:stripped_acacia_log | decorative | 5128.2 | 5167 | +0.54 | 5180 |
+| minecraft:stripped_acacia_wood | decorative | 5128.2 | 5082 | -0.65 | 5097 |
+| minecraft:stripped_bamboo_block | decorative | 5128.2 | 5051 | -1.08 | 5073 |
+| minecraft:stripped_birch_log | decorative | 5128.2 | 5146 | +0.25 | 5157 |
+| minecraft:stripped_birch_wood | decorative | 5128.2 | 5151 | +0.32 | 5168 |
+| minecraft:stripped_cherry_log | decorative | 5128.2 | 5074 | -0.76 | 5078 |
+| minecraft:stripped_cherry_wood | decorative | 5128.2 | 5038 | -1.26 | 5058 |
+| minecraft:stripped_crimson_hyphae | decorative | 5128.2 | 5010 | -1.65 | 5018 |
+| minecraft:stripped_crimson_stem | decorative | 5128.2 | 5252 | +1.73 | 5267 |
+| minecraft:stripped_dark_oak_log | decorative | 5128.2 | 5163 | +0.49 | 5181 |
+| minecraft:stripped_dark_oak_wood | decorative | 5128.2 | 5187 | +0.82 | 5199 |
+| minecraft:stripped_jungle_log | decorative | 5128.2 | 5138 | +0.14 | 5150 |
+| minecraft:stripped_jungle_wood | decorative | 5128.2 | 5095 | -0.46 | 5104 |
+| minecraft:stripped_mangrove_log | decorative | 5128.2 | 5070 | -0.81 | 5088 |
+| minecraft:stripped_mangrove_wood | decorative | 5128.2 | 5183 | +0.77 | 5198 |
+| minecraft:stripped_oak_log | decorative | 5128.2 | 4984 | -2.02 | 5000 |
+| minecraft:stripped_oak_wood | decorative | 5128.2 | 5160 | +0.44 | 5175 |
+| minecraft:stripped_spruce_log | decorative | 5128.2 | 5083 | -0.63 | 5100 |
+| minecraft:stripped_spruce_wood | decorative | 5128.2 | 5120 | -0.11 | 5131 |
+| minecraft:stripped_warped_hyphae | decorative | 5128.2 | 5297 | +2.36 | 5307 |
+| minecraft:stripped_warped_stem | decorative | 5128.2 | 5095 | -0.46 | 5115 |
+| minecraft:terracotta | common | 5128.2 | 5119 | -0.13 | 5134 |
+| minecraft:tinted_glass | decorative | 5128.2 | 5085 | -0.60 | 5100 |
+| minecraft:tnt | tnt | 5128.2 | 5054 | -1.04 | 4511 |
+| minecraft:tuff | common | 5128.2 | 5309 | +2.53 | 5319 |
+| minecraft:verdant_froglight | functional | 5128.2 | 5175 | +0.65 | 5188 |
+| minecraft:warped_hyphae | decorative | 5128.2 | 5199 | +0.99 | 5206 |
+| minecraft:warped_planks | decorative | 5128.2 | 5184 | +0.78 | 5201 |
+| minecraft:warped_stem | decorative | 5128.2 | 5209 | +1.13 | 5227 |
+| minecraft:warped_wart_block | decorative | 5128.2 | 5224 | +1.34 | 5243 |
+| minecraft:water | water | 5128.2 | 5056 | -1.01 | 4946 |
+| minecraft:waxed_copper_block | decorative | 5128.2 | 5203 | +1.05 | 5215 |
+| minecraft:waxed_cut_copper | decorative | 5128.2 | 5005 | -1.72 | 5016 |
+| minecraft:waxed_exposed_copper | decorative | 5128.2 | 5066 | -0.87 | 5084 |
+| minecraft:waxed_exposed_cut_copper | decorative | 5128.2 | 5198 | +0.98 | 5216 |
+| minecraft:waxed_oxidized_copper | decorative | 5128.2 | 5060 | -0.95 | 5084 |
+| minecraft:waxed_oxidized_cut_copper | decorative | 5128.2 | 5102 | -0.37 | 5121 |
+| minecraft:waxed_weathered_copper | decorative | 5128.2 | 5141 | +0.18 | 5157 |
+| minecraft:waxed_weathered_cut_copper | decorative | 5128.2 | 5250 | +1.70 | 5262 |
+| minecraft:wet_sponge | functional | 5128.2 | 5017 | -1.56 | 5027 |
+| minecraft:white_concrete | building | 5128.2 | 5119 | -0.13 | 5142 |
+| minecraft:white_glazed_terracotta | decorative | 5128.2 | 5033 | -1.33 | 5048 |
+| minecraft:white_stained_glass | decorative | 5128.2 | 5055 | -1.02 | 5072 |
+| minecraft:white_terracotta | common | 5128.2 | 5089 | -0.55 | 5094 |
+| minecraft:white_wool | decorative | 5128.2 | 5097 | -0.44 | 5117 |
+| minecraft:yellow_concrete | building | 5128.2 | 5197 | +0.96 | 5217 |
+| minecraft:yellow_glazed_terracotta | decorative | 5128.2 | 5121 | -0.10 | 5134 |
+| minecraft:yellow_stained_glass | decorative | 5128.2 | 5154 | +0.36 | 5171 |
+| minecraft:yellow_terracotta | common | 5128.2 | 5125 | -0.04 | 5138 |
+| minecraft:yellow_wool | decorative | 5128.2 | 5218 | +1.26 | 5229 |
+
+</details>
+
+## Minecraft 1.21.1
+
+```
+version 1.21.1: 331 materials, 1600000 chunk selections over 10 seeds
+expected per material 0.3021%
+chi-square 314.8 for 330 degrees of freedom (z -0.59)
+largest single-material deviation 3.27 standard deviations
+moved by adjacency 4070 (0.2544%)
+minecraft:tnt                drawn 0.3016% final 0.2707%
+minecraft:water              drawn 0.3021% final 0.2931%
+minecraft:lava               drawn 0.3061% final 0.2955%
+minecraft:air                drawn 0.2976% final 0.2903%
+minecraft:diamond_block      drawn 0.3087% final 0.3098%
+minecraft:ancient_debris     drawn 0.3086% final 0.3098%
+minecraft:stone              drawn 0.3037% final 0.3050%
+minecraft:oak_planks         drawn 0.2963% final 0.2972%
+```
+
+Before the safety rules (the draw) and after them (the final chunk material), each over 1,600,000 chunk selections:
+
+| material | expected | drawn | after safety rules | previous implementation (classic) |
+|---|---|---|---|---|
+| minecraft:tnt | 0.3021% | 0.3016% | 0.2707% | 2.01% |
+| minecraft:water | 0.3021% | 0.3021% | 0.2931% | 2.22% |
+| minecraft:lava | 0.3021% | 0.3061% | 0.2955% | 2.07% |
+| minecraft:air | 0.3021% | 0.2976% | 0.2903% | 2.32% |
+| minecraft:diamond_block | 0.3021% | 0.3088% | 0.3098% | about 0.41% (its category share divided by its size) |
+| minecraft:ancient_debris | 0.3021% | 0.3086% | 0.3098% | about 0.41% (its category share divided by its size) |
+| minecraft:stone | 0.3021% | 0.3037% | 0.3050% | about 0.43% (its category share divided by its size) |
+| minecraft:oak_planks | 0.3021% | 0.2963% | 0.2972% | about 0.11% (its category share divided by its size) |
+| minecraft:cobblestone | 0.3021% | 0.3076% | 0.3085% | about 0.30% (its category share divided by its size) |
+| minecraft:white_wool | 0.3021% | 0.3054% | 0.3065% | about 0.11% (its category share divided by its size) |
+
+Previous implementation, share of all chunks by category (classic preset, drawn / final):
+
+| category | drawn | final |
+|---|---|---|
+| common | 21.33% | 22.18% |
+| building | 19.91% | 20.69% |
+| decorative | 19.83% | 20.58% |
+| valuable | 13.17% | 13.69% |
+| functional | 10.04% | 10.47% |
+| gravity | 0.00% | 0.00% |
+| hazardous | 1.51% | 1.51% |
+| infested | 2.82% | 2.26% |
+| water | 2.82% | 2.22% |
+| lava | 2.90% | 2.07% |
+| void | 2.88% | 2.32% |
+| tnt | 2.80% | 2.01% |
+
+The previous pool had 382 blocks including 19 falling ones, drawn through category weights and regional weights, so one special block was about eight times as likely as one ordinary block. Now every one of the 331 blocks is drawn with 0.3021%.
+
+Final share by category (this is only the number of blocks in the category, not a weight):
+
+| category | blocks | final share |
+|---|---|---|
+| building | 62 | 18.78% |
+| common | 45 | 13.66% |
+| decorative | 161 | 48.76% |
+| functional | 18 | 5.45% |
+| hazardous | 3 | 0.89% |
+| infested | 7 | 1.92% |
+| lava | 1 | 0.30% |
+| tnt | 1 | 0.27% |
+| valuable | 31 | 9.39% |
+| void | 1 | 0.29% |
+| water | 1 | 0.29% |
+
+<details><summary>Every block: expected, drawn, deviation, final</summary>
+
+| block | category | expected | drawn | z | final |
+|---|---|---|---|---|---|
+| minecraft:acacia_leaves | decorative | 4833.8 | 4895 | +0.88 | 4909 |
+| minecraft:acacia_log | decorative | 4833.8 | 4898 | +0.92 | 4908 |
+| minecraft:acacia_planks | decorative | 4833.8 | 4793 | -0.59 | 4800 |
+| minecraft:acacia_wood | decorative | 4833.8 | 4765 | -0.99 | 4779 |
+| minecraft:air | void | 4833.8 | 4761 | -1.05 | 4644 |
+| minecraft:amethyst_block | decorative | 4833.8 | 4686 | -2.13 | 4700 |
+| minecraft:ancient_debris | valuable | 4833.8 | 4938 | +1.50 | 4956 |
+| minecraft:andesite | common | 4833.8 | 4943 | +1.57 | 4962 |
+| minecraft:azalea_leaves | decorative | 4833.8 | 4820 | -0.20 | 4830 |
+| minecraft:bamboo_block | decorative | 4833.8 | 4703 | -1.88 | 4716 |
+| minecraft:bamboo_mosaic | decorative | 4833.8 | 4776 | -0.83 | 4794 |
+| minecraft:bamboo_planks | decorative | 4833.8 | 4903 | +1.00 | 4916 |
+| minecraft:basalt | common | 4833.8 | 4871 | +0.54 | 4883 |
+| minecraft:birch_leaves | decorative | 4833.8 | 4825 | -0.13 | 4838 |
+| minecraft:birch_log | decorative | 4833.8 | 4730 | -1.50 | 4743 |
+| minecraft:birch_planks | decorative | 4833.8 | 4858 | +0.35 | 4872 |
+| minecraft:birch_wood | decorative | 4833.8 | 4838 | +0.06 | 4849 |
+| minecraft:black_concrete | building | 4833.8 | 4891 | +0.82 | 4904 |
+| minecraft:black_glazed_terracotta | decorative | 4833.8 | 4854 | +0.29 | 4863 |
+| minecraft:black_stained_glass | decorative | 4833.8 | 4805 | -0.42 | 4814 |
+| minecraft:black_terracotta | common | 4833.8 | 4919 | +1.23 | 4930 |
+| minecraft:black_wool | decorative | 4833.8 | 4768 | -0.95 | 4785 |
+| minecraft:blackstone | common | 4833.8 | 4876 | +0.61 | 4890 |
+| minecraft:blue_concrete | building | 4833.8 | 4867 | +0.48 | 4872 |
+| minecraft:blue_glazed_terracotta | decorative | 4833.8 | 4917 | +1.20 | 4932 |
+| minecraft:blue_ice | common | 4833.8 | 4764 | -1.01 | 4781 |
+| minecraft:blue_stained_glass | decorative | 4833.8 | 4872 | +0.55 | 4880 |
+| minecraft:blue_terracotta | common | 4833.8 | 4669 | -2.37 | 4685 |
+| minecraft:blue_wool | decorative | 4833.8 | 4793 | -0.59 | 4801 |
+| minecraft:bone_block | functional | 4833.8 | 4774 | -0.86 | 4791 |
+| minecraft:bookshelf | functional | 4833.8 | 4835 | +0.02 | 4851 |
+| minecraft:bricks | building | 4833.8 | 4756 | -1.12 | 4768 |
+| minecraft:brown_concrete | building | 4833.8 | 4932 | +1.41 | 4944 |
+| minecraft:brown_glazed_terracotta | decorative | 4833.8 | 4909 | +1.08 | 4919 |
+| minecraft:brown_mushroom_block | decorative | 4833.8 | 5017 | +2.64 | 5032 |
+| minecraft:brown_stained_glass | decorative | 4833.8 | 4872 | +0.55 | 4889 |
+| minecraft:brown_terracotta | common | 4833.8 | 4884 | +0.72 | 4894 |
+| minecraft:brown_wool | decorative | 4833.8 | 4893 | +0.85 | 4909 |
+| minecraft:budding_amethyst | decorative | 4833.8 | 4914 | +1.15 | 4924 |
+| minecraft:calcite | common | 4833.8 | 4874 | +0.58 | 4882 |
+| minecraft:carved_pumpkin | functional | 4833.8 | 4863 | +0.42 | 4872 |
+| minecraft:cherry_leaves | decorative | 4833.8 | 4923 | +1.28 | 4933 |
+| minecraft:cherry_log | decorative | 4833.8 | 4769 | -0.93 | 4784 |
+| minecraft:cherry_planks | decorative | 4833.8 | 4824 | -0.14 | 4840 |
+| minecraft:cherry_wood | decorative | 4833.8 | 4719 | -1.65 | 4730 |
+| minecraft:chiseled_deepslate | building | 4833.8 | 4786 | -0.69 | 4797 |
+| minecraft:chiseled_nether_bricks | building | 4833.8 | 4867 | +0.48 | 4882 |
+| minecraft:chiseled_polished_blackstone | building | 4833.8 | 4848 | +0.20 | 4858 |
+| minecraft:chiseled_quartz_block | building | 4833.8 | 4725 | -1.57 | 4734 |
+| minecraft:chiseled_red_sandstone | building | 4833.8 | 4753 | -1.16 | 4766 |
+| minecraft:chiseled_sandstone | building | 4833.8 | 4762 | -1.03 | 4779 |
+| minecraft:chiseled_stone_bricks | building | 4833.8 | 4962 | +1.85 | 4969 |
+| minecraft:chiseled_tuff | building | 4833.8 | 4828 | -0.08 | 4835 |
+| minecraft:chiseled_tuff_bricks | building | 4833.8 | 4863 | +0.42 | 4869 |
+| minecraft:clay | common | 4833.8 | 4783 | -0.73 | 4800 |
+| minecraft:coal_block | valuable | 4833.8 | 4812 | -0.31 | 4827 |
+| minecraft:coal_ore | valuable | 4833.8 | 4857 | +0.33 | 4878 |
+| minecraft:coarse_dirt | common | 4833.8 | 4929 | +1.37 | 4951 |
+| minecraft:cobbled_deepslate | decorative | 4833.8 | 4759 | -1.08 | 4774 |
+| minecraft:cobblestone | building | 4833.8 | 4922 | +1.27 | 4936 |
+| minecraft:cobweb | hazardous | 4833.8 | 4769 | -0.93 | 4769 |
+| minecraft:copper_ore | valuable | 4833.8 | 4780 | -0.78 | 4794 |
+| minecraft:cracked_deepslate_bricks | building | 4833.8 | 4854 | +0.29 | 4866 |
+| minecraft:cracked_deepslate_tiles | decorative | 4833.8 | 4695 | -2.00 | 4701 |
+| minecraft:cracked_nether_bricks | building | 4833.8 | 4946 | +1.62 | 4966 |
+| minecraft:cracked_polished_blackstone_bricks | building | 4833.8 | 4710 | -1.78 | 4726 |
+| minecraft:cracked_stone_bricks | building | 4833.8 | 4781 | -0.76 | 4795 |
+| minecraft:crafting_table | functional | 4833.8 | 4862 | +0.41 | 4875 |
+| minecraft:crimson_hyphae | decorative | 4833.8 | 4793 | -0.59 | 4804 |
+| minecraft:crimson_planks | decorative | 4833.8 | 4761 | -1.05 | 4776 |
+| minecraft:crimson_stem | decorative | 4833.8 | 4705 | -1.86 | 4717 |
+| minecraft:crying_obsidian | decorative | 4833.8 | 4731 | -1.48 | 4743 |
+| minecraft:cut_red_sandstone | building | 4833.8 | 4806 | -0.40 | 4823 |
+| minecraft:cut_sandstone | building | 4833.8 | 4926 | +1.33 | 4934 |
+| minecraft:cyan_concrete | building | 4833.8 | 4996 | +2.34 | 5008 |
+| minecraft:cyan_glazed_terracotta | decorative | 4833.8 | 4831 | -0.04 | 4842 |
+| minecraft:cyan_stained_glass | decorative | 4833.8 | 4827 | -0.10 | 4837 |
+| minecraft:cyan_terracotta | common | 4833.8 | 4799 | -0.50 | 4813 |
+| minecraft:cyan_wool | decorative | 4833.8 | 4740 | -1.35 | 4748 |
+| minecraft:dark_oak_leaves | decorative | 4833.8 | 4791 | -0.62 | 4804 |
+| minecraft:dark_oak_log | decorative | 4833.8 | 4856 | +0.32 | 4873 |
+| minecraft:dark_oak_planks | decorative | 4833.8 | 4836 | +0.03 | 4852 |
+| minecraft:dark_oak_wood | decorative | 4833.8 | 4756 | -1.12 | 4772 |
+| minecraft:dark_prismarine | building | 4833.8 | 4867 | +0.48 | 4874 |
+| minecraft:dead_brain_coral_block | decorative | 4833.8 | 4924 | +1.30 | 4935 |
+| minecraft:dead_bubble_coral_block | decorative | 4833.8 | 4864 | +0.43 | 4873 |
+| minecraft:dead_fire_coral_block | decorative | 4833.8 | 4982 | +2.13 | 5001 |
+| minecraft:dead_horn_coral_block | decorative | 4833.8 | 4797 | -0.53 | 4810 |
+| minecraft:dead_tube_coral_block | decorative | 4833.8 | 4866 | +0.46 | 4879 |
+| minecraft:deepslate | common | 4833.8 | 4667 | -2.40 | 4685 |
+| minecraft:deepslate_bricks | building | 4833.8 | 4877 | +0.62 | 4899 |
+| minecraft:deepslate_coal_ore | valuable | 4833.8 | 4897 | +0.91 | 4912 |
+| minecraft:deepslate_copper_ore | valuable | 4833.8 | 4804 | -0.43 | 4820 |
+| minecraft:deepslate_diamond_ore | valuable | 4833.8 | 4873 | +0.56 | 4892 |
+| minecraft:deepslate_emerald_ore | valuable | 4833.8 | 4841 | +0.10 | 4852 |
+| minecraft:deepslate_gold_ore | valuable | 4833.8 | 4775 | -0.85 | 4784 |
+| minecraft:deepslate_iron_ore | valuable | 4833.8 | 4874 | +0.58 | 4886 |
+| minecraft:deepslate_lapis_ore | valuable | 4833.8 | 4825 | -0.13 | 4838 |
+| minecraft:deepslate_redstone_ore | valuable | 4833.8 | 4732 | -1.47 | 4741 |
+| minecraft:deepslate_tiles | decorative | 4833.8 | 4829 | -0.07 | 4838 |
+| minecraft:diamond_block | valuable | 4833.8 | 4940 | +1.53 | 4957 |
+| minecraft:diamond_ore | valuable | 4833.8 | 4838 | +0.06 | 4847 |
+| minecraft:diorite | common | 4833.8 | 4783 | -0.73 | 4798 |
+| minecraft:dirt | common | 4833.8 | 4917 | +1.20 | 4932 |
+| minecraft:dried_kelp_block | functional | 4833.8 | 4944 | +1.59 | 4959 |
+| minecraft:dripstone_block | common | 4833.8 | 4951 | +1.69 | 4970 |
+| minecraft:emerald_block | valuable | 4833.8 | 4774 | -0.86 | 4788 |
+| minecraft:emerald_ore | valuable | 4833.8 | 4951 | +1.69 | 4968 |
+| minecraft:end_stone | common | 4833.8 | 4764 | -1.01 | 4784 |
+| minecraft:end_stone_bricks | building | 4833.8 | 4718 | -1.67 | 4727 |
+| minecraft:flowering_azalea_leaves | decorative | 4833.8 | 4844 | +0.15 | 4861 |
+| minecraft:gilded_blackstone | valuable | 4833.8 | 4846 | +0.18 | 4865 |
+| minecraft:glass | decorative | 4833.8 | 4809 | -0.36 | 4823 |
+| minecraft:glowstone | functional | 4833.8 | 4821 | -0.18 | 4837 |
+| minecraft:gold_block | valuable | 4833.8 | 4773 | -0.88 | 4786 |
+| minecraft:gold_ore | valuable | 4833.8 | 4779 | -0.79 | 4792 |
+| minecraft:granite | common | 4833.8 | 4868 | +0.49 | 4882 |
+| minecraft:gray_concrete | building | 4833.8 | 4829 | -0.07 | 4845 |
+| minecraft:gray_glazed_terracotta | decorative | 4833.8 | 4915 | +1.17 | 4926 |
+| minecraft:gray_stained_glass | decorative | 4833.8 | 4894 | +0.87 | 4903 |
+| minecraft:gray_terracotta | common | 4833.8 | 4791 | -0.62 | 4807 |
+| minecraft:gray_wool | decorative | 4833.8 | 4841 | +0.10 | 4851 |
+| minecraft:green_concrete | building | 4833.8 | 4917 | +1.20 | 4930 |
+| minecraft:green_glazed_terracotta | decorative | 4833.8 | 4847 | +0.19 | 4858 |
+| minecraft:green_stained_glass | decorative | 4833.8 | 4957 | +1.77 | 4971 |
+| minecraft:green_terracotta | common | 4833.8 | 4858 | +0.35 | 4867 |
+| minecraft:green_wool | decorative | 4833.8 | 4894 | +0.87 | 4906 |
+| minecraft:hay_block | functional | 4833.8 | 4774 | -0.86 | 4795 |
+| minecraft:honey_block | functional | 4833.8 | 4762 | -1.03 | 4776 |
+| minecraft:honeycomb_block | decorative | 4833.8 | 4607 | -3.27 | 4618 |
+| minecraft:infested_chiseled_stone_bricks | infested | 4833.8 | 4856 | +0.32 | 4402 |
+| minecraft:infested_cobblestone | infested | 4833.8 | 4915 | +1.17 | 4483 |
+| minecraft:infested_cracked_stone_bricks | infested | 4833.8 | 4849 | +0.22 | 4404 |
+| minecraft:infested_deepslate | infested | 4833.8 | 4759 | -1.08 | 4310 |
+| minecraft:infested_mossy_stone_bricks | infested | 4833.8 | 4751 | -1.19 | 4301 |
+| minecraft:infested_stone | infested | 4833.8 | 4895 | +0.88 | 4417 |
+| minecraft:infested_stone_bricks | infested | 4833.8 | 4806 | -0.40 | 4369 |
+| minecraft:iron_block | valuable | 4833.8 | 4796 | -0.55 | 4807 |
+| minecraft:iron_ore | valuable | 4833.8 | 4829 | -0.07 | 4846 |
+| minecraft:jack_o_lantern | functional | 4833.8 | 4867 | +0.48 | 4879 |
+| minecraft:jungle_leaves | decorative | 4833.8 | 4793 | -0.59 | 4805 |
+| minecraft:jungle_log | decorative | 4833.8 | 4768 | -0.95 | 4781 |
+| minecraft:jungle_planks | decorative | 4833.8 | 4867 | +0.48 | 4877 |
+| minecraft:jungle_wood | decorative | 4833.8 | 4989 | +2.24 | 5003 |
+| minecraft:lapis_block | valuable | 4833.8 | 4899 | +0.94 | 4919 |
+| minecraft:lapis_ore | valuable | 4833.8 | 4881 | +0.68 | 4892 |
+| minecraft:lava | lava | 4833.8 | 4897 | +0.91 | 4728 |
+| minecraft:light_blue_concrete | building | 4833.8 | 4880 | +0.66 | 4892 |
+| minecraft:light_blue_glazed_terracotta | decorative | 4833.8 | 4924 | +1.30 | 4937 |
+| minecraft:light_blue_stained_glass | decorative | 4833.8 | 4806 | -0.40 | 4816 |
+| minecraft:light_blue_terracotta | common | 4833.8 | 4912 | +1.13 | 4918 |
+| minecraft:light_blue_wool | decorative | 4833.8 | 4812 | -0.31 | 4827 |
+| minecraft:light_gray_concrete | building | 4833.8 | 4835 | +0.02 | 4845 |
+| minecraft:light_gray_glazed_terracotta | decorative | 4833.8 | 4797 | -0.53 | 4805 |
+| minecraft:light_gray_stained_glass | decorative | 4833.8 | 4933 | +1.43 | 4948 |
+| minecraft:light_gray_terracotta | common | 4833.8 | 4832 | -0.03 | 4844 |
+| minecraft:light_gray_wool | decorative | 4833.8 | 4801 | -0.47 | 4814 |
+| minecraft:lime_concrete | building | 4833.8 | 4845 | +0.16 | 4855 |
+| minecraft:lime_glazed_terracotta | decorative | 4833.8 | 4947 | +1.63 | 4956 |
+| minecraft:lime_stained_glass | decorative | 4833.8 | 4832 | -0.03 | 4846 |
+| minecraft:lime_terracotta | common | 4833.8 | 4887 | +0.77 | 4899 |
+| minecraft:lime_wool | decorative | 4833.8 | 4959 | +1.80 | 4968 |
+| minecraft:magenta_concrete | building | 4833.8 | 4853 | +0.28 | 4863 |
+| minecraft:magenta_glazed_terracotta | decorative | 4833.8 | 4804 | -0.43 | 4819 |
+| minecraft:magenta_stained_glass | decorative | 4833.8 | 4796 | -0.55 | 4811 |
+| minecraft:magenta_terracotta | common | 4833.8 | 4836 | +0.03 | 4844 |
+| minecraft:magenta_wool | decorative | 4833.8 | 4802 | -0.46 | 4817 |
+| minecraft:magma_block | hazardous | 4833.8 | 4770 | -0.92 | 4770 |
+| minecraft:mangrove_leaves | decorative | 4833.8 | 4767 | -0.96 | 4776 |
+| minecraft:mangrove_log | decorative | 4833.8 | 4801 | -0.47 | 4811 |
+| minecraft:mangrove_planks | decorative | 4833.8 | 4874 | +0.58 | 4884 |
+| minecraft:mangrove_roots | decorative | 4833.8 | 4865 | +0.45 | 4878 |
+| minecraft:mangrove_wood | decorative | 4833.8 | 4795 | -0.56 | 4804 |
+| minecraft:melon | functional | 4833.8 | 4798 | -0.52 | 4809 |
+| minecraft:moss_block | common | 4833.8 | 4924 | +1.30 | 4933 |
+| minecraft:mossy_cobblestone | building | 4833.8 | 4852 | +0.26 | 4861 |
+| minecraft:mossy_stone_bricks | building | 4833.8 | 4871 | +0.54 | 4881 |
+| minecraft:mud | common | 4833.8 | 4823 | -0.16 | 4836 |
+| minecraft:mud_bricks | building | 4833.8 | 4697 | -1.97 | 4713 |
+| minecraft:muddy_mangrove_roots | decorative | 4833.8 | 4799 | -0.50 | 4810 |
+| minecraft:mushroom_stem | decorative | 4833.8 | 4797 | -0.53 | 4810 |
+| minecraft:nether_bricks | building | 4833.8 | 4752 | -1.18 | 4762 |
+| minecraft:nether_gold_ore | valuable | 4833.8 | 4814 | -0.29 | 4828 |
+| minecraft:nether_quartz_ore | valuable | 4833.8 | 4775 | -0.85 | 4783 |
+| minecraft:nether_wart_block | decorative | 4833.8 | 4829 | -0.07 | 4837 |
+| minecraft:netherite_block | valuable | 4833.8 | 4769 | -0.93 | 4780 |
+| minecraft:netherrack | common | 4833.8 | 4832 | -0.03 | 4852 |
+| minecraft:oak_leaves | decorative | 4833.8 | 4843 | +0.13 | 4857 |
+| minecraft:oak_log | decorative | 4833.8 | 4775 | -0.85 | 4797 |
+| minecraft:oak_planks | decorative | 4833.8 | 4741 | -1.34 | 4755 |
+| minecraft:oak_wood | decorative | 4833.8 | 4800 | -0.49 | 4810 |
+| minecraft:obsidian | decorative | 4833.8 | 4813 | -0.30 | 4830 |
+| minecraft:ochre_froglight | functional | 4833.8 | 4827 | -0.10 | 4835 |
+| minecraft:orange_concrete | building | 4833.8 | 4818 | -0.23 | 4833 |
+| minecraft:orange_glazed_terracotta | decorative | 4833.8 | 4883 | +0.71 | 4903 |
+| minecraft:orange_stained_glass | decorative | 4833.8 | 4827 | -0.10 | 4841 |
+| minecraft:orange_terracotta | common | 4833.8 | 4894 | +0.87 | 4905 |
+| minecraft:orange_wool | decorative | 4833.8 | 4847 | +0.19 | 4867 |
+| minecraft:oxidized_chiseled_copper | decorative | 4833.8 | 4915 | +1.17 | 4926 |
+| minecraft:oxidized_copper | decorative | 4833.8 | 4880 | +0.66 | 4889 |
+| minecraft:oxidized_copper_bulb | decorative | 4833.8 | 4817 | -0.24 | 4827 |
+| minecraft:oxidized_copper_grate | decorative | 4833.8 | 4777 | -0.82 | 4790 |
+| minecraft:oxidized_cut_copper | decorative | 4833.8 | 4852 | +0.26 | 4860 |
+| minecraft:packed_ice | common | 4833.8 | 4840 | +0.09 | 4846 |
+| minecraft:packed_mud | common | 4833.8 | 4744 | -1.29 | 4757 |
+| minecraft:pearlescent_froglight | functional | 4833.8 | 4848 | +0.20 | 4863 |
+| minecraft:pink_concrete | building | 4833.8 | 4807 | -0.39 | 4819 |
+| minecraft:pink_glazed_terracotta | decorative | 4833.8 | 4944 | +1.59 | 4962 |
+| minecraft:pink_stained_glass | decorative | 4833.8 | 4919 | +1.23 | 4938 |
+| minecraft:pink_terracotta | common | 4833.8 | 4905 | +1.03 | 4912 |
+| minecraft:pink_wool | decorative | 4833.8 | 4818 | -0.23 | 4822 |
+| minecraft:podzol | common | 4833.8 | 4797 | -0.53 | 4807 |
+| minecraft:polished_andesite | building | 4833.8 | 4807 | -0.39 | 4822 |
+| minecraft:polished_basalt | building | 4833.8 | 4846 | +0.18 | 4857 |
+| minecraft:polished_blackstone | building | 4833.8 | 4808 | -0.37 | 4820 |
+| minecraft:polished_blackstone_bricks | building | 4833.8 | 4853 | +0.28 | 4866 |
+| minecraft:polished_deepslate | building | 4833.8 | 4799 | -0.50 | 4808 |
+| minecraft:polished_diorite | building | 4833.8 | 4802 | -0.46 | 4819 |
+| minecraft:polished_granite | building | 4833.8 | 4764 | -1.01 | 4774 |
+| minecraft:polished_tuff | building | 4833.8 | 4808 | -0.37 | 4821 |
+| minecraft:powder_snow | hazardous | 4833.8 | 4757 | -1.11 | 4757 |
+| minecraft:prismarine | building | 4833.8 | 4827 | -0.10 | 4837 |
+| minecraft:prismarine_bricks | building | 4833.8 | 4959 | +1.80 | 4975 |
+| minecraft:pumpkin | functional | 4833.8 | 4800 | -0.49 | 4814 |
+| minecraft:purple_concrete | building | 4833.8 | 4852 | +0.26 | 4869 |
+| minecraft:purple_glazed_terracotta | decorative | 4833.8 | 4766 | -0.98 | 4773 |
+| minecraft:purple_stained_glass | decorative | 4833.8 | 4768 | -0.95 | 4779 |
+| minecraft:purple_terracotta | common | 4833.8 | 4837 | +0.05 | 4851 |
+| minecraft:purple_wool | decorative | 4833.8 | 4737 | -1.39 | 4752 |
+| minecraft:purpur_block | building | 4833.8 | 4925 | +1.31 | 4940 |
+| minecraft:purpur_pillar | building | 4833.8 | 4733 | -1.45 | 4748 |
+| minecraft:quartz_block | building | 4833.8 | 4735 | -1.42 | 4750 |
+| minecraft:quartz_bricks | building | 4833.8 | 4948 | +1.64 | 4966 |
+| minecraft:quartz_pillar | building | 4833.8 | 4815 | -0.27 | 4834 |
+| minecraft:raw_copper_block | valuable | 4833.8 | 4942 | +1.56 | 4959 |
+| minecraft:raw_gold_block | valuable | 4833.8 | 4882 | +0.69 | 4895 |
+| minecraft:raw_iron_block | valuable | 4833.8 | 4809 | -0.36 | 4828 |
+| minecraft:red_concrete | building | 4833.8 | 4711 | -1.77 | 4723 |
+| minecraft:red_glazed_terracotta | decorative | 4833.8 | 4846 | +0.18 | 4860 |
+| minecraft:red_mushroom_block | decorative | 4833.8 | 4822 | -0.17 | 4837 |
+| minecraft:red_nether_bricks | building | 4833.8 | 4811 | -0.33 | 4824 |
+| minecraft:red_sandstone | common | 4833.8 | 4741 | -1.34 | 4761 |
+| minecraft:red_stained_glass | decorative | 4833.8 | 4876 | +0.61 | 4883 |
+| minecraft:red_terracotta | common | 4833.8 | 4804 | -0.43 | 4818 |
+| minecraft:red_wool | decorative | 4833.8 | 4810 | -0.34 | 4821 |
+| minecraft:redstone_block | valuable | 4833.8 | 4820 | -0.20 | 4826 |
+| minecraft:redstone_ore | valuable | 4833.8 | 4713 | -1.74 | 4726 |
+| minecraft:respawn_anchor | decorative | 4833.8 | 4895 | +0.88 | 4911 |
+| minecraft:rooted_dirt | common | 4833.8 | 4867 | +0.48 | 4880 |
+| minecraft:sandstone | common | 4833.8 | 4929 | +1.37 | 4942 |
+| minecraft:sculk | decorative | 4833.8 | 4741 | -1.34 | 4754 |
+| minecraft:sea_lantern | functional | 4833.8 | 4984 | +2.16 | 4995 |
+| minecraft:shroomlight | functional | 4833.8 | 4911 | +1.11 | 4924 |
+| minecraft:slime_block | functional | 4833.8 | 4801 | -0.47 | 4815 |
+| minecraft:smooth_basalt | common | 4833.8 | 4803 | -0.44 | 4820 |
+| minecraft:smooth_quartz | building | 4833.8 | 4811 | -0.33 | 4829 |
+| minecraft:smooth_red_sandstone | building | 4833.8 | 4843 | +0.13 | 4851 |
+| minecraft:smooth_sandstone | building | 4833.8 | 4853 | +0.28 | 4866 |
+| minecraft:smooth_stone | building | 4833.8 | 4834 | +0.00 | 4843 |
+| minecraft:snow_block | common | 4833.8 | 4827 | -0.10 | 4837 |
+| minecraft:soul_sand | common | 4833.8 | 4836 | +0.03 | 4851 |
+| minecraft:soul_soil | common | 4833.8 | 4985 | +2.18 | 4996 |
+| minecraft:spruce_leaves | decorative | 4833.8 | 4799 | -0.50 | 4807 |
+| minecraft:spruce_log | decorative | 4833.8 | 4807 | -0.39 | 4815 |
+| minecraft:spruce_planks | decorative | 4833.8 | 4726 | -1.55 | 4740 |
+| minecraft:spruce_wood | decorative | 4833.8 | 4863 | +0.42 | 4877 |
+| minecraft:stone | common | 4833.8 | 4859 | +0.36 | 4880 |
+| minecraft:stone_bricks | building | 4833.8 | 4880 | +0.66 | 4888 |
+| minecraft:stripped_acacia_log | decorative | 4833.8 | 4759 | -1.08 | 4769 |
+| minecraft:stripped_acacia_wood | decorative | 4833.8 | 4819 | -0.21 | 4835 |
+| minecraft:stripped_bamboo_block | decorative | 4833.8 | 4754 | -1.15 | 4771 |
+| minecraft:stripped_birch_log | decorative | 4833.8 | 4994 | +2.31 | 5016 |
+| minecraft:stripped_birch_wood | decorative | 4833.8 | 4899 | +0.94 | 4911 |
+| minecraft:stripped_cherry_log | decorative | 4833.8 | 4797 | -0.53 | 4806 |
+| minecraft:stripped_cherry_wood | decorative | 4833.8 | 4845 | +0.16 | 4854 |
+| minecraft:stripped_crimson_hyphae | decorative | 4833.8 | 4945 | +1.60 | 4954 |
+| minecraft:stripped_crimson_stem | decorative | 4833.8 | 4905 | +1.03 | 4924 |
+| minecraft:stripped_dark_oak_log | decorative | 4833.8 | 4807 | -0.39 | 4816 |
+| minecraft:stripped_dark_oak_wood | decorative | 4833.8 | 4863 | +0.42 | 4873 |
+| minecraft:stripped_jungle_log | decorative | 4833.8 | 4797 | -0.53 | 4812 |
+| minecraft:stripped_jungle_wood | decorative | 4833.8 | 4759 | -1.08 | 4774 |
+| minecraft:stripped_mangrove_log | decorative | 4833.8 | 4822 | -0.17 | 4833 |
+| minecraft:stripped_mangrove_wood | decorative | 4833.8 | 4848 | +0.20 | 4859 |
+| minecraft:stripped_oak_log | decorative | 4833.8 | 4836 | +0.03 | 4846 |
+| minecraft:stripped_oak_wood | decorative | 4833.8 | 4708 | -1.81 | 4723 |
+| minecraft:stripped_spruce_log | decorative | 4833.8 | 4800 | -0.49 | 4807 |
+| minecraft:stripped_spruce_wood | decorative | 4833.8 | 4855 | +0.30 | 4864 |
+| minecraft:stripped_warped_hyphae | decorative | 4833.8 | 4895 | +0.88 | 4913 |
+| minecraft:stripped_warped_stem | decorative | 4833.8 | 4878 | +0.64 | 4895 |
+| minecraft:terracotta | common | 4833.8 | 4821 | -0.18 | 4834 |
+| minecraft:tinted_glass | decorative | 4833.8 | 4828 | -0.08 | 4837 |
+| minecraft:tnt | tnt | 4833.8 | 4826 | -0.11 | 4331 |
+| minecraft:tuff | common | 4833.8 | 4789 | -0.65 | 4809 |
+| minecraft:tuff_bricks | building | 4833.8 | 4868 | +0.49 | 4881 |
+| minecraft:verdant_froglight | functional | 4833.8 | 4692 | -2.04 | 4705 |
+| minecraft:warped_hyphae | decorative | 4833.8 | 4887 | +0.77 | 4905 |
+| minecraft:warped_planks | decorative | 4833.8 | 4796 | -0.55 | 4814 |
+| minecraft:warped_stem | decorative | 4833.8 | 4839 | +0.07 | 4848 |
+| minecraft:warped_wart_block | decorative | 4833.8 | 4954 | +1.73 | 4967 |
+| minecraft:water | water | 4833.8 | 4834 | +0.00 | 4690 |
+| minecraft:waxed_chiseled_copper | decorative | 4833.8 | 4807 | -0.39 | 4825 |
+| minecraft:waxed_copper_block | decorative | 4833.8 | 4780 | -0.78 | 4794 |
+| minecraft:waxed_copper_bulb | decorative | 4833.8 | 4777 | -0.82 | 4785 |
+| minecraft:waxed_copper_grate | decorative | 4833.8 | 4931 | +1.40 | 4945 |
+| minecraft:waxed_cut_copper | decorative | 4833.8 | 4915 | +1.17 | 4930 |
+| minecraft:waxed_exposed_chiseled_copper | decorative | 4833.8 | 4855 | +0.30 | 4864 |
+| minecraft:waxed_exposed_copper | decorative | 4833.8 | 4960 | +1.82 | 4970 |
+| minecraft:waxed_exposed_copper_bulb | decorative | 4833.8 | 4941 | +1.54 | 4952 |
+| minecraft:waxed_exposed_copper_grate | decorative | 4833.8 | 4803 | -0.44 | 4810 |
+| minecraft:waxed_exposed_cut_copper | decorative | 4833.8 | 4945 | +1.60 | 4954 |
+| minecraft:waxed_oxidized_chiseled_copper | decorative | 4833.8 | 4815 | -0.27 | 4824 |
+| minecraft:waxed_oxidized_copper | decorative | 4833.8 | 4858 | +0.35 | 4871 |
+| minecraft:waxed_oxidized_copper_bulb | decorative | 4833.8 | 4748 | -1.24 | 4759 |
+| minecraft:waxed_oxidized_copper_grate | decorative | 4833.8 | 4745 | -1.28 | 4762 |
+| minecraft:waxed_oxidized_cut_copper | decorative | 4833.8 | 4874 | +0.58 | 4883 |
+| minecraft:waxed_weathered_chiseled_copper | decorative | 4833.8 | 4822 | -0.17 | 4836 |
+| minecraft:waxed_weathered_copper | decorative | 4833.8 | 4825 | -0.13 | 4833 |
+| minecraft:waxed_weathered_copper_bulb | decorative | 4833.8 | 4794 | -0.57 | 4806 |
+| minecraft:waxed_weathered_copper_grate | decorative | 4833.8 | 4930 | +1.39 | 4942 |
+| minecraft:waxed_weathered_cut_copper | decorative | 4833.8 | 4801 | -0.47 | 4814 |
+| minecraft:wet_sponge | functional | 4833.8 | 4774 | -0.86 | 4789 |
+| minecraft:white_concrete | building | 4833.8 | 4818 | -0.23 | 4832 |
+| minecraft:white_glazed_terracotta | decorative | 4833.8 | 4735 | -1.42 | 4747 |
+| minecraft:white_stained_glass | decorative | 4833.8 | 4774 | -0.86 | 4787 |
+| minecraft:white_terracotta | common | 4833.8 | 4795 | -0.56 | 4804 |
+| minecraft:white_wool | decorative | 4833.8 | 4886 | +0.75 | 4904 |
+| minecraft:yellow_concrete | building | 4833.8 | 4805 | -0.42 | 4817 |
+| minecraft:yellow_glazed_terracotta | decorative | 4833.8 | 4859 | +0.36 | 4870 |
+| minecraft:yellow_stained_glass | decorative | 4833.8 | 4844 | +0.15 | 4854 |
+| minecraft:yellow_terracotta | common | 4833.8 | 4863 | +0.42 | 4876 |
+| minecraft:yellow_wool | decorative | 4833.8 | 4907 | +1.05 | 4916 |
+
+</details>
+
 ## Minecraft 1.21.11
 
 ```

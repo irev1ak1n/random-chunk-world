@@ -18,7 +18,9 @@ def previous(version):
     text = subprocess.run(["git", "show", f"{PREVIOUS}:docs/FREQUENCIES.md"], cwd=root, capture_output=True,
                           text=True, encoding="utf-8").stdout
     block = text.split("# Material frequencies, Minecraft ")
-    block = next(b for b in block if b.startswith(version))
+    block = next((b for b in block if b.startswith(version)), None)
+    if block is None:
+        return None
     classic = block.split("## classic")[1].split("## balanced")[0]
     special = dict(re.findall(r"- (minecraft:\w+): ([\d.]+)%", classic))
     rows = re.findall(r"\| (\w+) \| [\d-]+ \| ([\d.]+)% \| ([\d.]+)% \|", classic)
@@ -48,29 +50,37 @@ def frequencies():
         rows = table(version)
         total = sum(r[3] for r in rows)
         final_total = sum(r[5] for r in rows)
-        old_special, old_rows, old_pool, old_sizes = previous(version)
+        old = previous(version)
+        old_special, old_rows, old_pool, old_sizes = old or ({}, [], 0, {})
         old_per_block = {c: float(d) / old_sizes[c] for c, d, f in old_rows if old_sizes.get(c)}
         n = len(rows)
         out += [f"## Minecraft {version}", "", "```", summary.strip(), "```", ""]
+        head = ["| material | expected | drawn | after safety rules |", "|---|---|---|---|"]
+        if old:
+            head = ["| material | expected | drawn | after safety rules | previous implementation (classic) |",
+                    "|---|---|---|---|---|"]
         out += ["Before the safety rules (the draw) and after them (the final chunk material), each over "
-                f"{total:,} chunk selections:", "",
-                "| material | expected | drawn | after safety rules | previous implementation (classic) |",
-                "|---|---|---|---|---|"]
+                f"{total:,} chunk selections:", "", *head]
         for material in SPECIAL + ("minecraft:diamond_block", "minecraft:ancient_debris", "minecraft:stone",
                                    "minecraft:oak_planks", "minecraft:cobblestone", "minecraft:white_wool"):
             row = next((r for r in rows if r[0] == material), None)
             if row is None:
                 continue
-            old = old_special.get(material)
-            out.append(f"| {material} | {100 / n:.4f}% | {100 * row[3] / total:.4f}% | {100 * row[5] / final_total:.4f}% | "
-                       f"{(old + '%') if old else 'about ' + format(old_per_block.get(row[1], 0), '.2f') + '% (its category share divided by its size)'} |")
-        out += ["", "Previous implementation, share of all chunks by category (classic preset, drawn / final):", "",
-                "| category | drawn | final |", "|---|---|---|"]
-        out += [f"| {c} | {d}% | {f}% |" for c, d, f in old_rows]
-        out += ["", f"The previous pool had {old_pool} blocks including 19 falling ones, drawn through category "
-                "weights and regional weights, so one special block was about eight times as likely as one ordinary "
-                "block. Now every one of the "
-                f"{n} blocks is drawn with {100 / n:.4f}%.", ""]
+            line = f"| {material} | {100 / n:.4f}% | {100 * row[3] / total:.4f}% | {100 * row[5] / final_total:.4f}% |"
+            if old:
+                before = old_special.get(material)
+                line += (f" {(before + '%') if before else 'about ' + format(old_per_block.get(row[1], 0), '.2f') + '% (its category share divided by its size)'} |")
+            out.append(line)
+        if old:
+            out += ["", "Previous implementation, share of all chunks by category (classic preset, drawn / final):", "",
+                    "| category | drawn | final |", "|---|---|---|"]
+            out += [f"| {c} | {d}% | {f}% |" for c, d, f in old_rows]
+            out += ["", f"The previous pool had {old_pool} blocks including 19 falling ones, drawn through category "
+                    "weights and regional weights, so one special block was about eight times as likely as one ordinary "
+                    "block. Now every one of the "
+                    f"{n} blocks is drawn with {100 / n:.4f}%.", ""]
+        else:
+            out += ["", f"Every one of the {n} blocks is drawn with {100 / n:.4f}%.", ""]
         shares = Counter()
         for material, category, expected, drawn, z, final in rows:
             shares[category] += final
