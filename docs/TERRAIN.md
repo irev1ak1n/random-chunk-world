@@ -26,3 +26,12 @@ Findings:
   ground (flat share by range 8 goes from 33% to 54% on the first seed); `"keep"` leaves them as vanilla
   generated them on top of the new ground, and plants without a valid soil pop off when a neighbouring block changes.
 - Nothing was flattened, and the default keeps vanilla's shape. Use the option if you want smoother surfaces.
+
+## 1.21.1 and 1.20.1
+
+The same tool on 1.21.1 and 1.20.1 (seeds 8675309 and 11, `replace` mode) gives the same picture: where the surface has
+no trees the terrain is identical to vanilla (1.21.1 seed 11: 202 of 203 chunks, one column changed by one block;
+1.20.1 seed 11: 518 of 527 chunks), and where trees are common the surface tops differ because tree growth depends on
+the order chunks are generated (1.21.1: 135 of 210 chunks identical, 5.3% of columns changed; 1.20.1: 415 of 541, 3.6%).
+A control that generates vanilla twice in a different order, with no mod, differs the same way (identical in 182 of 210
+chunks on 1.21.1 and 410 of 543 on 1.20.1). Numbers and the comparison are in [TESTING.md](../TESTING.md).

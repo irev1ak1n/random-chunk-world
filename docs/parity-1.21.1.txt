@@ -1,0 +1,4 @@
+[1.21.1 seed 8675309] 2304 chunks compared, 2 differ
+   planned minecraft:tnt, generated minecraft:dead_fire_coral_block: 1
+   planned minecraft:tnt, generated minecraft:waxed_exposed_copper_bulb: 1
+every difference is a planned TNT chunk that held natural lava: True

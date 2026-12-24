@@ -2,8 +2,10 @@
 
 Nothing here has been done by a human yet; tick it off while playing.
 
-Setup: install the jar for your version with Fabric API, create a **new** world (creative is fine for the
-first lap), leave the default configuration.
+Setup: install the jar for your version (1.20.1, 1.21.1, 1.21.11 or 26.3; each jar works with exactly one Minecraft
+version) with the matching Fabric API, create a **new** world (creative is fine for the first lap), leave the
+default configuration. Do the lap on each version you intend to play; none of them has been played by a human yet.
+Trial chambers do not exist on 1.20.1, so skip that item there.
 
 - [ ] The world loads; chunk borders show sharp changes of material.
 - [ ] You spawn on solid ground, not on void, lava or water.

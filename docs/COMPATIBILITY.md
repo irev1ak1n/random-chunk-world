@@ -1,7 +1,7 @@
 # Compatibility
 
 One jar per Minecraft version. Each jar needs exactly the Minecraft version in its name (`fabric.mod.json` pins it), Fabric
-Loader 0.20.1 or newer and Fabric API. Nothing else is required, and nothing is needed on the client of a dedicated server.
+Loader 0.17.0 or newer (all tests ran on 0.20.1) and Fabric API. Nothing else is required, and nothing is needed on the client of a dedicated server.
 
 | Minecraft | Java | Fabric Loader | Fabric API | Mappings | Block pool |
 |---|---|---|---|---|---|
@@ -62,6 +62,17 @@ small classes with the same names and signatures in every variant.
 
 ## What was verified where
 
-[TESTING.md](TESTING.md) lists every check with its result per version. What was not tested: other patch versions of
-each Minecraft release, Fabric Loader versions other than 0.20.1, other versions of Fabric API, other world-generation mods
-and datapacks that change the pipeline, and human play on any version.
+[TESTING.md](../TESTING.md) lists every check with its result per version. In short, on all four versions: 36 unit
+tests, one material per chunk (0 chunks with a second one), equal selection probabilities, natural liquids kept,
+structures with their functional blocks, End towers identical to vanilla, the dragon fight, restart without
+reprocessing, two players on a real server, TNT chains, locate, and chunk generation 3 to 12% slower than vanilla.
+
+Differences between versions that are not bugs of the mod: 1.20.1 has no `/tick` command, so the liquid comparison
+with frozen ticks and per-tick timing were not possible there, and trial chambers do not exist in that version.
+Open problems found on the way: the 1.21.11 village test (a village keeps only 2 of 12 villagers with the mod, which
+predates this change), and about 0.02% of natural water cells in ordinary chunks, which are waterlogged plants
+turned into full blocks.
+
+What was not tested: other patch versions of each Minecraft release, Fabric Loader versions other than 0.20.1, other
+versions of Fabric API, other world-generation mods and datapacks that change the pipeline, and human play on any
+version.

@@ -1,0 +1,330 @@
+[1.20.1 minecraft:overworld seed 8675309] 561 chunks per world
+   1122 chunk materials seen, outside the pool: 0, unstable ones: 0
+   -- ordinary chunks, right after generation, ticks frozen (the algorithm alone)
+         lava cell became minecraft:deepslate_tiles: 1
+         lava cell became minecraft:obsidian: 2
+         water cell appeared where vanilla had minecraft:big_dripleaf: 4
+         water cell appeared where vanilla had minecraft:big_dripleaf_stem: 1
+         water cell appeared where vanilla had minecraft:clay: 2
+         water cell appeared where vanilla had minecraft:deepslate: 2
+         water cell appeared where vanilla had minecraft:deepslate_copper_ore: 2
+         water cell appeared where vanilla had minecraft:gravel: 70
+         water cell appeared where vanilla had minecraft:moss_block: 1
+         water cell appeared where vanilla had minecraft:pointed_dripstone: 1
+         water cell appeared where vanilla had minecraft:small_dripleaf: 4
+         water cell became minecraft:air: 2
+         water cell became minecraft:birch_wood: 2
+         water cell became minecraft:deepslate_copper_ore: 3
+         water cell became minecraft:green_stained_glass: 6
+         water cell became minecraft:lapis_ore: 1
+         water cell became minecraft:orange_wool: 3
+         water cell became minecraft:shroomlight: 4
+         water cell became minecraft:stripped_jungle_log: 5
+         water cell became minecraft:stripped_oak_wood: 2
+         water cell became minecraft:verdant_froglight: 2
+         water cell became minecraft:waxed_weathered_cut_copper: 9
+         water cell became minecraft:yellow_wool: 2
+      lava floors: 5515
+      lava floors identical to vanilla: 0
+      lava floors that became the chunk material: 5515
+      plain lava cells added by the mod: 0
+      plain lava cells in vanilla: 16115
+      plain lava cells missing with the mod: 3
+      plain lava cells turned into the chunk material: 1
+      plain lava source cells that are no liquid at all with the mod: 3
+      plain water cells added by the mod: 87
+      plain water cells in vanilla: 737343
+      plain water cells missing with the mod: 41
+      plain water cells turned into the chunk material: 39
+      plain water source cells that are no liquid at all with the mod: 41
+      water floors: 60114
+      water floors identical to vanilla: 190
+      water floors that became the chunk material: 60094
+      example: water lost in chunk (-8, -8) (minecraft:yellow_wool) at x 0 y 12 z 5: vanilla above minecraft:air, below minecraft:stone; mod has minecraft:yellow_wool; 2 lost in this chunk
+      example: water lost in chunk (-8, -8) (minecraft:yellow_wool) at x 2 y 12 z 5: vanilla above minecraft:air, below minecraft:dripstone_block; mod has minecraft:yellow_wool; 2 lost in this chunk
+      example: water lost in chunk (-4, -6) (minecraft:stripped_jungle_log) at x 4 y 47 z 12: vanilla above minecraft:water_flowing, below minecraft:water; mod has minecraft:stripped_jungle_log; 5 lost in this chunk
+      example: water lost in chunk (-4, -6) (minecraft:stripped_jungle_log) at x 6 y 47 z 12: vanilla above minecraft:water_flowing, below minecraft:water; mod has minecraft:stripped_jungle_log; 5 lost in this chunk
+      example: lava lost in chunk (-1, 0) (minecraft:end_stone_bricks) at x 1 y -56 z 0: vanilla above minecraft:deepslate, below minecraft:deepslate; mod has minecraft:obsidian; 2 lost in this chunk
+      example: lava lost in chunk (-1, 0) (minecraft:end_stone_bricks) at x 2 y -56 z 0: vanilla above minecraft:deepslate, below minecraft:deepslate; mod has minecraft:obsidian; 2 lost in this chunk
+      example: water lost in chunk (-1, 1) (minecraft:verdant_froglight) at x 13 y 22 z 3: vanilla above minecraft:air, below minecraft:water; mod has minecraft:verdant_froglight; 2 lost in this chunk
+      example: water lost in chunk (-1, 1) (minecraft:verdant_froglight) at x 13 y 22 z 4: vanilla above minecraft:water_flowing, below minecraft:water; mod has minecraft:verdant_froglight; 2 lost in this chunk
+      example: lava lost in chunk (-4, 16) (minecraft:deepslate_tiles) at x 8 y 63 z 14: vanilla above minecraft:stone, below minecraft:stone; mod has minecraft:deepslate_tiles; 1 lost in this chunk
+      example: water lost in chunk (9, -1) (minecraft:lapis_ore) at x 12 y 6 z 15: vanilla above minecraft:water, below minecraft:water; mod has minecraft:lapis_ore; 1 lost in this chunk
+      example: water lost in chunk (9, 1) (minecraft:orange_wool) at x 9 y -17 z 10: vanilla above minecraft:air, below minecraft:clay; mod has minecraft:orange_wool; 3 lost in this chunk
+      example: water lost in chunk (9, 1) (minecraft:orange_wool) at x 10 y -17 z 12: vanilla above minecraft:air, below minecraft:clay; mod has minecraft:orange_wool; 3 lost in this chunk
+      (ticks could not be frozen on this version, so these numbers include early fluid physics and are not checked)
+   -- ordinary chunks, after 1200 ticks of physics, default fluids
+         lava cell became minecraft:deepslate_tiles: 1
+         lava cell became minecraft:obsidian: 36
+         water cell appeared where vanilla had minecraft:big_dripleaf: 4
+         water cell appeared where vanilla had minecraft:big_dripleaf_stem: 1
+         water cell appeared where vanilla had minecraft:clay: 2
+         water cell appeared where vanilla had minecraft:deepslate: 2
+         water cell appeared where vanilla had minecraft:deepslate_copper_ore: 2
+         water cell appeared where vanilla had minecraft:gravel: 70
+         water cell appeared where vanilla had minecraft:moss_block: 1
+         water cell appeared where vanilla had minecraft:pointed_dripstone: 1
+         water cell appeared where vanilla had minecraft:small_dripleaf: 4
+         water cell became minecraft:air: 2
+         water cell became minecraft:birch_wood: 2
+         water cell became minecraft:deepslate_copper_ore: 3
+         water cell became minecraft:green_stained_glass: 6
+         water cell became minecraft:lapis_ore: 1
+         water cell became minecraft:orange_wool: 3
+         water cell became minecraft:shroomlight: 4
+         water cell became minecraft:stripped_jungle_log: 5
+         water cell became minecraft:stripped_oak_wood: 2
+         water cell became minecraft:verdant_froglight: 2
+         water cell became minecraft:waxed_weathered_cut_copper: 9
+         water cell became minecraft:yellow_wool: 2
+      lava floors: 5493
+      lava floors identical to vanilla: 0
+      lava floors that became the chunk material: 5493
+      plain lava cells added by the mod: 0
+      plain lava cells in vanilla: 16073
+      plain lava cells missing with the mod: 37
+      plain lava cells turned into the chunk material: 1
+      plain lava source cells that are no liquid at all with the mod: 37
+      plain water cells added by the mod: 87
+      plain water cells in vanilla: 737280
+      plain water cells missing with the mod: 41
+      plain water cells turned into the chunk material: 39
+      plain water source cells that are no liquid at all with the mod: 41
+      water floors: 60093
+      water floors identical to vanilla: 190
+      water floors that became the chunk material: 60073
+      example: water lost in chunk (-8, -8) (minecraft:yellow_wool) at x 0 y 12 z 5: vanilla above minecraft:air, below minecraft:stone; mod has minecraft:yellow_wool; 2 lost in this chunk
+      example: water lost in chunk (-8, -8) (minecraft:yellow_wool) at x 2 y 12 z 5: vanilla above minecraft:air, below minecraft:dripstone_block; mod has minecraft:yellow_wool; 2 lost in this chunk
+      example: water lost in chunk (-4, -6) (minecraft:stripped_jungle_log) at x 4 y 47 z 12: vanilla above minecraft:water_flowing, below minecraft:water; mod has minecraft:stripped_jungle_log; 5 lost in this chunk
+      example: water lost in chunk (-4, -6) (minecraft:stripped_jungle_log) at x 6 y 47 z 12: vanilla above minecraft:water_flowing, below minecraft:water; mod has minecraft:stripped_jungle_log; 5 lost in this chunk
+      example: lava lost in chunk (-1, 0) (minecraft:end_stone_bricks) at x 1 y -56 z 0: vanilla above minecraft:deepslate, below minecraft:deepslate; mod has minecraft:obsidian; 2 lost in this chunk
+      example: lava lost in chunk (-1, 0) (minecraft:end_stone_bricks) at x 2 y -56 z 0: vanilla above minecraft:deepslate, below minecraft:deepslate; mod has minecraft:obsidian; 2 lost in this chunk
+      example: water lost in chunk (-1, 1) (minecraft:verdant_froglight) at x 13 y 22 z 3: vanilla above minecraft:air, below minecraft:water; mod has minecraft:verdant_froglight; 2 lost in this chunk
+      example: water lost in chunk (-1, 1) (minecraft:verdant_froglight) at x 13 y 22 z 4: vanilla above minecraft:water_flowing, below minecraft:water; mod has minecraft:verdant_froglight; 2 lost in this chunk
+      example: lava lost in chunk (-4, 16) (minecraft:deepslate_tiles) at x 8 y 63 z 14: vanilla above minecraft:stone, below minecraft:stone; mod has minecraft:deepslate_tiles; 1 lost in this chunk
+      example: water lost in chunk (9, -1) (minecraft:lapis_ore) at x 12 y 6 z 15: vanilla above minecraft:water, below minecraft:water; mod has minecraft:lapis_ore; 1 lost in this chunk
+      example: water lost in chunk (9, 1) (minecraft:orange_wool) at x 9 y -17 z 10: vanilla above minecraft:air, below minecraft:clay; mod has minecraft:orange_wool; 3 lost in this chunk
+      example: water lost in chunk (9, 1) (minecraft:orange_wool) at x 10 y -17 z 12: vanilla above minecraft:air, below minecraft:clay; mod has minecraft:orange_wool; 3 lost in this chunk
+      sample: lava chunk (-6, 0), water at x 13 y 4 z 2, now minecraft:stone
+         column vanilla: ['deepslate', 'water', 'water', 'stone', 'stone']
+         column mod    : ['obsidian', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['deepslate', 'water', 'water', 'deepslate']
+         sides mod     : ['obsidian', 'water', 'stone', 'obsidian']
+      sample: lava chunk (-3, -3), water at x 13 y -36 z 11, now minecraft:stone
+         column vanilla: ['water', 'water', 'water', 'deepslate', 'deepslate']
+         column mod    : ['water', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['water', 'deepslate', 'water', 'deepslate']
+         sides mod     : ['stone', 'stone', 'stone', 'obsidian']
+      sample: water chunk (-3, 3), lava at x 14 y -47 z 4, now minecraft:obsidian
+         column vanilla: ['deepslate', 'deepslate', 'lava', 'deepslate', 'deepslate']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['deepslate', 'deepslate', 'deepslate', 'lava_flowing']
+         sides mod     : ['water', 'water', 'water', 'water_flowing']
+      sample: lava chunk (0, -6), water at x 10 y 4 z 15, now minecraft:stone
+         column vanilla: ['water', 'water', 'water', 'stone', 'deepslate']
+         column mod    : ['water', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['stone', 'water', 'water']
+         sides mod     : ['obsidian', 'water', 'water']
+   -- special chunks right after generation: ticks frozen (the algorithm alone)
+         lava chunks: water cell became minecraft:stone: 732
+         lava chunks: water samples: 3
+         water chunks: lava cell became minecraft:obsidian: 1
+         water chunks: lava samples: 1
+      lava chunks: natural water cells erased (no liquid left): 732
+      lava chunks: natural water cells in vanilla: 11606
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 1
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 3822
+      void chunks: solid blocks in vanilla: 181077
+      void chunks: solid blocks left (vanilla -> mod): 30321
+      water chunks: natural lava cells erased (no liquid left): 1
+      water chunks: natural lava cells in vanilla: 1
+      sample: lava chunk (-6, 0), water at x 13 y 4 z 2, now minecraft:stone
+         column vanilla: ['deepslate', 'water', 'water', 'stone', 'stone']
+         column mod    : ['obsidian', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['deepslate', 'water', 'water', 'deepslate']
+         sides mod     : ['obsidian', 'water', 'stone', 'obsidian']
+      sample: lava chunk (-3, -3), water at x 13 y -36 z 11, now minecraft:stone
+         column vanilla: ['water', 'water', 'water', 'deepslate', 'deepslate']
+         column mod    : ['water', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['water', 'deepslate', 'water', 'deepslate']
+         sides mod     : ['stone', 'stone', 'stone', 'obsidian']
+      sample: water chunk (-3, 3), lava at x 14 y -47 z 4, now minecraft:obsidian
+         column vanilla: ['deepslate', 'deepslate', 'lava', 'deepslate', 'deepslate']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['deepslate', 'deepslate', 'deepslate', 'lava_flowing']
+         sides mod     : ['water', 'water', 'water', 'water_flowing']
+      sample: lava chunk (0, -6), water at x 10 y 4 z 15, now minecraft:stone
+         column vanilla: ['water', 'water', 'water', 'stone', 'deepslate']
+         column mod    : ['water', 'water', 'stone', 'lava', 'lava']
+         sides vanilla : ['stone', 'water', 'water']
+         sides mod     : ['obsidian', 'water', 'water']
+   -- special chunks right after generation: after 1200 ticks (physics included)
+         lava chunks: water cell became minecraft:stone: 765
+         lava chunks: water samples: 3
+         water chunks: lava cell became minecraft:obsidian: 1
+         water chunks: lava samples: 1
+      lava chunks: natural water cells erased (no liquid left): 765
+      lava chunks: natural water cells in vanilla: 11606
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 1
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 3822
+      void chunks: solid blocks in vanilla: 181077
+      void chunks: solid blocks left (vanilla -> mod): 78096
+      water chunks: natural lava cells erased (no liquid left): 1
+      water chunks: natural lava cells in vanilla: 1
+[1.20.1 minecraft:the_nether seed 8675309] 256 chunks per world
+   512 chunk materials seen, outside the pool: 0, unstable ones: 0
+   -- ordinary chunks, right after generation, ticks frozen (the algorithm alone)
+         lava cell appeared where vanilla had minecraft:nether_wart_block: 6
+         lava cell appeared where vanilla had minecraft:netherrack: 4
+         lava cell became minecraft:brown_concrete: 1
+         lava cell became minecraft:brown_terracotta: 1
+         lava cell became minecraft:cracked_stone_bricks: 1
+         lava cell became minecraft:cut_red_sandstone: 1
+         lava cell became minecraft:dark_oak_leaves: 1
+         lava cell became minecraft:dark_oak_wood: 1
+         lava cell became minecraft:deepslate_redstone_ore: 1
+         lava cell became minecraft:green_terracotta: 1
+         lava cell became minecraft:magenta_concrete: 1
+         lava cell became minecraft:obsidian: 269
+         lava cell became minecraft:stone: 1
+         lava cell became minecraft:stripped_dark_oak_wood: 1
+         lava cell became minecraft:water_flowing: 2
+      lava floors: 38875
+      lava floors identical to vanilla: 189
+      lava floors that became the chunk material: 38874
+      plain lava cells added by the mod: 10
+      plain lava cells in vanilla: 429389
+      plain lava cells missing with the mod: 282
+      plain lava cells turned into the chunk material: 10
+      plain lava source cells that are no liquid at all with the mod: 282
+      plain water cells added by the mod: 0
+      plain water cells in vanilla: 0
+      plain water cells missing with the mod: 0
+      plain water cells turned into the chunk material: 0
+      plain water source cells that are no liquid at all with the mod: 0
+      example: lava lost in chunk (-8, -8) (minecraft:cracked_stone_bricks) at x 12 y 58 z 2: vanilla above minecraft:netherrack, below minecraft:netherrack; mod has minecraft:cracked_stone_bricks; 1 lost in this chunk
+      example: lava lost in chunk (-2, -7) (minecraft:brown_concrete) at x 6 y 55 z 1: vanilla above minecraft:netherrack, below minecraft:netherrack; mod has minecraft:brown_concrete; 1 lost in this chunk
+      example: lava lost in chunk (-6, -5) (minecraft:magenta_concrete) at x 12 y 53 z 12: vanilla above minecraft:netherrack, below minecraft:netherrack; mod has minecraft:magenta_concrete; 1 lost in this chunk
+      example: lava lost in chunk (-1, -4) (minecraft:brown_terracotta) at x 9 y 42 z 15: vanilla above minecraft:netherrack, below minecraft:nether_quartz_ore; mod has minecraft:brown_terracotta; 1 lost in this chunk
+      example: lava lost in chunk (-5, -1) (minecraft:dark_oak_leaves) at x 10 y 15 z 15: vanilla above minecraft:lava, below minecraft:netherrack; mod has minecraft:obsidian; 75 lost in this chunk
+      example: lava lost in chunk (-5, -1) (minecraft:dark_oak_leaves) at x 11 y 15 z 15: vanilla above minecraft:lava, below minecraft:netherrack; mod has minecraft:obsidian; 75 lost in this chunk
+      example: lava lost in chunk (-4, -1) (minecraft:magenta_stained_glass) at x 0 y 31 z 10: vanilla above minecraft:cave_air, below minecraft:lava; mod has minecraft:obsidian; 1 lost in this chunk
+      example: lava lost in chunk (-8, 0) (minecraft:dark_oak_wood) at x 6 y 52 z 9: vanilla above minecraft:netherrack, below minecraft:nether_wart_block; mod has minecraft:dark_oak_wood; 1 lost in this chunk
+      example: lava lost in chunk (-6, 0) (minecraft:brown_stained_glass) at x 14 y 9 z 8: vanilla above minecraft:lava, below minecraft:lava; mod has minecraft:obsidian; 5 lost in this chunk
+      example: lava lost in chunk (-6, 0) (minecraft:brown_stained_glass) at x 15 y 9 z 8: vanilla above minecraft:lava, below minecraft:netherrack; mod has minecraft:stone; 5 lost in this chunk
+      example: lava lost in chunk (-4, 0) (minecraft:deepslate_diamond_ore) at x 0 y 2 z 13: vanilla above minecraft:bedrock, below minecraft:bedrock; mod has minecraft:obsidian; 103 lost in this chunk
+      example: lava lost in chunk (-4, 0) (minecraft:deepslate_diamond_ore) at x 0 y 4 z 10: vanilla above minecraft:lava, below minecraft:bedrock; mod has minecraft:obsidian; 103 lost in this chunk
+      (ticks could not be frozen on this version, so these numbers include early fluid physics and are not checked)
+   -- ordinary chunks, after 1200 ticks of physics, default fluids
+         lava cell appeared where vanilla had minecraft:nether_wart_block: 6
+         lava cell appeared where vanilla had minecraft:netherrack: 4
+         lava cell became minecraft:brown_concrete: 1
+         lava cell became minecraft:brown_terracotta: 1
+         lava cell became minecraft:cracked_stone_bricks: 1
+         lava cell became minecraft:cut_red_sandstone: 1
+         lava cell became minecraft:dark_oak_leaves: 1
+         lava cell became minecraft:dark_oak_wood: 1
+         lava cell became minecraft:deepslate_redstone_ore: 1
+         lava cell became minecraft:green_terracotta: 1
+         lava cell became minecraft:magenta_concrete: 1
+         lava cell became minecraft:obsidian: 444
+         lava cell became minecraft:stone: 1
+         lava cell became minecraft:stripped_dark_oak_wood: 1
+         lava cell became minecraft:water_flowing: 2
+      lava floors: 38875
+      lava floors identical to vanilla: 189
+      lava floors that became the chunk material: 38874
+      plain lava cells added by the mod: 10
+      plain lava cells in vanilla: 429389
+      plain lava cells missing with the mod: 457
+      plain lava cells turned into the chunk material: 10
+      plain lava source cells that are no liquid at all with the mod: 457
+      plain water cells added by the mod: 0
+      plain water cells in vanilla: 0
+      plain water cells missing with the mod: 0
+      plain water cells turned into the chunk material: 0
+      plain water source cells that are no liquid at all with the mod: 0
+      example: lava lost in chunk (-8, -8) (minecraft:cracked_stone_bricks) at x 12 y 58 z 2: vanilla above minecraft:netherrack, below minecraft:netherrack; mod has minecraft:cracked_stone_bricks; 1 lost in this chunk
+      example: lava lost in chunk (-2, -7) (minecraft:brown_concrete) at x 6 y 55 z 1: vanilla above minecraft:netherrack, below minecraft:netherrack; mod has minecraft:brown_concrete; 1 lost in this chunk
+      example: lava lost in chunk (-6, -5) (minecraft:magenta_concrete) at x 12 y 53 z 12: vanilla above minecraft:netherrack, below minecraft:netherrack; mod has minecraft:magenta_concrete; 1 lost in this chunk
+      example: lava lost in chunk (-1, -4) (minecraft:brown_terracotta) at x 9 y 42 z 15: vanilla above minecraft:netherrack, below minecraft:nether_quartz_ore; mod has minecraft:brown_terracotta; 1 lost in this chunk
+      example: lava lost in chunk (-5, -2) (minecraft:purpur_block) at x 8 y 31 z 12: vanilla above minecraft:air, below minecraft:lava; mod has minecraft:obsidian; 16 lost in this chunk
+      example: lava lost in chunk (-5, -2) (minecraft:purpur_block) at x 7 y 31 z 13: vanilla above minecraft:air, below minecraft:lava; mod has minecraft:obsidian; 16 lost in this chunk
+      example: lava lost in chunk (-5, -1) (minecraft:dark_oak_leaves) at x 10 y 15 z 15: vanilla above minecraft:lava, below minecraft:netherrack; mod has minecraft:obsidian; 168 lost in this chunk
+      example: lava lost in chunk (-5, -1) (minecraft:dark_oak_leaves) at x 11 y 15 z 15: vanilla above minecraft:lava, below minecraft:netherrack; mod has minecraft:obsidian; 168 lost in this chunk
+      example: lava lost in chunk (-4, -1) (minecraft:magenta_stained_glass) at x 0 y 31 z 5: vanilla above minecraft:cave_air, below minecraft:lava; mod has minecraft:obsidian; 5 lost in this chunk
+      example: lava lost in chunk (-4, -1) (minecraft:magenta_stained_glass) at x 0 y 31 z 6: vanilla above minecraft:cave_air, below minecraft:lava; mod has minecraft:obsidian; 5 lost in this chunk
+      example: lava lost in chunk (-8, 0) (minecraft:dark_oak_wood) at x 6 y 52 z 9: vanilla above minecraft:netherrack, below minecraft:nether_wart_block; mod has minecraft:dark_oak_wood; 1 lost in this chunk
+      example: lava lost in chunk (-6, 0) (minecraft:brown_stained_glass) at x 14 y 9 z 8: vanilla above minecraft:lava, below minecraft:lava; mod has minecraft:obsidian; 5 lost in this chunk
+      example: lava lost in chunk (-6, 0) (minecraft:brown_stained_glass) at x 15 y 9 z 8: vanilla above minecraft:lava, below minecraft:netherrack; mod has minecraft:stone; 5 lost in this chunk
+      sample: water chunk (-6, -3), lava at x 12 y 11 z 10, now minecraft:obsidian
+         column vanilla: ['netherrack', 'netherrack', 'lava', 'netherrack', 'netherrack']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['netherrack', 'netherrack', 'netherrack', 'netherrack']
+         sides mod     : ['water', 'water', 'water', 'water']
+      sample: water chunk (-3, -6), lava at x 13 y 14 z 8, now minecraft:obsidian
+         column vanilla: ['netherrack', 'netherrack', 'lava', 'netherrack', 'netherrack']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['netherrack', 'netherrack', 'netherrack', 'netherrack']
+         sides mod     : ['water', 'water', 'water', 'water']
+      sample: water chunk (-3, 3), lava at x 5 y 2 z 2, now minecraft:obsidian
+         column vanilla: ['bedrock', 'bedrock', 'lava', 'lava', 'bedrock']
+         column mod    : ['bedrock', 'bedrock', 'obsidian', 'lava', 'bedrock']
+         sides vanilla : ['bedrock', 'bedrock', 'lava', 'bedrock']
+         sides mod     : ['bedrock', 'bedrock', 'water', 'bedrock']
+   -- special chunks right after generation: ticks frozen (the algorithm alone)
+         water chunks: lava cell became minecraft:obsidian: 718
+         water chunks: lava cell became minecraft:stone: 13
+         water chunks: lava cell became minecraft:water: 14
+         water chunks: lava cell became minecraft:water_flowing: 5
+         water chunks: lava samples: 3
+      lava chunks: natural water cells erased (no liquid left): 0
+      lava chunks: natural water cells in vanilla: 0
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 9763
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 0
+      void chunks: solid blocks in vanilla: 131589
+      void chunks: solid blocks left (vanilla -> mod): 9933
+      water chunks: natural lava cells erased (no liquid left): 750
+      water chunks: natural lava cells in vanilla: 3775
+      sample: water chunk (-6, -3), lava at x 12 y 11 z 10, now minecraft:obsidian
+         column vanilla: ['netherrack', 'netherrack', 'lava', 'netherrack', 'netherrack']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['netherrack', 'netherrack', 'netherrack', 'netherrack']
+         sides mod     : ['water', 'water', 'water', 'water']
+      sample: water chunk (-3, -6), lava at x 13 y 14 z 8, now minecraft:obsidian
+         column vanilla: ['netherrack', 'netherrack', 'lava', 'netherrack', 'netherrack']
+         column mod    : ['water', 'stone', 'obsidian', 'water', 'water']
+         sides vanilla : ['netherrack', 'netherrack', 'netherrack', 'netherrack']
+         sides mod     : ['water', 'water', 'water', 'water']
+      sample: water chunk (-3, 3), lava at x 5 y 2 z 2, now minecraft:obsidian
+         column vanilla: ['bedrock', 'bedrock', 'lava', 'lava', 'bedrock']
+         column mod    : ['bedrock', 'bedrock', 'obsidian', 'lava', 'bedrock']
+         sides vanilla : ['bedrock', 'bedrock', 'lava', 'bedrock']
+         sides mod     : ['bedrock', 'bedrock', 'water', 'bedrock']
+   -- special chunks right after generation: after 1200 ticks (physics included)
+         water chunks: lava cell became minecraft:obsidian: 718
+         water chunks: lava cell became minecraft:stone: 13
+         water chunks: lava cell became minecraft:water: 14
+         water chunks: lava cell became minecraft:water_flowing: 5
+         water chunks: lava samples: 3
+      lava chunks: natural water cells erased (no liquid left): 0
+      lava chunks: natural water cells in vanilla: 0
+      void chunks: natural lava cells erased (no liquid left): 0
+      void chunks: natural lava cells in vanilla: 9763
+      void chunks: natural water cells erased (no liquid left): 0
+      void chunks: natural water cells in vanilla: 0
+      void chunks: solid blocks in vanilla: 131598
+      void chunks: solid blocks left (vanilla -> mod): 19738
+      water chunks: natural lava cells erased (no liquid left): 750
+      water chunks: natural lava cells in vanilla: 3775
+   -- normal fluid physics in a randomized world
+   floor and source: Test passed | Test passed
+   water source spreads sideways: True
+   lava source touched by water became: obsidian
+[1.20.1] natural liquid checks: True
