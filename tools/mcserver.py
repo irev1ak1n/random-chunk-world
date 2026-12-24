@@ -255,7 +255,11 @@ class Server:
                 self.send("stop")
             except OSError:
                 pass  # already shutting down after a crash
-            self.process.wait(timeout)
+            try:
+                self.process.wait(timeout)
+            except subprocess.TimeoutExpired:
+                # a server far behind on chunk work can take longer than that to save; the numbers are already read
+                self.kill()
         # let the reader thread drain
         time.sleep(0.5)
 

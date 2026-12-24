@@ -146,8 +146,8 @@ def run_forced(version, port):
     try:
         load(server, "minecraft:the_nether", 0, 0, 5, 0)
         load(server, "minecraft:overworld", 0, 8, 5, 8)
-        # let generated fluid ticks run
-        server.command("tick sprint 400", 120) if False else None
+        # let the fluids that natural mode started finish flowing before anything is counted
+        server.sprint(400)
         chunks_n = read(server, "minecraft:the_nether")
         chunks_o = read(server, "minecraft:overworld")
         for x, block in kinds.items():
