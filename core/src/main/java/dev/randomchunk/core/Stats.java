@@ -14,6 +14,7 @@ public final class Stats {
     private final AtomicLong protectedBlocks = new AtomicLong();
     private final AtomicLong movedByAdjacency = new AtomicLong();
     private final AtomicLong movedByNaturalLava = new AtomicLong();
+    private final AtomicLong movedByVillage = new AtomicLong();
     private final AtomicLongArray byCategory = new AtomicLongArray(Category.values().length);
     private final AtomicLongArray rejected = new AtomicLongArray(Category.values().length);
 
@@ -32,6 +33,12 @@ public final class Stats {
         (naturalLava ? movedByNaturalLava : movedByAdjacency).incrementAndGet();
     }
 
+    /** A village chunk that drew powder snow, lava or void and was given a safe material. */
+    public void recordVillage(Category drawn) {
+        rejected.incrementAndGet(drawn.ordinal());
+        movedByVillage.incrementAndGet();
+    }
+
     public void recordSkipped() {
         skipped.incrementAndGet();
     }
@@ -41,7 +48,7 @@ public final class Stats {
     }
 
     public record Snapshot(long chunks, long blocks, long nanos, long skipped, long failures, long fluidTicks,
-                           long protectedBlocks, long movedByAdjacency, long movedByNaturalLava,
+                           long protectedBlocks, long movedByAdjacency, long movedByNaturalLava, long movedByVillage,
                            long[] byCategory, long[] rejected) {
         public double averageMicros() {
             return chunks == 0 ? 0 : nanos / 1000.0 / chunks;
@@ -56,7 +63,7 @@ public final class Stats {
             moved[i] = rejected.get(i);
         }
         return new Snapshot(chunks.get(), blocks.get(), nanos.get(), skipped.get(), failures.get(),
-                fluidTicks.get(), protectedBlocks.get(), movedByAdjacency.get(), movedByNaturalLava.get(),
+                fluidTicks.get(), protectedBlocks.get(), movedByAdjacency.get(), movedByNaturalLava.get(), movedByVillage.get(),
                 counts, moved);
     }
 }

@@ -22,7 +22,7 @@ chunk that has not been generated yet, so use a new world when you want a consis
 | `adjacency.enabled` | `true` | Keep incompatible hazardous chunks apart. |
 | `adjacency.diagonal` | `true` | Count diagonal neighbours. When `false`, distance is measured along the axes only. |
 | `adjacency.rules` | `{}` | Overrides of the default separation rules, see below. |
-| `adjacency.rerollNaturalHazards` | `true` | A TNT chunk that contains natural lava becomes an ordinary solid chunk instead, because lava ignites TNT and natural lava stays where it is. Set `false` to keep the TNT; the lava can then set it on fire. |
+| `adjacency.rerollNaturalHazards` | `true` | A TNT chunk that contains natural lava becomes an ordinary solid chunk instead, because lava ignites TNT and natural lava stays where it is. Set `false` to keep the TNT; the lava can then set it on fire. The same switch also keeps villagers alive: a chunk that belongs to a village's area and drew powder snow, lava or void becomes an ordinary solid chunk, because villagers freeze, burn or fall there. Set `false` to let those chunks stay as drawn. |
 | `naturalFluids.preserveWater` | `true` | Oceans, rivers, lakes and aquifers stay water in every chunk, void, water and lava chunks included. |
 | `naturalFluids.preserveLava` | `true` | Lava pools and the Nether lava ocean stay lava in every chunk, void, water and lava chunks included. |
 | `terrain.vegetation` | `"replace"` | `replace`: plants and leaves become chunk blocks. `keep`: they stay as vanilla generated them. `remove`: they are removed. |

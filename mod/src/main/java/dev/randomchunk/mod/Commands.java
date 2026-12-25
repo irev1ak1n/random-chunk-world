@@ -174,7 +174,8 @@ final class Commands {
         }
         say(context, "hazardous candidates replaced by a safe material: " + s.movedByAdjacency()
                 + " by adjacency rules" + (moved.length() > 0 ? " (drawn as " + moved.toString().trim() + ")" : "")
-                + "; " + s.movedByNaturalLava() + " TNT chunks with natural lava became ordinary ones");
+                + "; " + s.movedByNaturalLava() + " TNT chunks with natural lava became ordinary ones; "
+                + s.movedByVillage() + " village chunks that drew powder snow, lava or void became ordinary ones");
         say(context, s.protectedBlocks() + " functional structure blocks kept");
         return 1;
     }

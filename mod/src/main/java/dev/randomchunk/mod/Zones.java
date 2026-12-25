@@ -35,7 +35,7 @@ public final class Zones {
         ChunkAccess get(int chunkX, int chunkZ);
     }
 
-    record Found(List<ChunkPass.Zone> zones, List<Pillar> pillars) {
+    record Found(List<ChunkPass.Zone> zones, List<Pillar> pillars, boolean village) {
     }
 
     static Found find(ServerLevel level, ChunkAccess chunk, ModConfig config, StartChunks starts) {
@@ -43,7 +43,7 @@ public final class Zones {
         List<Pillar> pillars = new ArrayList<>();
         int chunkX = PosCompat.x(chunk.getPos());
         int chunkZ = PosCompat.z(chunk.getPos());
-        structureZones(level, chunk, chunkX, chunkZ, starts, zones, config);
+        boolean village = structureZones(level, chunk, chunkX, chunkZ, starts, zones, config);
         if (config.endTowers() && Compat.dimensionId(level).equals(END)) {
             for (SpikeCompat.Spike spike : SpikeCompat.spikes(level)) {
                 Pillar pillar = spike.pillar();
@@ -57,15 +57,16 @@ public final class Zones {
                         pillar.centerX() + 2, top + 3, pillar.centerZ() + 2), ChunkPass.ZoneMode.ALWAYS));
             }
         }
-        return new Found(zones, pillars);
+        return new Found(zones, pillars, village);
     }
 
     // One box per structure piece, so a village is protected house by house and not as one huge block.
-    private static void structureZones(ServerLevel level, ChunkAccess chunk, int chunkX, int chunkZ,
+    private static boolean structureZones(ServerLevel level, ChunkAccess chunk, int chunkX, int chunkZ,
                                        StartChunks starts, List<ChunkPass.Zone> zones, ModConfig config) {
         if (chunk.getAllReferences().isEmpty()) {
-            return;
+            return false;
         }
+        boolean village = false;
         Registry<Structure> registry = ChunkCompat.structures(level.registryAccess());
         for (Map.Entry<Structure, LongSet> reference : chunk.getAllReferences().entrySet()) {
             var key = registry.getKey(reference.getKey());
@@ -73,6 +74,7 @@ public final class Zones {
                 continue;
             }
             String id = key.toString();
+            village |= id.startsWith("minecraft:village");
             boolean rooms = config.progression() && STRUCTURES.contains(id);
             StructureMode mode = config.structureModeFor(id);
             if (mode == StructureMode.FUNCTIONAL && !config.keepFunctionalBlocks()) {
@@ -108,5 +110,6 @@ public final class Zones {
                 }
             }
         }
+        return village;
     }
 }

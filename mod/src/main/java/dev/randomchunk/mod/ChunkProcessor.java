@@ -58,6 +58,12 @@ public final class ChunkProcessor {
 
             long start = System.nanoTime();
             Zones.Found found = Zones.find(level, chunk, config, starts);
+            if (found.village() && config.rerollNaturalHazards() && decision.outcome() != ChunkPlan.Outcome.FORCED
+                    && killsVillagers(material)) {
+                // Villagers freeze in powder snow, burn in lava and fall through void.
+                runtime.stats().recordVillage(material.category());
+                material = chunks.safeAlternative(chunkX, chunkZ);
+            }
             ChunkPass.Job job = new ChunkPass.Job(material.index(), chunks.safeAlternative(chunkX, chunkZ).index(),
                     material.category(), catalog.kinds(),
                     config.preserveNaturalWater(), config.preserveNaturalLava(), config.voidRemovesBedrock(),
@@ -116,6 +122,11 @@ public final class ChunkProcessor {
                 RandomChunkWorld.LOGGER.error("could not process chunk {}", chunk.getPos(), e);
             }
         }
+    }
+
+    private static boolean killsVillagers(Material material) {
+        return material.category() == Category.LAVA || material.category() == Category.VOID
+                || material.id().equals("minecraft:powder_snow");
     }
 
     static int fluidBudget(ModConfig config, String dimension) {
