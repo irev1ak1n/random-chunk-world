@@ -81,6 +81,12 @@ public final class ServerRuntime {
                 }
             }
             Map<Long, Material> forced = new HashMap<>();
+            RandomChunkWorld.overrides().read(worldSeed, dimension).forEach((key, block) -> {
+                Material material = catalog.forceable().stream().filter(m -> m.id().equals(block)).findFirst().orElse(null);
+                if (material != null) {
+                    forced.put(key, material);
+                }
+            });
             for (ModConfig.Forced entry : config.forcedChunks()) {
                 if (!entry.dimension().equals(dimension)) {
                     continue;
@@ -116,9 +122,12 @@ public final class ServerRuntime {
             if (material.category() == Category.WATER && dimension.equals(NETHER) && !config.waterInNether()) {
                 return false;
             }
+            if (!config.moddedBlocks() && !material.id().startsWith("minecraft:")) {
+                return false;
+            }
             int index = material.index();
             for (String selector : config.blacklist()) {
-                if (matches(index, material.id(), selector)) {
+                if (matches(material, selector)) {
                     return false;
                 }
             }
@@ -128,15 +137,20 @@ public final class ServerRuntime {
                 return true;
             }
             for (String selector : config.whitelist()) {
-                if (matches(index, material.id(), selector)) {
+                if (matches(material, selector)) {
                     return true;
                 }
             }
             return false;
         }
 
-        private boolean matches(int index, String id, String selector) {
-            return selector.startsWith("#") ? catalog.isTagged(index, selector.substring(1)) : id.equals(selector);
+        private boolean matches(Material material, String selector) {
+            if (selector.startsWith("category:")) {
+                Category moved = loaded.config().categoryOverrides().get(material.id());
+                return (moved == null ? material.category() : moved).key().equals(selector.substring(9));
+            }
+            return selector.startsWith("#") ? catalog.isTagged(material.index(), selector.substring(1))
+                    : material.id().equals(selector);
         }
     }
 
@@ -150,6 +164,11 @@ public final class ServerRuntime {
 
     synchronized void apply(ConfigStore.Loaded loaded) {
         generation = new Generation(loaded, generation.catalog);
+    }
+
+    /** Compiles the plans again, after a chunk was fixed by hand. */
+    synchronized void recompile() {
+        generation = new Generation(generation.loaded, generation.catalog);
     }
 
     // Data pack reloads can change tags.

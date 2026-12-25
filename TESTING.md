@@ -129,6 +129,27 @@ All four versions, seed 8675309 unless stated.
 
 Mineflayer on 1.20.1, 1.21.1 and 1.21.11, MCProtocolLib on 26.3. Every version: the client view matches the saved chunk (60 of 60 on 1.21.1 and 1.20.1), a second player sees breaking and placing, Nether water is seen by the client, a TNT chunk (about 30,000 blocks) ignites, sand falls when support is removed, a client reconnects after a restart, no server errors.
 
+## Release validation (final jars, `dist/`)
+
+Seed 8675309 unless stated; every step ran on one machine that was also busy with other projects, one test server at a time.
+
+| | 1.20.1 | 1.21.1 | 1.21.11 | 26.3 |
+|---|---|---|---|---|
+| Unit tests (shared, 40) | pass | pass | pass | pass |
+| `config_test.py`: commands and every option (53 checks) | 53/53 | 53/53 | 53/53 | 53/53 |
+| Chunks equal the plan (`parity.py`, 256 chunks) | 0 differ | 0 differ | 0 differ | 1 differ (a planned TNT chunk that held natural lava) |
+| Connected bot (`play.py`) | all pass | all pass | all pass | all pass |
+| Locate, 32 queries | 0 wrong | 0 wrong | 0 wrong | 0 wrong |
+| End towers (40,655 blocks) | 0 differ | 0 differ | 0 differ | 0 differ |
+| Villager deaths in 1 minute (3 seeds, mod and vanilla) | 0 | 0 | 0 | 0 |
+
+- **Villagers.** Villagers were freezing to death in powder snow chunks next to villages. A village chunk that draws powder snow, lava or void now becomes an ordinary solid chunk (`adjacency.rerollNaturalHazards`). After the fix there were 0 deaths in 24 runs (4 versions, 3 seeds, vanilla and mod) and villager and bed counts matched vanilla. Villagers with a trade equalled vanilla on 1.21.11 and were within one on 1.20.1 and 1.21.1 (26.3 reads 0 for both sides: the tool cannot read trades there). The mod world claims fewer job sites than vanilla in the first minute (for example 26.3: 1 against 4, 1.21.11: 3 against 3, 1.21.1: 3 against 4). The workstations are identical blocks and no village chunk was made of a material villagers cannot cross, so the gap is timing: in the full run on 26.3 (6 minutes, then a night) vanilla and the mod ended identical, 12 villagers, 5 beds, 6 job sites, 5 with trades, 5 slept, 0 deaths.
+- **Structures** (`structures.py`, 2 seeds per version): beds, doors, workstations, lights, ladders, rails, fences, stairs, slabs, spawners and chests match vanilla, with these exceptions: ancient-city sculk differs by a few blocks (113 to 116 on 1.21.11, 116 to 121 on 1.21.1, 131 to 114 on 26.3); the difference stays with `structures.overrides` set to vanilla, so it comes from sculk patch features placed beside the structure, not from the mod's pass. Mineshaft fences, rails and a spawner differed on one seed and changed between identical runs. Stronghold ladders, doors and torches and fortress fences, which differed before, now match.
+- **Water and lava** (`liquids.py`, 16x16 chunks): waterlogged plants and slabs keep their water. Overworld source cells that are no liquid with the mod: 1.21.11 water 167 (of about 1.9 million), 26.3 164, 1.21.1 75, 1.20.1 166; most are cells where vanilla water sat in a block the mod replaced with a solid block (clay, calcite, glow lichen, dripstone, dripleaf). Natural lava inside a water chunk turns to obsidian where it meets the chunk's water at promotion: this is vanilla's lava and water interaction, the same in every version.
+- **1.20.1 server checks** (`verify.py`, run in parts because the laptop slept during one run): overworld, forced chunks, spawn, progression, dragon (killed, exit portal appears), fluid leak modes, restart (0 re-marked, 0 regenerated) and End towers all pass.
+- **TNT** (`tnt.py`): the cap holds at 2,000 primed on every version. **Hazards:** TNT counts did not change in 3,000 ticks of running; 6 TNT chunks per seed touch natural lava across a border, none ignited.
+- **Terrain** (`terrain.py`, with a control): unchanged from the earlier result; the mod's surface equals vanilla's except under trees, and a vanilla-against-vanilla control differs the same way.
+
 ## Performance
 
 One run each on one developer machine that also ran other servers and tests; the numbers move by 2 to 4 times between identical runs (1.21.1 explore, one player: 493 ms per tick in the first run, 930 and 853 in the rerun), so read them as orders of magnitude only. There is no previous implementation for 1.21.1 and 1.20.1, so those two are compared with the mod switched off. For 1.21.11 and 26.3 the "before" column is the jar from before the version-support change (the files that were in `dist/`, SHA256 `ab016922...` and `cd143f6f...`), run in the same session as the rebuilt jar.
@@ -171,7 +192,7 @@ The new 1.21.1 and 1.20.1 versions cost about 5 to 12% more than vanilla in thes
 - Covered grass and mycelium chunks turn partly to dirt over time (vanilla random ticks).
 - 1.20.1: no `/tick` command, so liquids cannot be compared with ticks frozen and per-tick timing is not available; the fluid numbers there include early physics.
 - 1.20.1: `verify.py` was cut off once by a harness fault (`tick sprint` does not exist there); the first part (overworld, forced, end, spawn, progression, dragon) and the second part (leak, restart) ran as separate invocations with the fixed harness. Logs of both are in the same state they were produced.
-- 1.21.11: the village run still shows far fewer villagers with the mod than in vanilla (2 against 12). It predates this change (the earlier jar gave 6) and is not understood yet.
+- Villagers dying in villages was traced to powder snow chunks (see Release validation) and fixed; a smaller gap in claimed job sites remains.
 - Natural lava inside a water chunk turns to obsidian where it touches the chunk's water while the chunk is promoted (136 of 953 cells in the large window, same on 1.21.1 and 1.21.11); this predates the version support.
 - The single-cell tracing tool `tools/celltrace.py` generates the same seed with the mod off and on and prints the blocks around a cell; it was used for the lost-water cells above.
 - Not tested at all: Fabric Loader versions other than the one the harness downloads, other Fabric API builds than the ones listed in the README, mod combinations, dedicated servers with more than three players, and anything on a human-played world.

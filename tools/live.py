@@ -29,6 +29,15 @@ def mspt(server):
     return float(m[1]) if m else None
 
 
+def rss_mb(server):
+    """Working set of the server's Java process in megabytes."""
+    import subprocess
+    out = subprocess.run(["tasklist", "/FI", f"PID eq {server.process.pid}", "/FO", "CSV", "/NH"],
+                         capture_output=True, text=True).stdout
+    m = re.findall(r'"([\d,]+) K"', out)
+    return int(m[-1].replace(",", "")) // 1024 if m else 0
+
+
 def sprint(server, ticks):
     started = time.time()
     line = server.sprint(ticks, 1200)
@@ -73,9 +82,11 @@ def explore(server, label):
         server.text(f"execute in minecraft:overworld run tp BotA {i * 96} 110 {(i % 4) * 96}")
         time.sleep(1.5)
         samples.append(mspt(server) or 0)
+    memory = rss_mb(server)
     bot.quit()
-    print(f"   exploring 40 stops 96 blocks apart in {time.time() - started:.0f} s: mean {sum(samples) / len(samples):.1f} ms per tick, "
-          f"worst {max(samples):.1f}; overload warnings {overloads(server)}")
+    mean = sum(samples) / len(samples)
+    print(f"   exploring 40 stops 96 blocks apart in {time.time() - started:.0f} s: mean {mean:.1f} ms per tick (TPS {min(20, 1000 / mean) if mean else 20:.1f}), "
+          f"worst {max(samples):.1f}; overload warnings {overloads(server)}; server memory {memory} MB")
 
 
 def multi(server, label):
@@ -93,10 +104,12 @@ def multi(server, label):
             server.text(f"execute in minecraft:overworld run tp {name} {(i + 1) * dx} 110 {(i + 1) * dz}")
         time.sleep(2)
         samples.append(mspt(server) or 0)
+    memory = rss_mb(server)
     for bot in bots:
         bot.quit()
-    print(f"   three players, 30 stops each, in {time.time() - started:.0f} s: mean {sum(samples) / len(samples):.1f} ms per tick, "
-          f"worst {max(samples):.1f}; overload warnings {overloads(server)}")
+    mean = sum(samples) / len(samples)
+    print(f"   three players, 30 stops each, in {time.time() - started:.0f} s: mean {mean:.1f} ms per tick (TPS {min(20, 1000 / mean) if mean else 20:.1f}), "
+          f"worst {max(samples):.1f}; overload warnings {overloads(server)}; server memory {memory} MB")
 
 
 def main():

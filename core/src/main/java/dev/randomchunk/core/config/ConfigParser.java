@@ -47,6 +47,13 @@ public final class ConfigParser {
         in.removed(root, "distribution", "regions were removed: every chunk draws from the same pool");
         String seed = in.string(root, "seed", "");
         boolean other = in.bool(root, "otherDimensions", false);
+        for (String list : new String[]{"whitelist", "blacklist"}) {
+            for (String selector : in.strings(root, list)) {
+                if (selector.startsWith("category:") && Category.byKey(selector.substring(9)).isEmpty()) {
+                    errors.add(list + ": \"" + selector + "\" must name a category, for example category:valuable");
+                }
+            }
+        }
 
         Map<String, ModConfig.DimensionConfig> dimensions = new LinkedHashMap<>();
         JsonObject dims = in.object(root, "dimensions");
@@ -197,7 +204,8 @@ public final class ConfigParser {
                 vegetation,
                 in.integer(commands, "locateMaxRadiusChunks", 128, 1, 1024, "commands"),
                 in.bool(debug, "logging", false),
-                forced);
+                forced,
+                in.bool(root, "moddedBlocks", false));
         return new Result(errors.isEmpty() ? config : null, errors, warnings);
     }
 

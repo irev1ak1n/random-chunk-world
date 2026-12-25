@@ -40,6 +40,19 @@ Trial chambers do not exist on 1.20.1, so skip that item there.
 - [ ] Throw an ender pearl through a gateway and arrive on an outer island.
 - [ ] Outer islands are randomized and walkable; an End city has its ship, chests and Elytra item frame.
 
+## Customization (new)
+
+- [ ] `/randomchunks assign diamond_block` while standing in a not yet generated area (use `/randomchunks assign diamond_block <chunkX> <chunkZ>` for a far chunk), then fly there: the chunk is diamond.
+- [ ] `/randomchunks reroll <chunkX> <chunkZ>` on another far chunk gives an ordinary block; `unassign` brings back the random one.
+- [ ] Restart the world: the chosen chunks are still the chosen blocks.
+- [ ] `blacklist: ["category:tnt"]` then `/randomchunks reload` and a fresh world area: no TNT chunks. Same for `category:lava`.
+- [ ] `whitelist: ["category:valuable"]`: ordinary chunks are only valuable blocks.
+
+## Villages
+
+- [ ] Walk into a village: villagers stay alive for several days, sleep in beds at night, work at their stations, and you can trade.
+- [ ] No chunk next to the village is powder snow, lava or void (`/randomchunks inspect` in the chunks around it).
+
 ## Structures
 
 - [ ] Village: beds, doors, bell, workstations, farmland and crops are there; villagers sleep and work; walls are one material.

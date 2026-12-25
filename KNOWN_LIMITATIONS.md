@@ -52,10 +52,16 @@
   flow into the gap. Measured on one seed per version, the generation step itself erased none of it in void, water or lava
   chunks, and 0.003% or less of the liquid in ordinary chunks changed for reasons I did not trace
   ([TESTING.md](TESTING.md)).
-- Villages can lose job sites or beds when the chunks around them are blocks villagers cannot cross (powder snow, for
-  example). One seed on 1.21.11 claimed 1 job site against vanilla's 5; the blocks themselves were intact.
-- In structures, a stronghold's doors and ladders and an ancient city's sculk blocks differed slightly from vanilla in the
-  sampled seed (see [TESTING.md](TESTING.md)); the cause is not confirmed.
+- Villagers froze to death in powder snow chunks beside villages; village chunks that draw powder snow, lava or void are now
+  made ordinary (0 deaths in 24 test runs). The mod world claims job sites and sleeps a little later than vanilla in the
+  first minute (26.3: 1 against 4); after six minutes and a night both worlds were identical (12 villagers, 5 beds, 6 job sites, 5 trades).
+- Hand-made chunk choices (`assign`, `reroll`) only change chunks that are not generated yet; they are saved by world seed
+  and dimension, so two worlds with the same seed share them. `assign` does not re-check neighbours that already exist.
+- `moddedBlocks` is experimental: it has not been tried with a real block mod.
+- Commands take vanilla blocks without a namespace (`assign diamond_block`); other namespaces need quotes.
+- Ancient-city sculk blocks and some mineshaft supports differ slightly from vanilla (sculk patches and supports depend on
+  neighbouring terrain and generation order; the same difference appears with the structure left vanilla). Stronghold
+  ladders, doors and torches and fortress fences match vanilla.
 - Performance was measured on a busy machine, one to three runs each. Chunk generation was about 10% slower than vanilla
   and no better or worse than the previous implementation in live play within the noise.
 - No human has played this version. Everything above comes from scripted servers and bot clients.

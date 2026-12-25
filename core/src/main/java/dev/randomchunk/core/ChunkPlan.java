@@ -213,6 +213,11 @@ public final class ChunkPlan {
         return index >= 0 ? weights[index] : 0;
     }
 
+    /** Every ordinary solid material in the pool, for choosing a new one by hand. */
+    public List<Material> plainMaterials() {
+        return List.of(plain);
+    }
+
     public Adjacency adjacency() {
         return adjacency;
     }

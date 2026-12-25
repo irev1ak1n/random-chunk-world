@@ -41,7 +41,8 @@ public record ModConfig(
         Vegetation vegetation,
         int locateMaxRadius,
         boolean debugLogging,
-        List<Forced> forcedChunks) {
+        List<Forced> forcedChunks,
+        boolean moddedBlocks) {
 
     public record DimensionConfig(boolean enabled) {
     }

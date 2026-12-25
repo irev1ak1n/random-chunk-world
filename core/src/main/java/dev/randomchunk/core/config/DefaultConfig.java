@@ -12,6 +12,7 @@ public final class DefaultConfig {
                 "minecraft:the_end": { "enabled": true }
               },
               "otherDimensions": false,
+              "moddedBlocks": false,
               "materialWeights": {},
               "categoryOverrides": {},
               "whitelist": [],

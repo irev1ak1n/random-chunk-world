@@ -13,11 +13,13 @@ public final class RandomChunkWorld implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("RandomChunkWorld");
 
     private static ConfigStore store;
+    private static ChunkOverrides overrides;
     private static volatile ServerRuntime runtime;
 
     @Override
     public void onInitialize() {
         store = new ConfigStore(FabricLoader.getInstance().getConfigDir());
+        overrides = new ChunkOverrides(FabricLoader.getInstance().getConfigDir());
         ChunkMarks.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->
@@ -66,6 +68,10 @@ public final class RandomChunkWorld implements ModInitializer {
             current.apply(loaded);
         }
         return loaded;
+    }
+
+    static ChunkOverrides overrides() {
+        return overrides;
     }
 
     static ConfigStore store() {

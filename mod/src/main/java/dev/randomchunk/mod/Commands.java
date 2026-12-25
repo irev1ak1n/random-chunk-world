@@ -68,6 +68,26 @@ final class Commands {
                         .executes(c -> locate(c, -1))
                         .then(argument("radius", IntegerArgumentType.integer(1, 1024))
                                 .executes(c -> locate(c, IntegerArgumentType.getInteger(c, "radius"))))));
+        root.then(literal("assign")
+                .then(argument("block", Args.string())
+                        .suggests(Args.suggestions(Commands::suggestMaterials))
+                        .executes(c -> assign(c, null))
+                        .then(argument("chunkX", IntegerArgumentType.integer(-1000000, 1000000))
+                                .then(argument("chunkZ", IntegerArgumentType.integer(-1000000, 1000000))
+                                        .executes(c -> assign(c, new int[]{IntegerArgumentType.getInteger(c, "chunkX"),
+                                                IntegerArgumentType.getInteger(c, "chunkZ")}))))));
+        root.then(literal("unassign")
+                .executes(c -> unassign(c, null))
+                .then(argument("chunkX", IntegerArgumentType.integer(-1000000, 1000000))
+                        .then(argument("chunkZ", IntegerArgumentType.integer(-1000000, 1000000))
+                                .executes(c -> unassign(c, new int[]{IntegerArgumentType.getInteger(c, "chunkX"),
+                                        IntegerArgumentType.getInteger(c, "chunkZ")})))));
+        root.then(literal("reroll")
+                .executes(c -> reroll(c, null))
+                .then(argument("chunkX", IntegerArgumentType.integer(-1000000, 1000000))
+                        .then(argument("chunkZ", IntegerArgumentType.integer(-1000000, 1000000))
+                                .executes(c -> reroll(c, new int[]{IntegerArgumentType.getInteger(c, "chunkX"),
+                                        IntegerArgumentType.getInteger(c, "chunkZ")})))));
         dispatcher.register(root);
     }
 
@@ -110,7 +130,9 @@ final class Commands {
                 "/randomchunks status - settings and plan per dimension",
                 "/randomchunks inspect - material, category and protection of the chunk you stand in",
                 "/randomchunks locate <material|category> [radius] - nearest matching chunk",
-                "/randomchunks preset <classic|balanced|extreme|custom>",
+                "/randomchunks assign <material> [chunkX chunkZ] - fix the material of a chunk that is not generated yet",
+                "/randomchunks reroll [chunkX chunkZ] - give such a chunk another ordinary material",
+                "/randomchunks unassign [chunkX chunkZ] - drop a hand-made choice",
                 "/randomchunks enable | disable",
                 "/randomchunks reload - read the configuration file again",
                 "/randomchunks stats - counters since the server started",
@@ -340,6 +362,78 @@ final class Commands {
         }
         say(context, lines.size() + " chunks written to " + file);
         return 1;
+    }
+
+    private static int[] chunkOf(CommandContext<CommandSourceStack> context, int[] given) {
+        if (given != null) {
+            return given;
+        }
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(context.getSource().getPosition());
+        return new int[]{at.getX() >> 4, at.getZ() >> 4};
+    }
+
+    private static String generatedNote(ServerLevel level, int[] chunk) {
+        boolean loaded = level.getChunkSource().getChunkNow(chunk[0], chunk[1]) != null;
+        return loaded ? "That chunk is already generated, so its blocks stay as they are. The choice is kept for "
+                + "when the area is generated again, for example in a new world with the same seed."
+                : "It applies when the chunk is generated; a chunk that was generated before keeps its blocks.";
+    }
+
+    private static int fix(CommandContext<CommandSourceStack> context, int[] chunk, String block, String done)
+            throws CommandSyntaxException {
+        ServerRuntime runtime = runtime();
+        ServerLevel level = context.getSource().getLevel();
+        try {
+            RandomChunkWorld.overrides().write(level.getSeed(), Compat.dimensionId(level), chunk[0], chunk[1], block);
+        } catch (IOException e) {
+            fail(context, "Could not save the choice: " + e.getMessage());
+            return 0;
+        }
+        runtime.recompile();
+        say(context, done + " (chunk " + chunk[0] + ", " + chunk[1] + ")");
+        say(context, generatedNote(level, chunk));
+        return 1;
+    }
+
+    private static int assign(CommandContext<CommandSourceStack> context, int[] given) throws CommandSyntaxException {
+        ServerRuntime.Generation generation = runtime().generation();
+        String what = StringArgumentType.getString(context, "block").toLowerCase(Locale.ROOT);
+        String id = what.contains(":") ? what : "minecraft:" + what;
+        Material material = generation.catalog().forceable().stream().filter(m -> m.id().equals(id)).findFirst().orElse(null);
+        if (material == null) {
+            fail(context, "'" + what + "' cannot fill a chunk. /randomchunks catalog lists the blocks that can.");
+            return 0;
+        }
+        int[] chunk = chunkOf(context, given);
+        int result = fix(context, chunk, id, "Chunk fixed to " + id);
+        if (result == 1 && !material.category().isPlainSolid()) {
+            say(context, "Note: " + material.category().key() + " chunks are kept away from some neighbours; "
+                    + "neighbours that are already generated are not checked.");
+        }
+        return result;
+    }
+
+    private static int unassign(CommandContext<CommandSourceStack> context, int[] given) throws CommandSyntaxException {
+        return fix(context, chunkOf(context, given), null, "Hand-made choice removed");
+    }
+
+    private static int reroll(CommandContext<CommandSourceStack> context, int[] given) throws CommandSyntaxException {
+        ServerRuntime.Generation generation = runtime().generation();
+        ServerLevel level = context.getSource().getLevel();
+        Optional<ServerRuntime.Plan> plan = generation.plan(level);
+        if (plan.isEmpty() || plan.get().chunks() == null) {
+            fail(context, "This dimension is not randomized.");
+            return 0;
+        }
+        int[] chunk = chunkOf(context, given);
+        List<Material> choices = new ArrayList<>(plan.get().chunks().plainMaterials());
+        choices.remove(plan.get().chunks().assign(chunk[0], chunk[1]));
+        if (choices.isEmpty()) {
+            fail(context, "No other ordinary material is left in the pool.");
+            return 0;
+        }
+        Material pick = choices.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(choices.size()));
+        return fix(context, chunk, pick.id(), "Chunk rerolled to " + pick.id());
     }
 
     private static int locate(CommandContext<CommandSourceStack> context, int requested)

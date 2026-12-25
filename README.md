@@ -60,7 +60,7 @@ New worlds get their spawn moved to dry, solid ground with plain solid chunks ar
 
 ## Commands
 
-`/randomchunks` (operators, level 2): `help`, `status`, `inspect`, `locate <material|category> [radius]`,
+`/randomchunks` (operators, level 2): `help`, `status`, `inspect`, `locate <material|category> [radius]`, `assign <material> [chunkX chunkZ]`, `reroll [chunkX chunkZ]`, `unassign [chunkX chunkZ]`,
 `plan <x0> <z0> <x1> <z1>` (writes the planned materials to a file), `enable`, `disable`, `reload`, `stats`, `catalog`.
 
 ## Build
@@ -77,6 +77,8 @@ Jars appear in `versions/build/<mc>/build/libs/`. `gw.ps1` also reuses an existi
 if `D:\random-block-world` is present; edit it if your layout differs.
 
 ## Docs
+
+- [CHANGELOG.md](CHANGELOG.md)
 
 [CONFIGURATION.md](CONFIGURATION.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), [docs/FREQUENCIES.md](docs/FREQUENCIES.md), [TESTING.md](TESTING.md), [PLAY_TEST.md](PLAY_TEST.md),
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).

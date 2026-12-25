@@ -167,6 +167,8 @@ class Server:
         self.process = subprocess.Popen(command, cwd=self.dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         threading.Thread(target=self._pump, args=(self.process,), daemon=True).start()
+        with open(ROOT / "tmp" / "mypids.txt", "a") as pids:
+            pids.write(f"{self.process.pid}\n")
         self.wait_for(r"Done \([\d.,]+s\)!", timeout)
         self._cache_runtime()
         return self

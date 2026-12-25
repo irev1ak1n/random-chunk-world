@@ -141,17 +141,17 @@ def part_one(server):
 
 
 def part_two_status(server):
-    print("part 2a: every option shows in the status text")
+    print("part 2a: every option is accepted by a reload, and shown where the status text shows it")
     cases = [
         ({"naturalFluids": {"preserveWater": False}}, "natural water is replaced"),
         ({"naturalFluids": {"preserveLava": False}}, "natural lava is replaced"),
-        ({"voidChunks": {"removeBedrock": False}}, "bedrock stays"),
+        ({"voidChunks": {"removeBedrock": False}}, None),
         ({"protection": {"keepLootContainers": False}}, None),
-        ({"fluids": {"mode": "contained"}}, "contained"),
-        ({"fluids": {"mode": "controlled", "updateBudgetPerChunk": 64}}, "controlled"),
-        ({"tnt": {"maxPrimedPerDimension": 123}}, "123"),
+        ({"fluids": {"mode": "contained"}}, None),
+        ({"fluids": {"mode": "controlled", "updateBudgetPerChunk": 64}}, None),
+        ({"tnt": {"maxPrimedPerDimension": 123}}, None),
         ({"structures": {"mode": "vanilla"}}, "vanilla"),
-        ({"terrain": {"vegetation": "remove"}}, "remove"),
+        ({"terrain": {"vegetation": "remove"}}, None),
     ]
     for config, needle in cases:
         reload_out = configure(server, config)
@@ -160,6 +160,124 @@ def part_two_status(server):
         if needle:
             ok = ok and needle.lower() in status.lower()
         check(f"option {json.dumps(config)}", ok, "" if ok else status[:200].replace("\n", " | "))
+    configure(server, {})
+
+
+def forced(chunks, material):
+    return [f"minecraft:overworld {x} {z} {material}" for x, z in chunks]
+
+
+def blocks_in(server, area):
+    server.forceload(*area, dimension="minecraft:overworld")
+    server.command("save-all flush", 300)
+    world = anvil.read_world(server.dir / "world", "minecraft:overworld")
+    return [world[(x, z)] for x in range(area[0], area[2] + 1) for z in range(area[1], area[3] + 1) if (x, z) in world]
+
+
+def count(chunks, wanted):
+    return sum(1 for c in chunks for _, n in c.blocks() if wanted(n))
+
+
+def forest(server, x, z):
+    out = server.text(f"execute in minecraft:overworld positioned {x} 64 {z} run locate biome minecraft:forest", 300)
+    m = re.search(r"\[(-?\d+), (?:~|-?\d+), (-?\d+)\]", out)
+    return (int(m[1]) >> 4, int(m[2]) >> 4) if m else None
+
+
+def part_three(server):
+    print("part 3: generation under different options (forced chunks, saved blocks)")
+    # Chunks within a few chunks of a loaded one are generated with it, so every test area is far from the others.
+    forests = [forest(server, x, 0) for x in (4000, -4000, 12000)]
+    if None in forests:
+        check("three forests found for the vegetation test", False, str(forests))
+        return
+    areas = {"void_true": (60, 60, 60, 60), "void_false": (90, 60, 90, 60)}
+    for mode, (cx, cz) in zip(("replace", "keep", "remove"), forests):
+        areas["veg_" + mode] = (cx - 1, cz - 1, cx + 1, cz + 1)
+    every = [(x, z) for a in areas.values() for x in range(a[0], a[2] + 1) for z in range(a[1], a[3] + 1)]
+    air = [(60, 60), (90, 60)]
+    stone = [c for c in every if c not in air]
+    base = {"debug": {"forcedChunks": forced(air, "minecraft:air") + forced(stone, "minecraft:stone")}}
+
+    configure(server, {**base, "voidChunks": {"removeBedrock": True}})
+    bedrock = lambda n: n == "minecraft:bedrock"
+    loaded = blocks_in(server, areas["void_true"])
+    got = count(loaded, bedrock)
+    check("voidChunks.removeBedrock true: a void chunk has no bedrock", got == 0 and loaded, f"{got} bedrock in {len(loaded)} chunks")
+    configure(server, {**base, "voidChunks": {"removeBedrock": False}})
+    loaded = blocks_in(server, areas["void_false"])
+    got = count(loaded, bedrock)
+    check("voidChunks.removeBedrock false: bedrock stays", got > 0, f"{got} bedrock in {len(loaded)} chunks")
+
+    plants = lambda n: n.endswith("_leaves") or n in ("minecraft:short_grass", "minecraft:grass", "minecraft:tall_grass", "minecraft:fern")
+    results = {}
+    for mode in ("replace", "keep", "remove"):
+        configure(server, {**base, "terrain": {"vegetation": mode}})
+        loaded = blocks_in(server, areas["veg_" + mode])
+        results[mode] = (count(loaded, plants), len(loaded))
+    check("terrain.vegetation: replace and remove leave no plants, keep does", results["replace"][0] == 0
+          and results["remove"][0] == 0 and results["keep"][0] > 0, str(results))
+
+
+def part_four(server):
+    print("part 4: hand-made chunk choices, category filters, modded blocks")
+    configure(server, {})
+    out = server.text("randomchunks assign diamond_block 200 200")
+    check("assign answers", "fixed to minecraft:diamond_block" in out, out.splitlines()[0][:90] if out else "")
+    out = server.text("randomchunks assign tnt 220 200")
+    check("assign accepts a short name and a special category", "fixed to minecraft:tnt" in out, out.splitlines()[0][:90] if out else "")
+    out = server.text("randomchunks assign bedrock 240 200")
+    check("assign refuses a block that cannot fill a chunk", "cannot fill" in out, out[:90])
+    out = server.text("randomchunks reroll 260 200")
+    m = re.search(r"rerolled to (\S+)", out)
+    check("reroll picks an ordinary material", bool(m), out.splitlines()[0][:90] if out else "")
+    rerolled = m[1] if m else None
+    server.text("randomchunks assign gold_block 280 200")
+    server.text("randomchunks unassign 280 200")
+
+    rows, _ = plan(server, 200, 200, 280, 200)
+    by = {(int(r[0]), int(r[1])): r[2] for r in rows}
+    check("the plan shows the chosen blocks", by.get((200, 200)) == "minecraft:diamond_block" and by.get((220, 200)) == "minecraft:tnt"
+          and by.get((260, 200)) == rerolled, f"{by.get((200, 200))} {by.get((220, 200))} {by.get((260, 200))}")
+    check("unassign gives the chunk back to the draw", by.get((280, 200)) != "minecraft:gold_block", str(by.get((280, 200))))
+    configure(server, {})
+    rows, _ = plan(server, 200, 200, 200, 200)
+    check("the choices survive a reload", rows and rows[0][2] == "minecraft:diamond_block")
+    file = server.dir / "config" / "randomchunkworld-chunks.json"
+    check("the choices are saved next to the configuration", file.exists() and "diamond_block" in file.read_text())
+
+    loaded = {}
+    for cx in (200, 260):
+        chunks = blocks_in(server, (cx, 200, cx, 200))
+        loaded[cx] = Counter(n for c in chunks for _, n in c.blocks() if n not in ("minecraft:air", "minecraft:cave_air", "minecraft:water"))
+    top = loaded[200].most_common(1)[0][0] if loaded[200] else None
+    check("a chunk generated afterwards is made of the chosen block", top == "minecraft:diamond_block", str(loaded[200].most_common(3)))
+    top = loaded[260].most_common(1)[0][0] if loaded[260] else None
+    check("a rerolled chunk is made of its new block", top == rerolled, f"{top} vs {rerolled}")
+    out = server.text("randomchunks assign emerald_block 200 200")
+    check("assign says an already generated chunk keeps its blocks", "already generated" in out, out[:160].replace("\n", " | "))
+    server.text("randomchunks unassign 200 200")
+    server.text("randomchunks unassign 220 200")
+    server.text("randomchunks unassign 260 200")
+
+    configure(server, {"blacklist": ["category:tnt", "category:valuable"]})
+    rows, _ = plan(server, -100, -100, 100, 100)
+    c = counts(rows)
+    check("blacklist category:tnt and category:valuable remove those chunks", "minecraft:tnt" not in c
+          and "minecraft:diamond_block" not in c and "minecraft:gold_block" not in c and len(c) > 200, f"{len(c)} blocks left")
+    configure(server, {"whitelist": ["category:valuable"]})
+    rows, _ = plan(server, -60, -60, 60, 60)
+    c = counts(rows)
+    extras = set(c) - {"minecraft:water", "minecraft:lava", "minecraft:air", "minecraft:tnt"}
+    check("whitelist category:valuable keeps only valuable blocks and the special chunks",
+          "minecraft:diamond_block" in c and 3 <= len(extras) <= 120 and "minecraft:stone" not in c, f"{sorted(extras)[:6]}")
+    out = configure(server, {"whitelist": ["category:nothing"]})
+    check("an unknown category in a list is reported", "category" in out.lower() and "nothing" in out.lower(), out[:120])
+    configure(server, {})
+    base, _ = plan(server, -100, -100, 100, 100)
+    configure(server, {"moddedBlocks": True})
+    rows, _ = plan(server, -100, -100, 100, 100)
+    check("moddedBlocks true changes nothing while no block mod is installed", rows == base)
     configure(server, {})
 
 
@@ -175,9 +293,11 @@ def run(version):
         out = server.text("randomchunks locate lava")
         check("/randomchunks locate lava", "lava" in out.lower(), out[:100])
         out = server.text("randomchunks locate nonsense")
-        check("/randomchunks locate nonsense is refused", "unknown" in out.lower() or "no " in out.lower() or "not" in out.lower(), out[:100])
+        check("/randomchunks locate nonsense is refused", "neither" in out.lower() or "unknown" in out.lower(), out[:100])
         part_one(server)
         part_two_status(server)
+        part_three(server)
+        part_four(server)
     finally:
         server.stop()
     bad = [n for n, ok in RESULTS if not ok]

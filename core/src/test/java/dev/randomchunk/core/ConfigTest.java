@@ -107,4 +107,12 @@ class ConfigTest {
                 config.forcedChunks().get(0));
         assertFalse(ConfigParser.parse("{ \"debug\": { \"forcedChunks\": [\"bad\"] } }").ok());
     }
+
+    @Test
+    void moddedBlocksAndCategorySelectors() {
+        assertFalse(ConfigParser.parse("{}").config().moddedBlocks());
+        assertTrue(ConfigParser.parse("{ \"moddedBlocks\": true }").config().moddedBlocks());
+        assertTrue(ConfigParser.parse("{ \"blacklist\": [\"category:tnt\", \"#minecraft:logs\"] }").ok());
+        assertFalse(ConfigParser.parse("{ \"whitelist\": [\"category:nothing\"] }").ok());
+    }
 }

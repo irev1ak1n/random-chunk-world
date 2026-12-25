@@ -18,7 +18,8 @@ chunk that has not been generated yet, so use a new world when you want a consis
 | `otherDimensions` | `false` | Randomize dimensions that are not listed (modded ones). |
 | `materialWeights` | `{}` | Weight of one block. Every block has weight 1 unless listed here; `0` removes it. Nothing is listed by default, so every block is exactly as likely as every other. |
 | `categoryOverrides` | `{}` | Moves a block to another category: `{ "minecraft:stone": "valuable" }`. |
-| `whitelist`, `blacklist` | `[]` | Block ids or `#tags`. The whitelist limits ordinary materials; water, lava, void and TNT stay in the pool unless the blacklist names them. |
+| `whitelist`, `blacklist` | `[]` | Block ids (`minecraft:stone`), `#tags` (`#minecraft:logs`) or categories (`category:valuable`). The whitelist limits ordinary materials; water, lava, void and TNT stay in the pool unless the blacklist names them, so `"blacklist": ["category:tnt"]` turns TNT chunks off. Categories are `common`, `building`, `decorative`, `valuable`, `functional`, `hazardous`, `infested`, `water`, `lava`, `void`, `tnt`. A moved block (`categoryOverrides`) counts in its new category. |
+| `moddedBlocks` | `false` | Let solid blocks from other mods fill chunks, judged by the same rules as vanilla blocks (full solid cube, no block entity, breakable) and filed as `decorative` unless `categoryOverrides` says otherwise. Off, the pool is the vanilla blocks only, whatever mods are installed. **Experimental:** not tested with a real block mod; only shown to change nothing when no block mod is installed. |
 | `adjacency.enabled` | `true` | Keep incompatible hazardous chunks apart. |
 | `adjacency.diagonal` | `true` | Count diagonal neighbours. When `false`, distance is measured along the axes only. |
 | `adjacency.rules` | `{}` | Overrides of the default separation rules, see below. |
