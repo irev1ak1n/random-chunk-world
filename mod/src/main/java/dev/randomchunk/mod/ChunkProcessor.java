@@ -64,13 +64,13 @@ public final class ChunkProcessor {
                 runtime.stats().recordVillage(material.category());
                 material = chunks.safeAlternative(chunkX, chunkZ);
             }
-            ChunkPass.Job job = new ChunkPass.Job(material.index(), chunks.safeAlternative(chunkX, chunkZ).index(),
+            ChunkPass.Job job = new ChunkPass.Job(material.index(), supportingBlock(catalog, chunks, chunkX, chunkZ),
                     material.category(), catalog.kinds(),
                     config.preserveNaturalWater(), config.preserveNaturalLava(), config.voidRemovesBedrock(),
                     config.keepContainers(), catalog.air(), fluidBudget(config, Compat.dimensionId(level)),
                     new int[]{chunks.assign(chunkX - 1, chunkZ).index(), chunks.assign(chunkX + 1, chunkZ).index(),
                             chunks.assign(chunkX, chunkZ - 1).index(), chunks.assign(chunkX, chunkZ + 1).index()},
-                    found.zones(), found.pillars(), config.vegetation());
+                    found.zones(), found.pillars(), config.vegetation(), holdsNothingUp(material));
 
             if (config.debugLogging()) {
                 int marked = 0;
@@ -94,7 +94,7 @@ public final class ChunkProcessor {
                     job = new ChunkPass.Job(material.index(), job.safeTarget(), material.category(), job.kinds(),
                             job.preserveWater(), job.preserveLava(), job.voidRemovesBedrock(), job.keepContainers(),
                             job.air(), job.fluidBudget(), job.neighbourBlocks(), job.zones(), job.pillars(),
-                            job.vegetation());
+                            job.vegetation(), holdsNothingUp(material));
                     ChunkMarks.set(proto, material.id());
                 }
                 if (config.fluidModeFor(Compat.dimensionId(level)) != FluidMode.NATURAL) {
@@ -122,6 +122,17 @@ public final class ChunkProcessor {
                 RandomChunkWorld.LOGGER.error("could not process chunk {}", chunk.getPos(), e);
             }
         }
+    }
+
+    // The solid block structure walls become in unsafe chunks; leaves are never used, they hold nothing up.
+    private static int supportingBlock(BlockCatalog catalog, ChunkPlan chunks, int chunkX, int chunkZ) {
+        int index = chunks.safeAlternative(chunkX, chunkZ).index();
+        return catalog.id(index).endsWith("_leaves") ? catalog.index("minecraft:stone") : index;
+    }
+
+    // Ladders, torches and doors beside leaves would fall off when the chunk settles.
+    private static boolean holdsNothingUp(Material material) {
+        return material.id().endsWith("_leaves");
     }
 
     private static boolean killsVillagers(Material material) {

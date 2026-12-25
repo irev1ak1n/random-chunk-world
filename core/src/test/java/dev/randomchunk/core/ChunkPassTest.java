@@ -159,6 +159,19 @@ class ChunkPassTest {
     }
 
     @Test
+    void waterloggedPlantsKeepTheirWater() {
+        for (boolean preserve : new boolean[]{true, false}) {
+            Fixtures.Grid grid = new Fixtures.Grid(0, 0);
+            grid.waterlogged.add(grid.index(1, 42 - 64, 1));
+            ChunkPass.Job job = new ChunkPass.Job(Fixtures.DIAMOND, Fixtures.DIAMOND, Category.VALUABLE,
+                    Fixtures.KINDS, preserve, true, true, true, Fixtures.AIR, 0, new int[]{1, 1, 1, 1}, List.of(),
+                    List.of(), Vegetation.REPLACE);
+            ChunkPass.run(job, grid);
+            assertEquals(preserve ? Fixtures.WATER : Fixtures.DIAMOND, grid.get(1, 42 - 64, 1));
+        }
+    }
+
+    @Test
     void functionalZonesKeepShapedBlocksAndGiveUnsafeChunksASafeSolid() {
         Box house = new Box(0, 30 - 64, 0, 15, 60 - 64, 15);
         List<ChunkPass.Zone> zones = List.of(new ChunkPass.Zone(house, ChunkPass.ZoneMode.FUNCTIONAL));
@@ -180,6 +193,29 @@ class ChunkPassTest {
         ChunkPass.Result result = ChunkPass.run(solid, plain);
         assertEquals(Fixtures.DIAMOND, plain.get(5, 35 - 64, 5));
         assertTrue(result.protectedBlocks() >= 1);
+    }
+
+    @Test
+    void leavesChunksGiveStructureWallsASolidThatHoldsThingsUp() {
+        Box house = new Box(0, 30 - 64, 0, 15, 60 - 64, 15);
+        List<ChunkPass.Zone> zones = List.of(new ChunkPass.Zone(house, ChunkPass.ZoneMode.FUNCTIONAL));
+        ChunkPass.Job leaves = new ChunkPass.Job(Fixtures.DIAMOND, Fixtures.OAK, Category.DECORATIVE, Fixtures.KINDS,
+                true, true, true, true, Fixtures.AIR, 0, new int[]{1, 1, 1, 1}, zones, List.of(), Vegetation.REPLACE,
+                true);
+        Fixtures.Grid grid = new Fixtures.Grid(0, 0);
+        ChunkPass.run(leaves, grid);
+        assertEquals(Fixtures.OAK, grid.get(5, 35 - 64, 5));
+        assertEquals(Fixtures.DIAMOND, grid.get(5, 10 - 64, 5));
+    }
+
+    @Test
+    void shapedBlocksOneAboveAFunctionalBoxStay() {
+        Box low = new Box(0, 30 - 64, 0, 15, 42 - 64, 15);
+        List<ChunkPass.Zone> zones = List.of(new ChunkPass.Zone(low, ChunkPass.ZoneMode.FUNCTIONAL));
+        Fixtures.Grid grid = new Fixtures.Grid(0, 0);
+        // The stairs sit at y 43, one above the box top at 42.
+        ChunkPass.run(withZones(new Material("minecraft:diamond_block", Category.VALUABLE, Fixtures.DIAMOND), zones), grid);
+        assertEquals(Fixtures.STAIRS, grid.get(2, 43 - 64, 1));
     }
 
     @Test

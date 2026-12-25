@@ -18,6 +18,11 @@ public interface ChunkView {
 
     void set(int localX, int y, int localZ, int block);
 
+    /** The water block's index if the block here holds water (waterlogged plants, slabs), otherwise -1. */
+    default int waterOf(int localX, int y, int localZ) {
+        return -1;
+    }
+
     /** Lets a generated fluid block start flowing after the given number of ticks. */
     void scheduleFluidTick(int localX, int y, int localZ, int delayTicks);
 }

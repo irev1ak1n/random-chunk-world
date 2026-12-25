@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.ticks.ScheduledTick;
 
 import java.util.BitSet;
@@ -117,6 +118,12 @@ final class McChunkView implements ChunkView, AutoCloseable {
             cachedIds[slot] = BuiltInRegistries.BLOCK.getId(block);
         }
         return cachedIds[slot];
+    }
+
+    @Override
+    public int waterOf(int localX, int y, int localZ) {
+        BlockState state = section(y).getBlockState(localX, y & 15, localZ);
+        return state.getFluidState().getType() == Fluids.WATER ? catalog.water() : -1;
     }
 
     @Override

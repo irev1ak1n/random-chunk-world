@@ -28,11 +28,20 @@ public final class ChunkPass {
      * @param kinds           {@link BlockKind} of every block, by registry index
      * @param neighbourBlocks material of the -x, +x, -z and +z chunks, to find fluid edges
      * @param fluidBudget     how many fluid blocks may be given a flow tick; 0 for none
+     * @param weakSupport     the chunk's blocks are solid but cannot hold up attached blocks (leaves)
      */
     public record Job(int target, int safeTarget, Category category, byte[] kinds, boolean preserveWater,
                       boolean preserveLava, boolean voidRemovesBedrock, boolean keepContainers, int air,
                       int fluidBudget, int[] neighbourBlocks, List<Zone> zones, List<Pillar> pillars,
-                      Vegetation vegetation) {
+                      Vegetation vegetation, boolean weakSupport) {
+        /** A job for a chunk whose blocks can hold up ladders, torches and doors. */
+        public Job(int target, int safeTarget, Category category, byte[] kinds, boolean preserveWater,
+                   boolean preserveLava, boolean voidRemovesBedrock, boolean keepContainers, int air,
+                   int fluidBudget, int[] neighbourBlocks, List<Zone> zones, List<Pillar> pillars,
+                   Vegetation vegetation) {
+            this(target, safeTarget, category, kinds, preserveWater, preserveLava, voidRemovesBedrock,
+                    keepContainers, air, fluidBudget, neighbourBlocks, zones, pillars, vegetation, false);
+        }
     }
 
     public record Result(int examined, int replaced, int kept, int fluidTicks, int protectedBlocks) {
@@ -122,7 +131,7 @@ public final class ChunkPass {
                         }
                         continue;
                     }
-                    if (action == SAFE && !plain && block == target && !(kind == BlockKind.FLUID
+                    if (action == SAFE && (!plain || job.weakSupport()) && block == target && !(kind == BlockKind.FLUID
                             || kind == BlockKind.LAVA)) {
                         block = job.safeTarget();
                     }
@@ -135,6 +144,13 @@ public final class ChunkPass {
                         if (category == Category.TNT) {
                             kept++;
                             continue;
+                        }
+                    }
+                    // A waterlogged block was part of natural water; its water stays when the block goes.
+                    if (block != original && job.preserveWater() && (kind == BlockKind.SHAPED || kind == BlockKind.PLANT)) {
+                        int water = chunk.waterOf(x, y, z);
+                        if (water >= 0) {
+                            block = water;
                         }
                     }
                     if (block != original) {
@@ -157,7 +173,10 @@ public final class ChunkPass {
     private static int inZones(Zone[] zones, int x, int y, int z, byte kind, boolean supportsLost, Job job) {
         int action = PASS;
         for (Zone zone : zones) {
-            if (!zone.box().contains(x, y, z)) {
+            // Some pieces place fences and rails one block above their own box.
+            boolean above = kind == BlockKind.SHAPED && zone.mode() == ZoneMode.FUNCTIONAL
+                    && zone.box().contains(x, y - 1, z);
+            if (!zone.box().contains(x, y, z) && !above) {
                 continue;
             }
             switch (zone.mode()) {

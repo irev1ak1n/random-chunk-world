@@ -74,6 +74,7 @@ final class Fixtures {
         final int cz;
         final int[] blocks = new int[16 * 16 * 384];
         final List<int[]> ticks = new ArrayList<>();
+        final java.util.Set<Integer> waterlogged = new java.util.HashSet<>();
 
         Grid(int cx, int cz) {
             this.cx = cx;
@@ -135,6 +136,11 @@ final class Fixtures {
         @Override
         public void set(int x, int y, int z, int block) {
             blocks[index(x, y, z)] = block;
+        }
+
+        @Override
+        public int waterOf(int x, int y, int z) {
+            return waterlogged.contains(index(x, y, z)) ? WATER : -1;
         }
 
         @Override

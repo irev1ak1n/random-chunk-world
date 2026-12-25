@@ -49,7 +49,7 @@ public final class BlockCatalog {
     // Full-cube blocks that structures need to work; kept inside functional structure pieces.
     private static final Set<String> STRUCTURE_BLOCKS = Set.of(
             "sculk_catalyst", "lodestone", "respawn_anchor", "beacon", "jukebox", "crafter", "dispenser", "dropper",
-            "bee_nest", "beehive");
+            "bee_nest", "beehive", "soul_sand");
 
     private static final Set<String> EXTRA = Set.of(
             "slime_block", "honey_block", "mud", "soul_sand", "powder_snow", "cobweb");
