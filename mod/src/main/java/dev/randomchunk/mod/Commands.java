@@ -88,6 +88,9 @@ final class Commands {
                         .then(argument("chunkZ", IntegerArgumentType.integer(-1000000, 1000000))
                                 .executes(c -> reroll(c, new int[]{IntegerArgumentType.getInteger(c, "chunkX"),
                                         IntegerArgumentType.getInteger(c, "chunkZ")})))));
+        root.then(literal("confirm").executes(Commands::confirm));
+        root.then(literal("cancel").executes(Commands::cancel));
+        ListCommands.register(root);
         dispatcher.register(root);
     }
 
@@ -107,6 +110,10 @@ final class Commands {
         return suggest(Stream.concat(categories,
                 runtime.generation().catalog().candidates().stream().map(m -> m.id().startsWith("minecraft:")
                         ? m.id().substring(10) : '"' + m.id() + '"')), builder);
+    }
+
+    static ServerRuntime runtimeOrThrow() throws CommandSyntaxException {
+        return runtime();
     }
 
     private static ServerRuntime runtime() throws CommandSyntaxException {
@@ -133,6 +140,11 @@ final class Commands {
                 "/randomchunks assign <material> [chunkX chunkZ] - fix the material of a chunk that is not generated yet",
                 "/randomchunks reroll [chunkX chunkZ] - give such a chunk another ordinary material",
                 "/randomchunks unassign [chunkX chunkZ] - drop a hand-made choice",
+                "/randomchunks blacklist | whitelist [add|remove <block|category:x|group:x>] [list|clear|presets] - filters (menu in chat)",
+                "/randomchunks whitelist enable | disable - whitelist-only generation on or off",
+                "/randomchunks weight set|get|list|reset ... - optional probability weights",
+                "/randomchunks moddedblocks enable|disable|status - experimental blocks from other mods",
+                "/randomchunks confirm | cancel - answer a warning",
                 "/randomchunks enable | disable",
                 "/randomchunks reload - read the configuration file again",
                 "/randomchunks stats - counters since the server started",
@@ -361,6 +373,24 @@ final class Commands {
             return 0;
         }
         say(context, lines.size() + " chunks written to " + file);
+        return 1;
+    }
+
+    private static int confirm(CommandContext<CommandSourceStack> context) {
+        Pending.Waiting waiting = Pending.take(context.getSource());
+        if (waiting == null) {
+            fail(context, "Nothing is waiting for confirmation (it may have run out after a minute).");
+            return 0;
+        }
+        say(context, "Confirmed: " + waiting.what());
+        waiting.action().run();
+        return 1;
+    }
+
+    private static int cancel(CommandContext<CommandSourceStack> context) {
+        boolean had = Pending.cancel(context.getSource());
+        ListCommands.dropDrafts(context.getSource());
+        say(context, had ? "The waiting operation was cancelled." : "Nothing was waiting; menu choices were dropped.");
         return 1;
     }
 

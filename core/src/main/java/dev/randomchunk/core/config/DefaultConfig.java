@@ -16,6 +16,7 @@ public final class DefaultConfig {
               "materialWeights": {},
               "categoryOverrides": {},
               "whitelist": [],
+              "whitelistEnabled": true,
               "blacklist": [],
               "adjacency": { "enabled": true, "diagonal": true, "rerollNaturalHazards": true, "rules": {} },
               "naturalFluids": { "preserveWater": true, "preserveLava": true },

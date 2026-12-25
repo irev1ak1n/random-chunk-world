@@ -1,5 +1,6 @@
 package dev.randomchunk.mod;
 
+import dev.randomchunk.core.BlockGroups;
 import dev.randomchunk.core.Category;
 import dev.randomchunk.core.ChunkPlan;
 import dev.randomchunk.core.Material;
@@ -119,39 +120,44 @@ public final class ServerRuntime {
         }
 
         private boolean allowed(ModConfig config, Material material, String dimension) {
-            if (material.category() == Category.WATER && dimension.equals(NETHER) && !config.waterInNether()) {
-                return false;
-            }
-            if (!config.moddedBlocks() && !material.id().startsWith("minecraft:")) {
-                return false;
-            }
-            int index = material.index();
-            for (String selector : config.blacklist()) {
-                if (matches(material, selector)) {
-                    return false;
-                }
-            }
-            boolean special = material.category() == Category.WATER || material.category() == Category.LAVA
-                    || material.category() == Category.VOID || material.category() == Category.TNT;
-            if (special || config.whitelist().isEmpty()) {
-                return true;
-            }
-            for (String selector : config.whitelist()) {
-                if (matches(material, selector)) {
-                    return true;
-                }
-            }
+            return eligible(config, catalog, material, dimension);
+        }
+    }
+
+    /** Whether the configuration lets a material fill chunks in a dimension; the pool is every such material. */
+    static boolean eligible(ModConfig config, BlockCatalog catalog, Material material, String dimension) {
+        if (material.category() == Category.WATER && dimension.equals(NETHER) && !config.waterInNether()) {
             return false;
         }
-
-        private boolean matches(Material material, String selector) {
-            if (selector.startsWith("category:")) {
-                Category moved = loaded.config().categoryOverrides().get(material.id());
-                return (moved == null ? material.category() : moved).key().equals(selector.substring(9));
-            }
-            return selector.startsWith("#") ? catalog.isTagged(material.index(), selector.substring(1))
-                    : material.id().equals(selector);
+        if (!config.moddedBlocks() && !material.id().startsWith("minecraft:")) {
+            return false;
         }
+        for (String selector : config.blacklist()) {
+            if (matches(config, catalog, material, selector)) {
+                return false;
+            }
+        }
+        boolean special = !config.whitelistEnabled() || material.category() == Category.WATER
+                || material.category() == Category.LAVA || material.category() == Category.VOID
+                || material.category() == Category.TNT;
+        if (special || config.whitelist().isEmpty()) {
+            return true;
+        }
+        for (String selector : config.whitelist()) {
+            if (matches(config, catalog, material, selector)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean matches(ModConfig config, BlockCatalog catalog, Material material, String selector) {
+        if (selector.startsWith("category:") || selector.startsWith("group:")) {
+            Category moved = config.categoryOverrides().get(material.id());
+            return BlockGroups.matches(selector, material.id(), moved == null ? material.category() : moved);
+        }
+        return selector.startsWith("#") ? catalog.isTagged(material.index(), selector.substring(1))
+                : material.id().equals(selector);
     }
 
     public Generation generation() {

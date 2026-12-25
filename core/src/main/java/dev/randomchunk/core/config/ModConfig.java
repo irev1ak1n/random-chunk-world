@@ -42,7 +42,18 @@ public record ModConfig(
         int locateMaxRadius,
         boolean debugLogging,
         List<Forced> forcedChunks,
-        boolean moddedBlocks) {
+        boolean moddedBlocks,
+        boolean whitelistEnabled) {
+
+    /** The same configuration with other filter lists. */
+    public ModConfig withLists(List<String> newWhitelist, List<String> newBlacklist) {
+        return new ModConfig(enabled, seed, otherDimensions, dimensions, materialWeights, categoryOverrides,
+                newWhitelist, newBlacklist, adjacencyEnabled, adjacencyDiagonal, adjacencyRules, rerollNaturalHazards,
+                preserveNaturalWater, preserveNaturalLava, voidRemovesBedrock, fluidMode, fluidBudget, waterInNether,
+                tntMaxPrimed, spawnSafety, spawnSearchRadius, progression, endTowers, endCentre, keepContainers,
+                structureMode, structureOverrides, keepFunctionalBlocks, vegetation, locateMaxRadius, debugLogging,
+                forcedChunks, moddedBlocks, whitelistEnabled);
+    }
 
     public record DimensionConfig(boolean enabled) {
     }

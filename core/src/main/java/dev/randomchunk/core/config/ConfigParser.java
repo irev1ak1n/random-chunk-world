@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import dev.randomchunk.core.Adjacency;
+import dev.randomchunk.core.BlockGroups;
 import dev.randomchunk.core.Category;
 import dev.randomchunk.core.FluidMode;
 import dev.randomchunk.core.StructureMode;
@@ -49,8 +50,11 @@ public final class ConfigParser {
         boolean other = in.bool(root, "otherDimensions", false);
         for (String list : new String[]{"whitelist", "blacklist"}) {
             for (String selector : in.strings(root, list)) {
-                if (selector.startsWith("category:") && Category.byKey(selector.substring(9)).isEmpty()) {
-                    errors.add(list + ": \"" + selector + "\" must name a category, for example category:valuable");
+                if (selector.startsWith("category:") || selector.startsWith("group:")) {
+                    String name = selector.substring(selector.indexOf(':') + 1);
+                    if (!BlockGroups.isKnown(name)) {
+                        errors.add(list + ": \"" + selector + "\" must name a category or group, for example category:valuable or group:leaves");
+                    }
                 }
             }
         }
@@ -205,7 +209,8 @@ public final class ConfigParser {
                 in.integer(commands, "locateMaxRadiusChunks", 128, 1, 1024, "commands"),
                 in.bool(debug, "logging", false),
                 forced,
-                in.bool(root, "moddedBlocks", false));
+                in.bool(root, "moddedBlocks", false),
+                in.bool(root, "whitelistEnabled", true));
         return new Result(errors.isEmpty() ? config : null, errors, warnings);
     }
 
