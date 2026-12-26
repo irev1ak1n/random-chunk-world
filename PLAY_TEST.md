@@ -42,11 +42,16 @@ Trial chambers do not exist on 1.20.1, so skip that item there.
 
 ## Customization (new)
 
-- [ ] `/randomchunks assign diamond_block` while standing in a not yet generated area (use `/randomchunks assign diamond_block <chunkX> <chunkZ>` for a far chunk), then fly there: the chunk is diamond.
-- [ ] `/randomchunks reroll <chunkX> <chunkZ>` on another far chunk gives an ordinary block; `unassign` brings back the random one.
-- [ ] Restart the world: the chosen chunks are still the chosen blocks.
-- [ ] `blacklist: ["category:tnt"]` then `/randomchunks reload` and a fresh world area: no TNT chunks. Same for `category:lava`.
-- [ ] `whitelist: ["category:valuable"]`: ordinary chunks are only valuable blocks.
+- [ ] `/randomchunks assign diamond_block <chunkX> <chunkZ>` for a far, not yet generated chunk, then fly there: it is diamond. Restart the world: still diamond.
+- [ ] Hold a block, stand in an explored chunk, `/randomchunks setblock`: a warning appears, `/randomchunks confirm` changes the chunk within a second or two without lag, and chests, spawners and signs in it keep their contents.
+- [ ] `/randomchunks undo` brings the old blocks back; `/randomchunks reset` brings back the originally assigned material; `/randomchunks reroll` picks a different ordinary material.
+- [ ] Try `setblock lava` while standing in the chunk: it is refused. Try `setblock tnt` for a chunk next to a TNT chunk: refused.
+- [ ] `/randomchunks blacklist`: click blocks, categories (`presets`), `search`, pages, then `[APPLY]`; `list` shows them and new chunks never use them. `[CANCEL]` saves nothing.
+- [ ] `/randomchunks blacklist presets`, toggle `performance`, apply: no leaves, glass or animated blocks in new chunks.
+- [ ] `/randomchunks whitelist add category:ores` (and `whitelist disable` / `enable`): new chunks follow it.
+- [ ] `/randomchunks weight set oak_planks 5`, `weight get oak_planks`, `weight reset all` and `confirm`.
+- [ ] `/randomchunks blacklist clear` waits for `confirm`; `cancel` drops it.
+- [ ] Light a nether portal inside or beside an obsidian chunk.
 
 ## Villages
 

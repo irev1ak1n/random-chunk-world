@@ -73,6 +73,10 @@ Open problems found on the way: the 1.21.11 village test (a village keeps only 2
 predates this change), and about 0.02% of natural water cells in ordinary chunks, which are waterlogged plants
 turned into full blocks.
 
+Customization commands (blacklist, whitelist, weights, `setblock`, `reroll`, `reset`, `undo`) behave the same on all four
+versions (105 checks each); they use the same code except for the clickable chat buttons, which differ in the click event API.
+Modded blocks were tried with one small test block mod on all four versions.
+
 What was not tested: other patch versions of each Minecraft release, Fabric Loader versions other than 0.20.1, other
 versions of Fabric API, other world-generation mods and datapacks that change the pipeline, and human play on any
 version.

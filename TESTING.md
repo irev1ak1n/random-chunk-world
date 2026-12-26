@@ -196,3 +196,24 @@ The new 1.21.1 and 1.20.1 versions cost about 5 to 12% more than vanilla in thes
 - Natural lava inside a water chunk turns to obsidian where it touches the chunk's water while the chunk is promoted (136 of 953 cells in the large window, same on 1.21.1 and 1.21.11); this predates the version support.
 - The single-cell tracing tool `tools/celltrace.py` generates the same seed with the mod off and on and prints the blocks around a cell; it was used for the lost-water cells above.
 - Not tested at all: Fabric Loader versions other than the one the harness downloads, other Fabric API builds than the ones listed in the README, mod combinations, dedicated servers with more than three players, and anything on a human-played world.
+
+## Customization round (blacklist, whitelist, weights, live edits, modded blocks)
+
+All on the final jars of 1.20.1, 1.21.1, 1.21.11 and 26.3, servers run one at a time.
+
+| Check | Tool | Result |
+|---|---|---|
+| Every command, the menus, persistence, filters, weights, live setblock/reroll/reset/undo, cancel and confirm | `tools/config_test.py` | 105 of 105 on each version |
+| Draw unchanged by this round: the plan of 90,601 chunks (seed 8675309) against the previous jars | `tools/plan_same.py` | identical hash on all four versions |
+| Modded blocks with a real block mod (`tools/testmod`: plain, light-emitting, randomly ticking and slab blocks): off by default, listed, blacklist, whitelist, weight, assign, setblock, undo with a modded id | `tools/modded_test.py` | 15 of 15 on each version; the ticking block and the slab stay out |
+| A connected bot: refusal of lava with a player inside, the held-block form, the client sees the edit and the undo, and matches the saved chunk | `tools/live_play.py` | passes on each version, 0 server errors |
+| A cut-off edit is rolled back at the next start (hand-written journal) | `tools/journal_test.py` | passes on each version |
+| A nether portal lights in a frame that spans two obsidian chunks | `tools/obsidian_test.py` | passes on each version |
+| Cost of an edit: mean tick time over 100 ticks, 26.3, 28,000-block chunks | `tools/perf_live.py` | 0.3 ms idle, 0.5 to 1.2 ms right after an edit; a 28,000 block edit takes about 7 ticks |
+
+Reused from the earlier release validation because the generation code did not change (the draw is identical, and the
+chunk pass is untouched): structure, villager, liquid, End, TNT and parity runs listed above.
+
+Not tested: a human player; more than one player editing chunks at once; edits of chunks in the Nether and End (the code
+path is the same, only the overworld was exercised); modded blocks beyond the test mod; interrupting the server inside an
+edit with a real crash (the journal was written by hand).
