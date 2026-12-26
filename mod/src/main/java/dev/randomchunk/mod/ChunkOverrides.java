@@ -17,20 +17,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Chunks a player fixed by hand. Kept next to the configuration, keyed by world seed and dimension, so a world
- * keeps its choices across restarts. Only chunks that are not generated yet are affected.
+ * Chunks a player fixed by hand. Kept in the world folder, so each world keeps its own choices across restarts. Only chunks that are not generated yet are affected.
  */
 final class ChunkOverrides {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Path file;
 
-    ChunkOverrides(Path configDir) {
-        this.file = configDir.resolve("randomchunkworld-chunks.json");
+    ChunkOverrides(Path file) {
+        this.file = file;
     }
 
     /** Material ids by chunk key for one world and dimension. */
-    synchronized Map<Long, String> read(long worldSeed, String dimension) {
+    synchronized Map<Long, String> read(String dimension) {
         Map<Long, String> found = new HashMap<>();
         if (!Files.exists(file)) {
             return found;
@@ -39,7 +38,7 @@ final class ChunkOverrides {
             JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             for (JsonElement e : root.getAsJsonArray("chunks")) {
                 JsonObject o = e.getAsJsonObject();
-                if (o.get("seed").getAsLong() == worldSeed && o.get("dimension").getAsString().equals(dimension)) {
+                if (o.get("dimension").getAsString().equals(dimension)) {
                     found.put(ChunkPlan.key(o.get("x").getAsInt(), o.get("z").getAsInt()), o.get("block").getAsString());
                 }
             }
@@ -50,14 +49,14 @@ final class ChunkOverrides {
     }
 
     /** Sets the material of a chunk, or removes the choice if {@code block} is null. */
-    synchronized void write(long worldSeed, String dimension, int x, int z, String block) throws IOException {
+    synchronized void write(String dimension, int x, int z, String block) throws IOException {
         JsonArray kept = new JsonArray();
         if (Files.exists(file)) {
             try {
                 for (JsonElement e : JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
                         .getAsJsonObject().getAsJsonArray("chunks")) {
                     JsonObject o = e.getAsJsonObject();
-                    boolean same = o.get("seed").getAsLong() == worldSeed && o.get("dimension").getAsString().equals(dimension)
+                    boolean same = o.get("dimension").getAsString().equals(dimension)
                             && o.get("x").getAsInt() == x && o.get("z").getAsInt() == z;
                     if (!same) {
                         kept.add(o);
@@ -69,7 +68,6 @@ final class ChunkOverrides {
         }
         if (block != null) {
             JsonObject o = new JsonObject();
-            o.addProperty("seed", worldSeed);
             o.addProperty("dimension", dimension);
             o.addProperty("x", x);
             o.addProperty("z", z);

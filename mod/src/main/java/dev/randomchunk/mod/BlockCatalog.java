@@ -222,6 +222,10 @@ public final class BlockCatalog {
         if (state.hasBlockEntity()) {
             return "block entity";
         }
+        if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft")
+                && block.getStateDefinition().getPossibleStates().stream().anyMatch(BlockState::isRandomlyTicking)) {
+            return "modded: ticks randomly";
+        }
         if (block.defaultDestroyTime() < 0 || KEEP.contains(name)) {
             return "unbreakable or structural";
         }

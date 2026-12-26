@@ -82,7 +82,7 @@ public final class ServerRuntime {
                 }
             }
             Map<Long, Material> forced = new HashMap<>();
-            RandomChunkWorld.overrides().read(worldSeed, dimension).forEach((key, block) -> {
+            RandomChunkWorld.overrides().read(dimension).forEach((key, block) -> {
                 Material material = catalog.forceable().stream().filter(m -> m.id().equals(block)).findFirst().orElse(null);
                 if (material != null) {
                     forced.put(key, material);

@@ -125,17 +125,17 @@ public final class ChunkProcessor {
     }
 
     // The solid block structure walls become in unsafe chunks; leaves are never used, they hold nothing up.
-    private static int supportingBlock(BlockCatalog catalog, ChunkPlan chunks, int chunkX, int chunkZ) {
+    static int supportingBlock(BlockCatalog catalog, ChunkPlan chunks, int chunkX, int chunkZ) {
         int index = chunks.safeAlternative(chunkX, chunkZ).index();
         return catalog.id(index).endsWith("_leaves") ? catalog.index("minecraft:stone") : index;
     }
 
     // Ladders, torches and doors beside leaves would fall off when the chunk settles.
-    private static boolean holdsNothingUp(Material material) {
+    static boolean holdsNothingUp(Material material) {
         return material.id().endsWith("_leaves");
     }
 
-    private static boolean killsVillagers(Material material) {
+    static boolean killsVillagers(Material material) {
         return material.category() == Category.LAVA || material.category() == Category.VOID
                 || material.id().equals("minecraft:powder_snow");
     }

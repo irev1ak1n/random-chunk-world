@@ -55,10 +55,14 @@
 - Villagers froze to death in powder snow chunks beside villages; village chunks that draw powder snow, lava or void are now
   made ordinary (0 deaths in 24 test runs). The mod world claims job sites and sleeps a little later than vanilla in the
   first minute (26.3: 1 against 4); after six minutes and a night both worlds were identical (12 villagers, 5 beds, 6 job sites, 5 trades).
-- Hand-made chunk choices (`assign`, `reroll`) only change chunks that are not generated yet; they are saved by world seed
-  and dimension, so two worlds with the same seed share them. `assign` does not re-check neighbours that already exist.
-- `moddedBlocks` is experimental: it has not been tried with a real block mod.
-- Commands take vanilla blocks without a namespace (`assign diamond_block`); other namespaces need quotes.
+- Changing a chunk that exists (`setblock`, `reroll`, `reset`) cannot tell player builds from natural blocks, so it asks for
+  `confirm` first. Block entities are never replaced; a chunk keeps its chests, spawners and signs but their supporting
+  blocks change with the material. History for `undo` is kept in memory only (8 changes) and ends when the server stops.
+- `assign` is for chunks that are not generated yet and does not re-check neighbours that already exist; `setblock` does.
+- `moddedBlocks` is experimental. It was tried with one small test block mod (a plain block, a light-emitting block, a
+  randomly ticking block and a slab) on all four versions; other mods are untested. Only full solid cubes without block
+  entities that do not tick randomly are used; custom behaviour of a mod's block can still misbehave, and a world that
+  uses modded blocks cannot be opened without that mod.
 - Ancient-city sculk blocks and some mineshaft supports differ slightly from vanilla (sculk patches and supports depend on
   neighbouring terrain and generation order; the same difference appears with the structure left vanilla). Stronghold
   ladders, doors and torches and fortress fences match vanilla.

@@ -223,15 +223,13 @@ def part_four(server):
     print("part 4: hand-made chunk choices, category filters, modded blocks")
     configure(server, {})
     out = server.text("randomchunks assign diamond_block 200 200")
-    check("assign answers", "fixed to minecraft:diamond_block" in out, out.splitlines()[0][:90] if out else "")
+    check("assign answers", "will be minecraft:diamond_block" in out, out.splitlines()[0][:90] if out else "")
     out = server.text("randomchunks assign tnt 220 200")
-    check("assign accepts a short name and a special category", "fixed to minecraft:tnt" in out, out.splitlines()[0][:90] if out else "")
+    check("assign accepts a short name and a special category", "will be minecraft:tnt" in out, out.splitlines()[0][:90] if out else "")
     out = server.text("randomchunks assign bedrock 240 200")
     check("assign refuses a block that cannot fill a chunk", "cannot fill" in out, out[:90])
-    out = server.text("randomchunks reroll 260 200")
-    m = re.search(r"rerolled to (\S+)", out)
-    check("reroll picks an ordinary material", bool(m), out.splitlines()[0][:90] if out else "")
-    rerolled = m[1] if m else None
+    server.text("randomchunks assign iron_block 260 200")
+    rerolled = "minecraft:iron_block"
     server.text("randomchunks assign gold_block 280 200")
     server.text("randomchunks unassign 280 200")
 
@@ -243,8 +241,8 @@ def part_four(server):
     configure(server, {})
     rows, _ = plan(server, 200, 200, 200, 200)
     check("the choices survive a reload", rows and rows[0][2] == "minecraft:diamond_block")
-    file = server.dir / "config" / "randomchunkworld-chunks.json"
-    check("the choices are saved next to the configuration", file.exists() and "diamond_block" in file.read_text())
+    file = server.dir / "world" / "randomchunkworld" / "chunks.json"
+    check("the choices are saved inside the world folder", file.exists() and "diamond_block" in file.read_text())
 
     loaded = {}
     for cx in (200, 260):
@@ -255,7 +253,7 @@ def part_four(server):
     top = loaded[260].most_common(1)[0][0] if loaded[260] else None
     check("a rerolled chunk is made of its new block", top == rerolled, f"{top} vs {rerolled}")
     out = server.text("randomchunks assign emerald_block 200 200")
-    check("assign says an already generated chunk keeps its blocks", "already generated" in out, out[:160].replace("\n", " | "))
+    check("assign refuses an already generated chunk and points to setblock", "already generated" in out and "setblock" in out, out[:160].replace("\n", " | "))
     server.text("randomchunks unassign 200 200")
     server.text("randomchunks unassign 220 200")
     server.text("randomchunks unassign 260 200")
@@ -387,6 +385,91 @@ def part_five(server):
     configure(server, {})
 
 
+def kinds(server, cx, cz):
+    chunks = blocks_in(server, (cx, cz, cx, cz))
+    return Counter(n for c in chunks for _, n in c.blocks())
+
+
+def settle(server, ticks=60):
+    server.text(f"tick sprint {ticks}", 120) if False else None
+    server.command("save-all flush", 300)
+
+
+def part_six(server):
+    print("part 6: changing chunks that are already generated")
+    configure(server, {})
+    out = server.text("randomchunks setblock")
+    check("setblock without a block needs a player", "Only a player" in out, out[:100])
+    before = kinds(server, 300, 300)
+    out = server.text("randomchunks setblock diamond_block 300 300")
+    check("setblock on a generated chunk warns and waits", "WARNING" in out and "confirm" in out, out[:200].replace("\n", " | "))
+    check("nothing changes before the confirmation", kinds(server, 300, 300) == before)
+    server.text("randomchunks cancel")
+    out = server.text("randomchunks confirm")
+    check("cancel drops the waiting edit", "Nothing is waiting" in out, out[:100])
+    rows, _ = plan(server, 300, 300, 300, 300)
+    check("a cancelled edit leaves no choice behind", rows[0][2] != "minecraft:diamond_block", str(rows[0]))
+
+    server.text("randomchunks setblock diamond_block 300 300")
+    out = server.text("randomchunks confirm")
+    check("confirm starts the edit", "Started" in out, out[:120].replace("\n", " | "))
+    import time
+    time.sleep(8)
+    after = kinds(server, 300, 300)
+    solid = {n: v for n, v in after.items() if n not in ("minecraft:air", "minecraft:cave_air", "minecraft:water", "minecraft:lava")}
+    top = max(solid, key=solid.get)
+    check("the chunk is now made of the new block", top == "minecraft:diamond_block", str(Counter(solid).most_common(3)))
+    entity_names = ("chest", "spawner", "barrel", "furnace", "sign", "bed", "bell", "trapped_chest")
+    keep = lambda c: {n: v for n, v in c.items() if any(t in n for t in entity_names)}
+    check("blocks with block entities are untouched", keep(after) == keep(before), f"{keep(before)} -> {keep(after)}")
+    out = server.text("randomchunks status")
+    rows, _ = plan(server, 300, 300, 300, 300)
+    check("the plan now says diamond_block for that chunk", rows[0][2] == "minecraft:diamond_block", str(rows[0]))
+
+    out = server.text("randomchunks undo")
+    check("undo starts", "Undoing" in out, out[:120])
+    time.sleep(8)
+    restored = kinds(server, 300, 300)
+    check("undo restores every block as it was", restored == before,
+          f"{sum(abs(restored[k] - before[k]) for k in set(restored) | set(before))} blocks differ")
+    rows, _ = plan(server, 300, 300, 300, 300)
+    check("undo drops the choice too", rows[0][2] != "minecraft:diamond_block", str(rows[0]))
+    out = server.text("randomchunks undo")
+    check("nothing left to undo", "Nothing to undo" in out, out[:100])
+
+    server.text("randomchunks setblock emerald_block 300 300")
+    server.text("randomchunks confirm")
+    time.sleep(8)
+    server.text("randomchunks reset 300 300")
+    out = server.text("randomchunks confirm")
+    time.sleep(8)
+    reset = kinds(server, 300, 300)
+    solid = {n: v for n, v in reset.items() if n not in ("minecraft:air", "minecraft:cave_air", "minecraft:water", "minecraft:lava")}
+    old = {n: v for n, v in before.items() if n not in ("minecraft:air", "minecraft:cave_air", "minecraft:water", "minecraft:lava")}
+    check("reset brings back the original material", max(solid, key=solid.get) == max(old, key=old.get),
+          f"{Counter(solid).most_common(2)} vs {Counter(old).most_common(2)}")
+
+    server.text("randomchunks reroll 300 300")
+    server.text("randomchunks confirm")
+    time.sleep(8)
+    rerolled = kinds(server, 300, 300)
+    solid = {n: v for n, v in rerolled.items() if n not in ("minecraft:air", "minecraft:cave_air", "minecraft:water", "minecraft:lava")}
+    check("reroll changes the material", max(solid, key=solid.get) != max(old, key=old.get), str(Counter(solid).most_common(2)))
+
+    server.text("randomchunks setblock tnt 320 300")
+    server.text("randomchunks confirm")
+    time.sleep(8)
+    out = server.text("randomchunks setblock tnt 321 300")
+    check("a tnt chunk next to a tnt chunk is refused", "may not be this close" in out or "natural lava" in out, out[:160])
+    out = server.text("randomchunks setblock bedrock 330 300")
+    check("setblock refuses a block that cannot fill a chunk", "cannot fill" in out, out[:100])
+    out = server.text("randomchunks setblock gravel 330 300")
+    check("setblock refuses a falling block", "falls" in out, out[:100])
+    server.text("randomchunks reset 320 300")
+    server.text("randomchunks confirm")
+    time.sleep(6)
+
+
 def run(version):
     port = mcserver.port_for(version, 25800, 25810)
     server = mcserver.Server(f"config-{version}", version, port=port, properties={"level-seed": "8675309"})
@@ -405,6 +488,7 @@ def run(version):
         part_three(server)
         part_four(server)
         part_five(server)
+        part_six(server)
     finally:
         server.stop()
     bad = [n for n, ok in RESULTS if not ok]

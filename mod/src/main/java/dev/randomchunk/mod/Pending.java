@@ -10,7 +10,7 @@ final class Pending {
     private static final long LIFETIME_MS = 60_000;
     private static final Map<String, Waiting> WAITING = new ConcurrentHashMap<>();
 
-    record Waiting(String what, Runnable action, long expires) {
+    record Waiting(String what, Runnable action, Runnable onCancel, long expires) {
     }
 
     private Pending() {
@@ -22,16 +22,33 @@ final class Pending {
     }
 
     static void ask(CommandSourceStack source, String what, Runnable action) {
-        WAITING.put(who(source), new Waiting(what, action, System.currentTimeMillis() + LIFETIME_MS));
+        ask(source, what, action, () -> {
+        });
+    }
+
+    /** {@code onCancel} runs if the operation is cancelled, replaced or runs out. */
+    static void ask(CommandSourceStack source, String what, Runnable action, Runnable onCancel) {
+        Waiting old = WAITING.put(who(source), new Waiting(what, action, onCancel, System.currentTimeMillis() + LIFETIME_MS));
+        if (old != null) {
+            old.onCancel().run();
+        }
     }
 
     /** The waiting operation, or null if none or it ran out; it is removed either way. */
     static Waiting take(CommandSourceStack source) {
         Waiting waiting = WAITING.remove(who(source));
-        return waiting == null || waiting.expires() < System.currentTimeMillis() ? null : waiting;
+        if (waiting != null && waiting.expires() < System.currentTimeMillis()) {
+            waiting.onCancel().run();
+            return null;
+        }
+        return waiting;
     }
 
     static boolean cancel(CommandSourceStack source) {
-        return WAITING.remove(who(source)) != null;
+        Waiting waiting = WAITING.remove(who(source));
+        if (waiting != null) {
+            waiting.onCancel().run();
+        }
+        return waiting != null;
     }
 }

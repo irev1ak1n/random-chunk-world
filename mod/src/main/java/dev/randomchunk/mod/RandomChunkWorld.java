@@ -4,6 +4,7 @@ import dev.randomchunk.core.config.ConfigStore;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,13 +14,12 @@ public final class RandomChunkWorld implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("RandomChunkWorld");
 
     private static ConfigStore store;
-    private static ChunkOverrides overrides;
+    private static volatile ChunkOverrides overrides;
     private static volatile ServerRuntime runtime;
 
     @Override
     public void onInitialize() {
         store = new ConfigStore(FabricLoader.getInstance().getConfigDir());
-        overrides = new ChunkOverrides(FabricLoader.getInstance().getConfigDir());
         ChunkMarks.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->
@@ -28,10 +28,14 @@ public final class RandomChunkWorld implements ModInitializer {
         // Tags are bound by now and no chunk has been generated yet.
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             requireGenerationHook();
+            overrides = new ChunkOverrides(WorldFiles.dir(server).resolve("chunks.json"));
             ConfigStore.Loaded loaded = store.load();
             log(loaded);
             runtime = new ServerRuntime(loaded, server.getWorldData().enabledFeatures());
         });
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> LiveEdit.recover(server));
+        ServerLifecycleEvents.SERVER_STOPPING.register(LiveEdit::shutdown);
+        ServerTickEvents.END_SERVER_TICK.register(LiveEdit::tick);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             ServerRuntime current = runtime;
             if (current != null) {

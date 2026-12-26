@@ -60,8 +60,53 @@ New worlds get their spawn moved to dry, solid ground with plain solid chunks ar
 
 ## Commands
 
-`/randomchunks` (operators, level 2): `help`, `status`, `inspect`, `locate <material|category> [radius]`, `assign <material> [chunkX chunkZ]`, `reroll [chunkX chunkZ]`, `unassign [chunkX chunkZ]`,
-`plan <x0> <z0> <x1> <z1>` (writes the planned materials to a file), `enable`, `disable`, `reload`, `stats`, `catalog`.
+All under `/randomchunks`, operator level 2 (console works too). `<block>` is a block id; `minecraft:` may be left out, and
+other namespaces (`mymod:ruby_block`) work without quotes. Tab completion lists the blocks, categories and groups.
+
+| Command | What it does |
+| --- | --- |
+| `help`, `status`, `inspect`, `stats`, `catalog` | Information about the rules, the chunk you stand in, counts and the pool |
+| `locate <material or category> [radius]` | Finds the nearest chunk of a material or category |
+| `plan <x0> <z0> <x1> <z1>` | Writes the planned materials of an area to a file |
+| `reload`, `enable`, `disable` | Reload the configuration; turn the mod on or off for new chunks |
+| `setblock` | Turns the current chunk into the block in your main hand |
+| `setblock <block> [chunkX chunkZ]` | Turns a chunk into a named block; works on chunks that are already generated |
+| `reroll [chunkX chunkZ]` | Gives a chunk another random ordinary material (also on generated chunks) |
+| `reset [chunkX chunkZ]` | Back to the material the world assigned the chunk first |
+| `undo` | Restores the blocks the last chunk change replaced (the last 8 changes, until the server stops) |
+| `assign <block> [chunkX chunkZ]`, `unassign [chunkX chunkZ]` | Choose or drop the material of a chunk that is not generated yet |
+| `confirm`, `cancel` | Answer a warning (valid for one minute) |
+| `blacklist` / `whitelist` | Open the chat menu |
+| `blacklist add\|remove <block, category:x, group:x or #tag>`, `list`, `clear`, `presets` | Edit the list; `clear` asks for `confirm` |
+| `whitelist add\|remove ...`, `list`, `clear`, `presets`, `enable`, `disable` | Same for the whitelist; `enable` restricts the pool to it |
+| `weight set <block> <value>`, `get <block>`, `list`, `reset <block>`, `reset all` | Optional weights; the default is 1 for every block, so all are equally likely |
+| `moddedblocks enable\|disable\|status` | Experimental blocks from other mods; off by default |
+
+Changing a list, a weight or a setting only affects chunks generated from then on. Existing chunks change only with
+`setblock`, `reroll`, `reset` and `undo`.
+
+### Changing chunks that already exist
+The pass runs on a copy in memory and the result is written in batches of 4096 blocks per tick, so the server never stalls
+and clients receive normal block updates. Before it starts you see a warning and must type `confirm`. Rules:
+
+- Blocks with block entities (chests with their loot, spawners, vaults, signs, furnaces, beds) are never touched, which also
+  means nothing can be lost or duplicated by `undo` or `reset`. Natural water and lava, portals and structure blocks follow
+  the same rules as at generation.
+- Blocks that players built cannot be told from natural ones; they are replaced and the warning says so.
+- Refused: a material that would burn or drop a player standing in the chunk, TNT or lava next to a chunk it may not touch
+  (the adjacency rules use the neighbours that exist), TNT in a chunk with natural lava, and a village chunk that would kill villagers.
+- A journal of the old blocks is written to the world folder before the first block changes; if the server stops during
+  an edit the blocks are put back, and again at the next start after a crash.
+- `undo` puts back a block only if it still holds what the edit placed; blocks changed since stay as they are.
+- Choices are saved inside the world folder (`randomchunkworld/chunks.json`), so two worlds with the same seed stay separate.
+
+### Blacklist, whitelist and groups
+Entries are block ids, `#tags`, `category:<name>` or `group:<name>`. Categories: `common`, `building`, `decorative`,
+`valuable`, `functional`, `hazardous`, `infested`, `water`, `lava`, `void`, `tnt`. Groups: `ores`, `stone`, `wood`, `leaves`,
+`glass`, `wool_concrete`, `animated`, `performance` (leaves, glass and the animated blocks: magma, sea lantern, prismarine,
+sculk, respawn anchor, crying obsidian). Nothing is blacklisted by default.
+The chat menus show every block with `[x]`/`[ ]`, its chance, a search (`search <text>`), pages, select all and clear for the
+shown blocks, category presets, and the pool size after your choices; nothing is saved until you click `[APPLY]`.
 
 ## Build
 

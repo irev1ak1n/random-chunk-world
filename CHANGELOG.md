@@ -20,9 +20,15 @@ One jar per Minecraft version: 1.20.1, 1.21.1, 1.21.11 and 26.3. Fabric API is r
 
 ### Commands (operators)
 - `status`, `inspect`, `locate`, `plan`, `stats`, `catalog`, `reload`, `enable`, `disable`.
-- New: `assign <material> [chunkX chunkZ]` fixes the material of a chunk that is not generated yet, `reroll [chunkX chunkZ]`
-  gives it another ordinary material, `unassign [chunkX chunkZ]` drops the choice. Choices are saved per world seed and
-  dimension in `config/randomchunkworld-chunks.json`.
+- New: `setblock [block] [chunkX chunkZ]` (the block in your hand when none is named), `reroll`, `reset` and `undo` work on
+  chunks that are already generated: the change is computed in memory and written in bounded batches, with a warning and
+  `confirm`, a journal that rolls an interrupted edit back, and no block entity ever touched. `assign`/`unassign` choose
+  chunks that are not generated yet. Choices are saved in the world folder.
+- New: `blacklist`, `whitelist`, `weight` and `moddedblocks` commands with chat menus (search, pages, category and group
+  presets, pool size and chances), plus `confirm` and `cancel`.
+- New: `group:` presets (`ores`, `stone`, `wood`, `leaves`, `glass`, `wool_concrete`, `animated`, `performance`), and
+  `whitelistEnabled` to switch whitelist-only generation without losing the list.
+- Modded blocks: blocks that tick randomly are left out of the pool.
 
 ### Configuration
 - New: `whitelist` and `blacklist` accept `category:<name>` next to block ids and `#tags`.

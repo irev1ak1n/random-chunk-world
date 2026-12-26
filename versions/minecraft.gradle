@@ -27,6 +27,10 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(row.java)
 }
 
+// -Ptestmod builds tools/testmod, a small block mod for testing modded block support, instead of the real mod
+def testmod = providers.gradleProperty('testmod').isPresent()
+def testDirs = ['common', mc == '1.20.1' ? 'legacy' : (mc == '1.21.1' ? 'v121' : 'modern')].collect { rootProject.file("tools/testmod/${it}") }
+
 def layers = row.layers.collect { rootProject.file("compat/${it}") }
 def mixins = layers.collectMany { dir ->
     fileTree(dir) { include '**/mixin/*Mixin.java' }.files.collect { it.name - '.java' }
@@ -34,12 +38,25 @@ def mixins = layers.collectMany { dir ->
 
 sourceSets {
     main {
-        java.srcDirs = [rootProject.file('core/src/main/java'), rootProject.file('mod/src/main/java')] + layers
-        resources.srcDirs = [rootProject.file('mod/src/main/resources')]
+        if (testmod) {
+            java.srcDirs = testDirs
+            resources.srcDirs = [rootProject.file('tools/testmod/resources')]
+        } else {
+            java.srcDirs = [rootProject.file('core/src/main/java'), rootProject.file('mod/src/main/java')] + layers
+            resources.srcDirs = [rootProject.file('mod/src/main/resources')]
+        }
     }
 }
 
+if (testmod) {
+    layout.buildDirectory = file('build-testmod')
+    base.archivesName = "rcwtest-blocks-mc${mc}"
+}
+
 processResources {
+    if (testmod) {
+        return
+    }
     def props = [version: project.version, minecraft: mc, java: row.java,
                  mixins: mixins.collect { "\"${it}\"" }.join(', ')]
     inputs.properties props

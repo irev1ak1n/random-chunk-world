@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "rcwtest",
+  "version": "1.0.0",
+  "name": "RCW test blocks",
+  "description": "A few blocks for testing modded block support of Random Chunk World. Not part of the release.",
+  "environment": "*",
+  "entrypoints": {"main": ["rcwtest.TestBlocks"]},
+  "depends": {"fabricloader": "*", "minecraft": "*"}
+}
