@@ -1,6 +1,6 @@
 # Compatibility
 
-One jar per Minecraft version. Each jar needs exactly the Minecraft version in its name (`fabric.mod.json` pins it), Fabric
+Eight jars cover 18 Minecraft versions (see the matrix below). Each jar accepts the Minecraft versions in its name (`fabric.mod.json` pins the range), Fabric
 Loader 0.17.0 or newer (all tests ran on 0.20.1) and Fabric API. Nothing else is required, and nothing is needed on the client of a dedicated server.
 
 | Minecraft | Java | Fabric Loader | Fabric API | Mappings | Block pool |
@@ -10,8 +10,37 @@ Loader 0.17.0 or newer (all tests ran on 0.20.1) and Fabric API. Nothing else is
 | 1.21.11 | 21 | 0.20.1 | 0.141.7+1.21.11 | Mojang official | 341 |
 | 26.3 | 25 | 0.20.1 | 0.169.0+26.3 | none needed, unobfuscated | 357 |
 
-Other patch versions (1.20.2 to 1.20.6, 1.21, 1.21.2 to 1.21.10, 26.1, 26.2, 26.4 and later) are not built and not tested.
-Minecraft 1.21 is not accepted by the 1.21.1 jar even though the two are close.
+## Version matrix (0.1.0)
+
+"Smoke" = real Fabric server on that exact Minecraft version with the jar and the default config: loads, `status`, `inspect`,
+the blacklist menu, 160x160 blocks of chunks generated, `plan`, a live `setblock`/`confirm` and `undo`, and no errors in the log
+(`tools/compat_smoke.py`, results in `test-results/smoke-<version>.json`). "Suite" = `tools/config_test.py`, 105 checks of the
+commands, menus, lists, weights, persistence and live edits. The earlier suites (structures, villages, liquids, End, TNT,
+restart, multiplayer bot) ran only on the first four jars' versions.
+
+| Minecraft | Jar | Result on this version |
+|---|---|---|
+| 1.20 | `mc1.20-1.20.1` | smoke pass, suite 105/105 |
+| 1.20.1 | `mc1.20.1` (unchanged) or `mc1.20-1.20.1` | `mc1.20.1`: all earlier suites; `mc1.20-1.20.1`: smoke pass |
+| 1.20.2, 1.20.3 | `mc1.20.2-1.20.4` | smoke pass on each |
+| 1.20.4 | `mc1.20.2-1.20.4` | smoke pass, suite 105/105 |
+| 1.20.5, 1.20.6 | none | not supported: needs a new chunk-pipeline layer (the 1.20.5 chunk status rewrite) |
+| 1.21 | `mc1.21-1.21.1` | smoke pass, suite 105/105 |
+| 1.21.1 | `mc1.21.1` (unchanged) or `mc1.21-1.21.1` | `mc1.21.1`: all earlier suites; `mc1.21-1.21.1`: smoke pass |
+| 1.21.2 to 1.21.4 | `mc1.21.2-1.21.4` | smoke pass on each of the three; suite 105/105 on 1.21.4 (run on an earlier build of this jar that differed only in its version range) |
+| 1.21.5 to 1.21.8 | `mc1.21.5-1.21.8` | smoke pass on 1.21.5, 1.21.6, 1.21.7; suite 105/105 on 1.21.8 |
+| 1.21.9, 1.21.10 | `mc1.21.9-1.21.10` | smoke pass on 1.21.9; suite 105/105 on 1.21.10 |
+| 1.21.11 | `mc1.21.11` (unchanged) | all earlier suites (not rerun this round) |
+| 26.3 | `mc26.3` (unchanged) | all earlier suites (not rerun this round) |
+
+The four jars of the first release (`mc1.20.1`, `mc1.21.1`, `mc1.21.11`, `mc26.3`) are byte-identical to the ones built before this
+round. The range jars are separate files built from the same code, compiled against one Minecraft version of their range (1.20,
+1.20.4, 1.21, 1.21.4, 1.21.8 and 1.21.10) with the range written into `fabric.mod.json`; the other versions of a range were
+checked only by the smoke test. Three ranges exist for 1.21.2 to 1.21.10 because the chat click events changed in 1.21.5 and the
+world spawn API in 1.21.9: a first single jar crashed on 1.21.9 and 1.21.10 (found by the suite, fixed by the split).
+The block pool follows each version's registry (331 on 1.21.2, 341 on 1.21.4 and later).
+The smoke runs of 1.20.2, 1.20.3 and 1.21.2 to 1.21.9 used the default config; the range-jar smoke runs on 1.20.1 and 1.21.1 used a config with spawn safety off (the suite on 1.20 and 1.21 ran with it on).
+Not built and not tested: 1.20.5, 1.20.6, 26.1, 26.2 and 26.4.
 
 ## Same behaviour everywhere
 

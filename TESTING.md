@@ -217,3 +217,13 @@ chunk pass is untouched): structure, villager, liquid, End, TNT and parity runs 
 Not tested: a human player; more than one player editing chunks at once; edits of chunks in the Nether and End (the code
 path is the same, only the overworld was exercised); modded blocks beyond the test mod; interrupting the server inside an
 edit with a real crash (the journal was written by hand).
+
+## Compatibility round (1.20 to 1.21.10)
+
+Smoke test (`tools/compat_smoke.py`) and the 105-check suite (`tools/config_test.py`) on the new versions; results per version are in
+the matrix in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Not run on the new versions: structures, villages, liquids, End, TNT,
+restart, performance and multiplayer-bot suites (they exercise code shared with the first four jars, but that is an argument, not a test).
+Found by the suite: a single 1.21.2 to 1.21.10 jar crashed at startup on 1.21.9 and 1.21.10 (removed spawn API) and its chat menus
+would have failed on 1.21.5 and later (click events); fixed by splitting into three jars. The smoke test originally ran with spawn
+safety off, which hid the crash; it now uses the default config and opens a menu.
+Harness issues, not mod bugs: `/tick` does not exist before 1.20.3 (the 1.20.2 run hung until the harness was fixed), and a wrong `plan` syntax in the first smoke script.

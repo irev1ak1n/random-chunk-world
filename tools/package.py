@@ -17,7 +17,8 @@ def main():
     dist.mkdir()
     lines = []
     for version in VERSIONS:
-        name = f"random-chunk-world-mc{version}-{MOD_VERSION}.jar"
+        row = VERSIONS[version]
+        name = f"random-chunk-world-mc{row.get('jarName', version)}-{MOD_VERSION}.jar"
         source = ROOT / "versions" / "build" / version / "build" / "libs" / name
         if not source.exists():
             raise SystemExit(f"missing {source}; run gw.ps1 build first")
@@ -27,7 +28,7 @@ def main():
                 assert required in names, f"{name} lacks {required}"
             assert not any("junit" in n or "mineflayer" in n for n in names), "test code leaked into the jar"
             mod = json.loads(jar.read("fabric.mod.json"))
-            assert mod["depends"]["minecraft"] == version, mod["depends"]
+            assert mod["depends"]["minecraft"] == row.get("mcRange", version), mod["depends"]
         shutil.copy(source, dist / name)
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         lines.append(f"{digest}  {name}")

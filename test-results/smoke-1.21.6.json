@@ -1,0 +1,18 @@
+{
+ "version": "1.21.6",
+ "checks": {
+  "loaded": true,
+  "status": true,
+  "inspect": true,
+  "menu": true,
+  "plan": true,
+  "live_edit": true,
+  "undo": true,
+  "no_errors": true
+ },
+ "detail": {
+  "inspect": "minecraft:overworld chunk 0, 0 (blocks 0..15, 0..15)\nassigned: minecraft:raw_copper_block, category valuable\npool: weight 1.0 of 341.0, a draw gives this material 0.293%\nadjacency: this category has n",
+  "edit": "WARNING: this chunk already exists. 14199 blocks of minecraft:end_stone would become minecraft:glass.\nNatural water and lava, structure blocks, 0 blocks with block entities (chests, spawners, signs and the like, with their contents) and portals stay as they are.\nBlocks that players built here cannot",
+  "undo": "Undoing: turn chunk 2, 2 into minecraft:glass (14199 blocks)."
+ }
+}

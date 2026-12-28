@@ -28,7 +28,7 @@ def main():
     server = mcserver.Server(f"smoke-{version}", version, port=25800 + len(version) * 7 % 90,
                              properties={"level-seed": "8675309"})
     try:
-        server.setup(config=json.dumps({"spawnSafety": {"enabled": False}}))
+        server.setup()
         server.start()
         checks["loaded"] = "randomchunkworld" in server.log_text().lower() or "random chunk" in server.log_text().lower()
         out = server.text("randomchunks status")
@@ -38,6 +38,7 @@ def main():
         inspect = server.text("execute in minecraft:overworld positioned 8 64 8 run randomchunks inspect")
         checks["inspect"] = "minecraft:" in inspect
         stone = server.text("execute in minecraft:overworld run fill 8 70 8 8 70 8 minecraft:air")
+        checks["menu"] = "nknown" not in server.text("randomchunks blacklist")
         checks["plan"] = "nknown" not in server.text("randomchunks plan 0 0 3 3")
         edit = server.text("execute in minecraft:overworld positioned 40 64 40 run randomchunks setblock minecraft:glass", 120)
         confirm = server.text("randomchunks confirm", 120)
