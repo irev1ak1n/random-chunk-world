@@ -24,12 +24,13 @@ restart, multiplayer bot) ran only on the first four jars' versions.
 | 1.20.1 | `mc1.20.1` (unchanged) or `mc1.20-1.20.1` | `mc1.20.1`: all earlier suites; `mc1.20-1.20.1`: smoke pass |
 | 1.20.2, 1.20.3 | `mc1.20.2-1.20.4` | smoke pass on each |
 | 1.20.4 | `mc1.20.2-1.20.4` | smoke pass, suite 105/105, bot-client live edit (multiplayer join, client sees edit and undo) |
-| 1.20.5, 1.20.6 | none | not supported: needs a new chunk-pipeline layer (the 1.20.5 chunk status rewrite) |
+| 1.20.5 | `mc1.20.5-1.20.6` | smoke pass |
+| 1.20.6 | `mc1.20.5-1.20.6` | smoke pass, suite 105/105, bot live edit, two-player play (sync, Nether water, TNT, gravity, reconnect), structures (functional blocks equal to vanilla), village (0 villager deaths, 54 of 54 crops), TNT chain, restart (1 powder snow chunk differs: water flowed in) |
 | 1.21 | `mc1.21-1.21.1` | smoke pass, suite 105/105 |
 | 1.21.1 | `mc1.21.1` (unchanged) or `mc1.21-1.21.1` | `mc1.21.1`: all earlier suites; `mc1.21-1.21.1`: smoke pass |
 | 1.21.2 to 1.21.4 | `mc1.21.2-1.21.4` | smoke pass on each of the three; 1.21.4 also has the bot-client live edit; suite 105/105 on 1.21.4 (run on an earlier build of this jar that differed only in its version range) |
-| 1.21.5 to 1.21.8 | `mc1.21.5-1.21.8` | smoke pass on 1.21.5, 1.21.6, 1.21.7; on 1.21.8: suite 105/105, bot-client live edit (client sees edit and undo, lava refused around a player), spawn safety and restart (0 of 165 chunks differ), nether portal in an obsidian chunk |
-| 1.21.9, 1.21.10 | `mc1.21.9-1.21.10` | smoke pass on 1.21.9; on 1.21.10: suite 105/105, bot-client live edit, spawn safety and restart (0 of 144 chunks differ), nether portal in an obsidian chunk |
+| 1.21.5 to 1.21.8 | `mc1.21.5-1.21.8` | smoke pass on 1.21.5, 1.21.6, 1.21.7; on 1.21.8: two-player play (sync, Nether water, TNT, gravity, reconnect), structures (functional blocks equal to vanilla), suite 105/105, bot-client live edit (client sees edit and undo, lava refused around a player), spawn safety and restart (0 of 165 chunks differ), nether portal in an obsidian chunk |
+| 1.21.9, 1.21.10 | `mc1.21.9-1.21.10` | smoke pass on 1.21.9; on 1.21.10: two-player play and TNT chain, suite 105/105, bot-client live edit, spawn safety and restart (0 of 144 chunks differ), nether portal in an obsidian chunk |
 | 1.21.11 | `mc1.21.11` (unchanged) | all earlier suites (not rerun this round) |
 | 26.3 | `mc26.3` (unchanged) | all earlier suites (not rerun this round) |
 
@@ -40,7 +41,7 @@ checked only by the smoke test. Three ranges exist for 1.21.2 to 1.21.10 because
 world spawn API in 1.21.9: a first single jar crashed on 1.21.9 and 1.21.10 (found by the suite, fixed by the split).
 The block pool follows each version's registry (331 on 1.21.2, 341 on 1.21.4 and later).
 The smoke runs of 1.20.2, 1.20.3 and 1.21.2 to 1.21.9 used the default config; the range-jar smoke runs on 1.20.1 and 1.21.1 used a config with spawn safety off (the suite on 1.20 and 1.21 ran with it on).
-Not built and not tested: 1.20.5, 1.20.6, 26.1, 26.2 and 26.4.
+Not built and not tested: 26.1, 26.2 and 26.4. The 1.20.5 and 1.20.6 jar uses a new chunk-pipeline layer, adapted from Random Block World's.
 
 ## Same behaviour everywhere
 

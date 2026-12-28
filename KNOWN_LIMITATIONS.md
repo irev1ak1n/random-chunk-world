@@ -75,3 +75,6 @@
 - On the range jars only the versions listed as tested in docs/COMPATIBILITY.md have more than a smoke test; structures, loot, spawners, villages, End and TNT were not rerun on any new version.
 - A larger-area reload on 1.21.8 and 1.21.10 showed one differing birch leaf block; not investigated.
 - Nobody has played the new jars.
+- 1.20.5 only passed the smoke test; 1.20.6 had the deeper tests listed in TESTING.md.
+- Natural tree leaves can survive a chunk pass in a leaves chunk (not persistent, they decay later): cause not found, see TESTING.md.
+- Not run on the new jars: liquids, End, towers, dragon, loot contents, a village on 1.21.8 and 1.21.10.

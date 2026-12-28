@@ -11,8 +11,7 @@ lava, TNT, sand or void.
 It is a server-side mod. Unmodded clients can join a dedicated server, and it works in
 single player (the integrated server runs it).
 
-Supported Minecraft versions: 1.20, 1.20.1 to 1.20.4, 1.21 to 1.21.11 and 26.3, with eight jars (two more, the first release's 1.20.1 and 1.21.1 jars, are also in `dist/`) (1.20.5, 1.20.6 and the 26.1 to
-26.4 versions other than 26.3 are not supported). The version matrix with what was tested on each is in
+Supported Minecraft versions: 1.20 to 1.21.11 (every release) and 26.3, with nine jars (two more, the first release's 1.20.1 and 1.21.1 jars, are also in `dist/`) (26.1, 26.2 and 26.4 are not supported). The version matrix with what was tested on each is in
 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and the upload steps are in [docs/CURSEFORGE.md](docs/CURSEFORGE.md). The first
 four versions below keep their own jars:
 

@@ -1,0 +1,18 @@
+{
+ "version": "1.20.6",
+ "checks": {
+  "loaded": true,
+  "status": true,
+  "inspect": true,
+  "menu": true,
+  "plan": true,
+  "live_edit": true,
+  "undo": true,
+  "no_errors": true
+ },
+ "detail": {
+  "inspect": "minecraft:overworld chunk 0, 0 (blocks 0..15, 0..15)\nassigned: minecraft:purple_glazed_terracotta, category decorative\npool: weight 1.0 of 312.0, a draw gives this material 0.321%\nadjacency: this cate",
+  "edit": "WARNING: this chunk already exists. 14159 blocks of minecraft:diorite would become minecraft:glass.\nNatural water and lava, structure blocks, 0 blocks with block entities (chests, spawners, signs and the like, with their contents) and portals stay as they are.\nBlocks that players built here cannot b",
+  "undo": "Undoing: turn chunk 2, 2 into minecraft:glass (14159 blocks)."
+ }
+}

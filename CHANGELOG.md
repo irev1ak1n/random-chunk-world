@@ -2,9 +2,9 @@
 
 ## Compatibility round (not published)
 
-- Six new jars cover 1.20, 1.20.2 to 1.20.4, 1.21, 1.21.2 to 1.21.4, 1.21.5 to 1.21.8 and 1.21.9 to 1.21.10 (version ranges in `fabric.mod.json`). The four jars
+- Seven new jars cover 1.20, 1.20.2 to 1.20.4, 1.21, 1.21.2 to 1.21.4, 1.20.5 to 1.20.6, 1.21.5 to 1.21.8 and 1.21.9 to 1.21.10 (version ranges in `fabric.mod.json`). The four jars
   of the first release are unchanged byte for byte.
-- 1.20.5 and 1.20.6 are not supported: they need a new chunk-pipeline layer.
+- A jar for 1.20.5 and 1.20.6, with a new chunk-pipeline layer (`compat/pipeline-status`, adapted from Random Block World's).
 - `tools/compat_smoke.py`, a shared lock and progress markers for sharing the machine with another project.
 
 ## 0.1.0 (release candidate, not published)

@@ -238,3 +238,20 @@ In the larger-area reload on both versions one block (a birch leaf, `(1,-5)`) di
 and it may be the leaf distance property, but that is a guess.
 Not run on any new version: structure, loot container and spawner counts, villages, the End, TNT, liquids, performance and a second
 simultaneous player. The 1.20.5 to 1.21.10 range was therefore tested for connection, commands, menus, live edits, spawn and restart only.
+
+### Second validation round (1.20.5/1.20.6 jar, 1.21.8, 1.21.10)
+
+- 1.20.5 and 1.20.6: new `pipeline-status` layer. 1.20.6 passes the smoke test, the 105-check suite, the bot live edit, `tools/play.py` (two players see each other's edits, Nether water, a 30,000-block TNT chunk, falling sand, reconnect after restart, 0 server errors), `tools/structures.py` (functional blocks of village, stronghold, ancient city, mineshaft, fortress, bastion and End city equal to vanilla, except sculk 130 vs 110), `tools/village.py` (6 villagers, 0 deaths, 54 of 54 crops ripe), `tools/tnt.py`. 1.20.5 only passes the smoke test.
+- 1.21.8: play (same checks), structures (all functional blocks equal, spawners 24 of 24 and chests 21 of 21 in a trial chamber, portal frames 12 of 12, sculk 115 vs 117), spawn and restart (0 of 165 chunks differ). The village test timed out after the first minute (6 villagers, 5 with a bed, 3 with a workstation and trades): inconclusive, not a pass.
+- 1.21.10: play and TNT chain pass.
+- Not completed: `tools/verify.py` with `forced` timed out on 1.20.6 and 1.21.8 after the spawn and restart parts (those parts passed); liquids could not run on 1.20.6 (the harness needs a block catalog file for the version); End, towers, dragon, nether portal on 1.20.6 and the village test on 1.21.8 and 1.21.10 were not run. The structure test covered the nearest structure of each kind only, with nothing about loot contents beyond chest counts.
+
+### The leaf difference on 1.21.8 and 1.21.10
+
+What is established: in a `birch_leaves` chunk next to the spawn (chunk 1,-5, seed 8675309, 1.21.8) there are about 66 natural, non-persistent leaves
+with distance 7 and no logs, in two canopy-shaped groups in the interior of the chunk. They exist right after the first generation, and they are
+the ones that decay on random ticks after the restart (7 of 26,662 leaves became air). The mod's own leaves are persistent and do not decay.
+A strip of 24 assigned `birch_leaves` chunks elsewhere (no trees) has none, on 1.21.8 and on 1.21.1.
+What is not established: why the chunk pass leaves the canopy leaves of those two trees unreplaced. The pass replaces leaves as full blocks, and the
+ordering hook is checked at startup. The likely cause is the generation-order effect on trees already noted in the terrain tests (see above), but I did not prove it.
+Effect: cosmetic and tiny (a few leaves of a leaves chunk disappear), same code on every version; no fix made.
