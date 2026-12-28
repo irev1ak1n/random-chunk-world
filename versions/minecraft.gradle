@@ -6,7 +6,7 @@ def unobfuscated = !mc.startsWith('1.')
 apply plugin: unobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 
 base {
-    archivesName = "random-chunk-world-mc${mc}"
+    archivesName = "random-chunk-world-mc${row.jarName ?: mc}"
 }
 
 repositories {
@@ -57,7 +57,7 @@ processResources {
     if (testmod) {
         return
     }
-    def props = [version: project.version, minecraft: mc, java: row.java,
+    def props = [version: project.version, minecraft: row.mcRange ?: mc, java: row.java,
                  mixins: mixins.collect { "\"${it}\"" }.join(', ')]
     inputs.properties props
     filesMatching(['fabric.mod.json', '*.mixins.json']) {

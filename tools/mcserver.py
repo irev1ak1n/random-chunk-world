@@ -17,6 +17,9 @@ CACHE = SERVERS / "cache"
 LOADER = os.environ.get("RCW_LOADER", "0.20.1")
 INSTALLER = "1.1.2"
 VERSIONS = json.loads((ROOT / "versions.json").read_text())
+# test-only rows: versions covered by another row's jar
+EXTRA = json.loads((ROOT / "versions-extra.json").read_text()) if (ROOT / "versions-extra.json").exists() else {}
+VERSIONS.update(EXTRA)
 MOD_VERSION = re.search(r"^mod_version=(\S+)", (ROOT / "gradle.properties").read_text(), re.M)[1]
 # what the launcher fetches on first start
 RUNTIME_DIRS = ("libraries", "versions", ".fabric")
@@ -62,8 +65,10 @@ def download(url, name):
 
 
 def built_jar(version):
-    name = f"random-chunk-world-mc{version}-{MOD_VERSION}.jar"
-    return ROOT / "versions" / "build" / version / "build" / "libs" / name
+    row = VERSIONS[version]
+    project = row.get("jar", version)
+    name = f"random-chunk-world-mc{VERSIONS[project].get('jarName', project)}-{MOD_VERSION}.jar"
+    return ROOT / "versions" / "build" / project / "build" / "libs" / name
 
 
 def mod_jar(version):
