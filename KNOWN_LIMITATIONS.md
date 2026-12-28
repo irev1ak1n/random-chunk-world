@@ -69,3 +69,9 @@
 - Performance was measured on a busy machine, one to three runs each. Chunk generation was about 10% slower than vanilla
   and no better or worse than the previous implementation in live play within the noise.
 - No human has played this version. Everything above comes from scripted servers and bot clients.
+
+## Compatibility round
+- 1.20.5, 1.20.6, 26.1, 26.2 and 26.4 are not supported.
+- On the range jars only the versions listed as tested in docs/COMPATIBILITY.md have more than a smoke test; structures, loot, spawners, villages, End and TNT were not rerun on any new version.
+- A larger-area reload on 1.21.8 and 1.21.10 showed one differing birch leaf block; not investigated.
+- Nobody has played the new jars.

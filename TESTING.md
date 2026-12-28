@@ -227,3 +227,14 @@ Found by the suite: a single 1.21.2 to 1.21.10 jar crashed at startup on 1.21.9 
 would have failed on 1.21.5 and later (click events); fixed by splitting into three jars. The smoke test originally ran with spawn
 safety off, which hid the crash; it now uses the default config and opens a menu.
 Harness issues, not mod bugs: `/tick` does not exist before 1.20.3 (the 1.20.2 run hung until the harness was fixed), and a wrong `plan` syntax in the first smoke script.
+
+### Automated gameplay validation (bot client, representative versions)
+
+On 1.21.4, 1.21.8, 1.21.10 and 1.20.4 (`tools/live_play.py`): a bot joins, lava is refused around the player, the held-block form warns,
+the client sees a live edit and its undo, 0 server errors. On 1.21.8 and 1.21.10: `tools/verify.py spawn restart` (spawn safe
+in three seeds, commands run, restart reloads the same world, 0 chunks differ) and a nether portal in an obsidian chunk. The first
+run of the spawn check failed on both because a parallel run's cleanup killed its server (harness issue); the rerun passed.
+In the larger-area reload on both versions one block (a birch leaf, `(1,-5)`) differs between the two reads; I did not investigate it,
+and it may be the leaf distance property, but that is a guess.
+Not run on any new version: structure, loot container and spawner counts, villages, the End, TNT, liquids, performance and a second
+simultaneous player. The 1.20.5 to 1.21.10 range was therefore tested for connection, commands, menus, live edits, spawn and restart only.
