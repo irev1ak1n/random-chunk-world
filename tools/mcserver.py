@@ -101,7 +101,7 @@ class Server:
                  jvm_args=()):
         self.version = version
         # the /tick command arrived in 1.20.3; on 1.20.1 time can only be waited out at 20 ticks a second
-        self.has_tick = version != "1.20.1"
+        self.has_tick = version not in ("1.20.1", "1.20.2")
         self.dir = SERVERS / name
         self.port = port
         self.mod = mod
