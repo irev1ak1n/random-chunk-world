@@ -1,4 +1,4 @@
-"""Progress markers other sessions can read: tmp/coord/*.json. The 16:00 deadline wins over phase budgets."""
+"""Progress markers other sessions can read: tmp/coord/*.json. The 15:00 deadline wins over phase budgets."""
 import ctypes
 import json
 import os
@@ -8,8 +8,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent.parent / "tmp" / "coord"
-HARD = datetime(2026, 12, 28, 16, 0)
-PACKAGING = timedelta(minutes=30)
+HARD = datetime(2026, 12, 28, 15, 0)
+PACKAGING = timedelta(minutes=15)
 DEV = timedelta(hours=4.5)
 VALIDATION = timedelta(hours=2)
 ONEBLOCK = timedelta(hours=4.5 + 1.5)
