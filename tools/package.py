@@ -33,7 +33,7 @@ def main():
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         lines.append(f"{digest}  {name}")
         print(f"{name}: {source.stat().st_size // 1024} KiB, minecraft {mod['depends']['minecraft']}")
-    (dist / "SHA256SUMS").write_text("\n".join(lines) + "\n")
+    (dist / "SHA256SUMS").write_bytes(("\n".join(lines) + "\n").encode())
 
 
 if __name__ == "__main__":
