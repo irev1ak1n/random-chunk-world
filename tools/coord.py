@@ -1,36 +1,77 @@
-"""Progress markers other sessions can read: tmp/coord/*.json plus empty phase marker files."""
+"""Progress markers other sessions can read: tmp/coord/*.json. The 16:00 deadline wins over phase budgets."""
+import ctypes
 import json
 import sys
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent.parent / "tmp" / "coord"
-DEV_HOURS = 6
-VALIDATION_HOURS = 2
+HARD = datetime(2026, 12, 28, 16, 0)
+PACKAGING = timedelta(minutes=30)
+DEV = timedelta(hours=4.5)
+VALIDATION = timedelta(hours=2)
+ONEBLOCK = timedelta(hours=4.5 + 1.5)
+FMT = "%Y-%m-%d %H:%M"
 
 
-def now():
-    return time.strftime("%Y-%m-%d %H:%M:%S")
+def stamp(t):
+    return t.strftime(FMT)
 
 
 def write(name, **data):
     DIR.mkdir(parents=True, exist_ok=True)
-    data["updated"] = now()
+    data["updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     (DIR / name).write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
+def deadlines(start):
+    last = HARD - PACKAGING
+    dev_end = min(start + DEV, last - ONEBLOCK)
+    return dev_end, min(max(dev_end, start) + VALIDATION, last)
+
+
 def start_dev():
-    t = time.time()
-    write("phase1.started", started=now(), devDeadline=time.strftime("%Y-%m-%d %H:%M", time.localtime(t + 5.5 * 3600)),
-          hardDeadline=time.strftime("%Y-%m-%d %H:%M", time.localtime(t + DEV_HOURS * 3600)),
-          note="compat expansion running; heavy tests run one server at a time")
-    write("status.json", phase="phase1-dev", started=now())
+    t = datetime.now()
+    dev_end, val_end = deadlines(t)
+    feasible = dev_end > t + timedelta(hours=1)
+    write("phase1.started", started=stamp(t), devEnd=stamp(dev_end), validationEnd=stamp(val_end),
+          hardDeadline=stamp(HARD), feasible=feasible,
+          note="phase1.done is written when expansion, packaging and commits end; OneBlock may start then")
+    write("status.json", phase="phase1-dev", started=stamp(t), devEnd=stamp(dev_end), hardDeadline=stamp(HARD))
 
 
 def finish(phase, **data):
-    write(f"{phase}.done", finished=now(), **data)
-    write("status.json", phase=f"{phase}-done", finished=now())
+    write(f"{phase}.done", finished=stamp(datetime.now()), **data)
+    write("status.json", phase=f"{phase}-done", finished=stamp(datetime.now()))
+
+
+def free_gb():
+    class Mem(ctypes.Structure):
+        _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
+                    ("avail", ctypes.c_ulonglong), ("pt", ctypes.c_ulonglong), ("pa", ctypes.c_ulonglong),
+                    ("vt", ctypes.c_ulonglong), ("va", ctypes.c_ulonglong), ("ve", ctypes.c_ulonglong)]
+
+    m = Mem()
+    m.len = ctypes.sizeof(m)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+    return m.avail / 2**30
+
+
+def wait_for_ram(min_gb=5, timeout=1800):
+    end = time.time() + timeout
+    while free_gb() < min_gb and time.time() < end:
+        time.sleep(30)
+    return free_gb() >= min_gb
 
 
 if __name__ == "__main__":
-    {"start": start_dev, "waiting": lambda: write("status.json", phase="waiting-for-oneblock")}[sys.argv[1]]()
+    cmd = sys.argv[1]
+    if cmd == "start":
+        start_dev()
+    elif cmd == "waiting":
+        write("status.json", phase="waiting-for-oneblock", hardDeadline=stamp(HARD))
+    elif cmd == "ram":
+        print(round(free_gb(), 1), "GB free")
+    elif cmd == "plan":
+        print(*deadlines(datetime.now()))
