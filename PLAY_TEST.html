@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Manual gameplay checklist</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:0 16px 60px;background:#14171c;color:#e6e8eb}
+header{position:sticky;top:0;background:#14171c;padding:14px 0 10px;border-bottom:1px solid #2a2f38;z-index:2}
+h1{margin:0 0 8px;font-size:22px}
+h2{font-size:17px;margin:26px 0 8px;color:#8fd19e}
+.bar{height:10px;background:#2a2f38;border-radius:5px;overflow:hidden}
+.bar div{height:100%;width:0;background:#4caf6a;transition:width .2s}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:14px}
+button{background:#2a2f38;color:#e6e8eb;border:0;border-radius:6px;padding:5px 12px;cursor:pointer}
+label{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer}
+label:hover{background:#1c2027}
+input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:#4caf6a}
+input:checked+span{opacity:.5;text-decoration:line-through}
+code{background:#242a33;padding:1px 5px;border-radius:4px;font-size:14px}
+.note{color:#9aa3ad}
+</style></head><body>
+<header><h1>Manual gameplay checklist</h1>
+<div class="bar"><div id="fill"></div></div>
+<div class="row"><span id="count"></span><button id="reset">Clear all</button></div></header>
+<p class='note'>Nothing here has been done by a human yet; tick it off while playing.</p>
+<p class='note'>Setup: install the jar for your version (1.20.1, 1.21.1, 1.21.11 or 26.3; each jar works with exactly one Minecraft</p>
+<p class='note'>version) with the matching Fabric API, create a <b>new</b> world (creative is fine for the first lap), leave the</p>
+<p class='note'>default configuration. Do the lap on each version you intend to play; none of them has been played by a human yet.</p>
+<p class='note'>Trial chambers do not exist on 1.20.1, so skip that item there.</p>
+<section><h2>General</h2>
+<label><input type="checkbox" data-i="1"><span>The world loads; chunk borders show sharp changes of material.</span></label>
+<label><input type="checkbox" data-i="2"><span>You spawn on solid ground, not on void, lava or water.</span></label>
+<label><input type="checkbox" data-i="3"><span><code>/randomchunks inspect</code> names the material of the chunk you stand in and it matches what you see.</span></label>
+<label><input type="checkbox" data-i="4"><span><code>/randomchunks locate water</code>, <code>lava</code>, <code>void</code>, <code>tnt</code> find chunks; walk there and confirm.</span></label>
+<label><input type="checkbox" data-i="5"><span>Caves, hills and trees keep their shape in a single material.</span></label>
+<label><input type="checkbox" data-i="6"><span>A water chunk: you can swim, it flows over its edge; a lava chunk burns you and flows.</span></label>
+<label><input type="checkbox" data-i="7"><span>A void chunk: you can fall through it all the way (bedrock gone).</span></label>
+<label><input type="checkbox" data-i="8"><span>A TNT chunk: flint and steel ignites it and the chain reaction runs; the server survives.</span></label>
+<label><input type="checkbox" data-i="9"><span>No sand, gravel or concrete powder chunks appear in a default world.</span></label>
+<label><input type="checkbox" data-i="10"><span>Special chunks (TNT, lava, water, void, infested) are uncommon, and no TNT chunk touches lava, infested or TNT, including diagonally. <code>/randomchunks inspect</code> explains a chunk&#x27;s decision.</span></label>
+<label><input type="checkbox" data-i="11"><span>A river or ocean running through a stone or diamond chunk is still water.</span></label>
+<label><input type="checkbox" data-i="12"><span>Break and place blocks inside a randomized chunk; a second player sees the same.</span></label>
+<label><input type="checkbox" data-i="13"><span>Quit and rejoin; the world is unchanged and new chunks still follow the same layout.</span></label>
+<label><input type="checkbox" data-i="14"><span>Nether: find a water chunk (<code>/randomchunks locate water</code>); it stays water, you can swim, next to lava it forms obsidian/cobblestone.</span></label>
+<label><input type="checkbox" data-i="15"><span>Find a stronghold (<code>/locate structure minecraft:stronghold</code>); frames and the portal room are intact and you can enter the End.</span></label>
+<label><input type="checkbox" data-i="16"><span>End: the central island is solid; every tower is solid vanilla obsidian, inside and out; crystals sit on bedrock; you can fight the dragon, destroy crystals, and use the exit portal.</span></label>
+<label><input type="checkbox" data-i="17"><span>Nether fortress: the blaze spawner is there.</span></label>
+<label><input type="checkbox" data-i="18"><span>Fly or walk a few hundred chunks and count: void, TNT, water and lava chunks should each be about one in 340, not one in 50.</span></label>
+<label><input type="checkbox" data-i="19"><span>No ice, frosted ice, sand, gravel, concrete powder or anvil chunk appears.</span></label>
+<label><input type="checkbox" data-i="20"><span>An ocean, river or lava pool crossing any chunk stays liquid; its floor and the terrain around it take the chunk&#x27;s material. Same for the Nether lava ocean.</span></label>
+<label><input type="checkbox" data-i="21"><span>A void chunk over an ocean or lava pool keeps the liquid in place (it may then flow, as in vanilla).</span></label>
+<label><input type="checkbox" data-i="22"><span>Single player: repeat the first items in a normal single-player world.</span></label>
+</section>
+<section><h2>End (not tested by a human yet)</h2>
+<label><input type="checkbox" data-i="23"><span>Enter the End through a stronghold portal; the central island is solid ground.</span></label>
+<label><input type="checkbox" data-i="24"><span>All ten obsidian towers are complete, inside and out, with bedrock, cages and crystals.</span></label>
+<label><input type="checkbox" data-i="25"><span>The dragon spawns; destroy crystals, fight it, and it dies normally.</span></label>
+<label><input type="checkbox" data-i="26"><span>The exit portal appears and takes you back to the Overworld.</span></label>
+<label><input type="checkbox" data-i="27"><span>Respawn the dragon with four crystals on the portal and it comes back.</span></label>
+<label><input type="checkbox" data-i="28"><span>Throw an ender pearl through a gateway and arrive on an outer island.</span></label>
+<label><input type="checkbox" data-i="29"><span>Outer islands are randomized and walkable; an End city has its ship, chests and Elytra item frame.</span></label>
+</section>
+<section><h2>Customization (new)</h2>
+<label><input type="checkbox" data-i="30"><span><code>/randomchunks assign diamond_block &lt;chunkX&gt; &lt;chunkZ&gt;</code> for a far, not yet generated chunk, then fly there: it is diamond. Restart the world: still diamond.</span></label>
+<label><input type="checkbox" data-i="31"><span>Hold a block, stand in an explored chunk, <code>/randomchunks setblock</code>: a warning appears, <code>/randomchunks confirm</code> changes the chunk within a second or two without lag, and chests, spawners and signs in it keep their contents.</span></label>
+<label><input type="checkbox" data-i="32"><span><code>/randomchunks undo</code> brings the old blocks back; <code>/randomchunks reset</code> brings back the originally assigned material; <code>/randomchunks reroll</code> picks a different ordinary material.</span></label>
+<label><input type="checkbox" data-i="33"><span>Try <code>setblock lava</code> while standing in the chunk: it is refused. Try <code>setblock tnt</code> for a chunk next to a TNT chunk: refused.</span></label>
+<label><input type="checkbox" data-i="34"><span><code>/randomchunks blacklist</code>: click blocks, categories (<code>presets</code>), <code>search</code>, pages, then <code>[APPLY]</code>; <code>list</code> shows them and new chunks never use them. <code>[CANCEL]</code> saves nothing.</span></label>
+<label><input type="checkbox" data-i="35"><span><code>/randomchunks blacklist presets</code>, toggle <code>performance</code>, apply: no leaves, glass or animated blocks in new chunks.</span></label>
+<label><input type="checkbox" data-i="36"><span><code>/randomchunks whitelist add category:ores</code> (and <code>whitelist disable</code> / <code>enable</code>): new chunks follow it.</span></label>
+<label><input type="checkbox" data-i="37"><span><code>/randomchunks weight set oak_planks 5</code>, <code>weight get oak_planks</code>, <code>weight reset all</code> and <code>confirm</code>.</span></label>
+<label><input type="checkbox" data-i="38"><span><code>/randomchunks blacklist clear</code> waits for <code>confirm</code>; <code>cancel</code> drops it.</span></label>
+<label><input type="checkbox" data-i="39"><span>Light a nether portal inside or beside an obsidian chunk.</span></label>
+</section>
+<section><h2>Villages</h2>
+<label><input type="checkbox" data-i="40"><span>Walk into a village: villagers stay alive for several days, sleep in beds at night, work at their stations, and you can trade.</span></label>
+<label><input type="checkbox" data-i="41"><span>No chunk next to the village is powder snow, lava or void (<code>/randomchunks inspect</code> in the chunks around it).</span></label>
+</section>
+<section><h2>Structures</h2>
+<label><input type="checkbox" data-i="42"><span>Village: beds, doors, bell, workstations, farmland and crops are there; villagers sleep and work; walls are one material.</span></label>
+<label><input type="checkbox" data-i="43"><span>Ancient city, trial chamber, mineshaft, fortress (blaze spawner, nether wart), bastion: functional blocks and chests are present.</span></label>
+</section>
+<script>
+const key = "rcw-playtest";
+const boxes = [...document.querySelectorAll("input[type=checkbox]")];
+const saved = JSON.parse(localStorage.getItem(key) || "{}");
+
+function refresh() {
+  const done = boxes.filter(b => b.checked).length;
+  document.getElementById("fill").style.width = (100 * done / boxes.length) + "%";
+  document.getElementById("count").textContent = done + " of " + boxes.length + " checked";
+  const state = {};
+  boxes.forEach(b => { if (b.checked) state[b.dataset.i] = 1; });
+  localStorage.setItem(key, JSON.stringify(state));
+}
+
+boxes.forEach(b => { b.checked = !!saved[b.dataset.i]; b.addEventListener("change", refresh); });
+document.getElementById("reset").onclick = () => {
+  if (confirm("Clear every check mark?")) { boxes.forEach(b => b.checked = false); refresh(); }
+};
+refresh();
+</script></body></html>
