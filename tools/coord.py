@@ -1,6 +1,7 @@
 """Progress markers other sessions can read: tmp/coord/*.json. The 16:00 deadline wins over phase budgets."""
 import ctypes
 import json
+import os
 import sys
 import time
 from datetime import datetime, timedelta
@@ -58,6 +59,31 @@ def free_gb():
     return m.avail / 2**30
 
 
+HEAVY = DIR / "heavy-server.lock"
+
+
+def heavy_acquire(owner="randomchunk", wait=3600):
+    """Exclusive lock shared with OneBlock; a lock untouched for 45 minutes is stale."""
+    DIR.mkdir(parents=True, exist_ok=True)
+    end = time.time() + wait
+    while time.time() < end:
+        if HEAVY.exists() and time.time() - HEAVY.stat().st_mtime > 45 * 60:
+            HEAVY.unlink()
+        try:
+            fd = os.open(HEAVY, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            time.sleep(20)
+            continue
+        with os.fdopen(fd, "w") as f:
+            json.dump({"owner": owner, "since": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "pid": os.getpid()}, f)
+        return True
+    return False
+
+
+def heavy_release():
+    HEAVY.unlink(missing_ok=True)
+
+
 def wait_for_ram(min_gb=5, timeout=1800):
     end = time.time() + timeout
     while free_gb() < min_gb and time.time() < end:
@@ -71,6 +97,10 @@ if __name__ == "__main__":
         start_dev()
     elif cmd == "waiting":
         write("status.json", phase="waiting-for-oneblock", hardDeadline=stamp(HARD))
+    elif cmd == "heavy-acquire":
+        print("acquired" if heavy_acquire(*sys.argv[2:3]) else "timeout")
+    elif cmd == "heavy-release":
+        heavy_release()
     elif cmd == "ram":
         print(round(free_gb(), 1), "GB free")
     elif cmd == "plan":
